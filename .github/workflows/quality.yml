@@ -31,6 +31,22 @@ jobs:
           node-version-file: .node-version
           cache: npm
 
+      - name: Resolve security candidate in isolated directory (PR 505 only)
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 505
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidate=$(mktemp -d)
+          cp package.json package-lock.json .npmrc "$candidate/"
+          cp -R vendor "$candidate/"
+          cd "$candidate"
+          wrangler_version=$(npm view 'wrangler@4' version --json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{let v=JSON.parse(s);console.log(Array.isArray(v)?v.at(-1):v)})")
+          miniflare_version=$(npm view "wrangler@$wrangler_version" dependencies.miniflare)
+          npm install --ignore-scripts --no-audit --package-lock-only --save-dev --save-exact "wrangler@$wrangler_version" "miniflare@$miniflare_version"
+          npm audit fix --package-lock-only --ignore-scripts || true
+          npm audit --json > audit.json || true
+          node -e 'const fs=require("node:fs");const z=require("node:zlib");for(const f of ["package.json","package-lock.json","audit.json"]){const buf=z.gzipSync(fs.readFileSync(f)).toString("base64");for(let i=0;i<buf.length;i+=2000)console.log("CANDIDATE_FILE",f,i,buf.slice(i,i+2000))}'
+
       - name: Install dependencies
         run: npm ci --include=optional
 
@@ -210,6 +226,9 @@ jobs:
 
       - name: Build Cloudflare Worker
         run: npm run cloudflare:build
+
+      - name: Smoke test Cloudflare Worker runtime
+        run: npm run cloudflare:runtime-test
 
       - name: Local production-build smoke test
         shell: bash
