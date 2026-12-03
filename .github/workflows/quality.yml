@@ -31,20 +31,6 @@ jobs:
           node-version-file: .node-version
           cache: npm
 
-      - name: Resolve security candidate in isolated directory (PR 505 only)
-        if: github.event_name == 'pull_request' && github.event.pull_request.number == 505
-        shell: bash
-        run: |
-          set -euo pipefail
-          candidate=$(mktemp -d)
-          cp package.json package-lock.json .npmrc "$candidate/"
-          cp -R vendor "$candidate/"
-          cd "$candidate"
-          npm pkg set 'overrides.@node-minify/terser.terser=5.51.3'
-          npm install --ignore-scripts --no-audit --package-lock-only
-          npm audit --json > audit.json || true
-          node -e 'const fs=require("node:fs");const z=require("node:zlib");for(const f of ["package.json","package-lock.json","audit.json"]){const buf=z.gzipSync(fs.readFileSync(f)).toString("base64");for(let i=0;i<buf.length;i+=2000)console.log("CANDIDATE_FILE",f,i,buf.slice(i,i+2000))}'
-
       - name: Install dependencies
         run: npm ci --include=optional
 
