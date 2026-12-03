@@ -40,10 +40,8 @@ jobs:
           cp package.json package-lock.json .npmrc "$candidate/"
           cp -R vendor "$candidate/"
           cd "$candidate"
-          wrangler_version=$(npm view 'wrangler@4' version --json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{let v=JSON.parse(s);console.log(Array.isArray(v)?v.at(-1):v)})")
-          miniflare_version=$(npm view "wrangler@$wrangler_version" dependencies.miniflare)
-          npm install --ignore-scripts --no-audit --package-lock-only --save-dev --save-exact "wrangler@$wrangler_version" "miniflare@$miniflare_version"
-          npm audit fix --package-lock-only --ignore-scripts || true
+          npm pkg set 'overrides.@node-minify/terser.terser=5.51.3'
+          npm install --ignore-scripts --no-audit --package-lock-only
           npm audit --json > audit.json || true
           node -e 'const fs=require("node:fs");const z=require("node:zlib");for(const f of ["package.json","package-lock.json","audit.json"]){const buf=z.gzipSync(fs.readFileSync(f)).toString("base64");for(let i=0;i<buf.length;i+=2000)console.log("CANDIDATE_FILE",f,i,buf.slice(i,i+2000))}'
 
