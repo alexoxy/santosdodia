@@ -1,0 +1,120 @@
+[
+  {
+    "dateISO": "2026-05-12",
+    "primaryId": "rc:EasterWeekday6Tuesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "1a7618a6b0aea54a008ad40888c1bcced0a001babc34e4501ea1faff05764c43",
+      "5360a958c68b6410c0f0913ebd7907254acf4d0cf13daa29a1f34e01df82a703",
+      "f04d0684d904038b6a3ad412730404be8f6154b06a4885c10c287ae39430a423"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc-pt:BlJoanPortugal",
+        "sourceOccurrenceId": "snl-pt-2026-05-12-29ff44a3cc7560fd514874fb",
+        "sourceRecordHash": "f36665b0273bc293a893d738d6173d79b13a9da16574c197ca7b95e5d33a255a",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Beata Joana de Portugal, virgem",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          },
+          "es": {
+            "label": "Beata Juana de Portugal, virgen",
+            "source": "santosdia-reviewed-calendar-localization",
+            "translationStatus": "reviewed",
+            "sourceLocale": "pt"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StsNereusAchilleus",
+        "sourceOccurrenceId": "snl-pt-2026-05-12-4d22759a8d28bacfb07b2134",
+        "sourceRecordHash": "c660b534e608ef81cbec857289530abdc1a9fbc5c3210a6cb2e6fdbca46e48a1",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Nereu e S. Aquileu, mártires",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StPancras",
+        "sourceOccurrenceId": "snl-pt-2026-05-12-55d07e2dc301ee6dea4aeafd",
+        "sourceRecordHash": "b28712f3accf37b6c691042da87c3bc9e6e1d95c6836f400dc582f33577ee747",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Pancrácio, mártir",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-06-20",
+    "primaryId": "rc:OrdWeekday11Saturday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "7f89698f2f76ff17c29c3a29071e956ec2215baa8cafec2d1ca67693ba7693f5",
+      "9a63f4fc93c61009b61cec36e13f9415d1e0b1d183764ab2238c6446bbb172db"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:SatMemBVM4",
+        "sourceOccurrenceId": "snl-pt-2026-06-20-f92fc4950eb058647fe49397",
+        "sourceRecordHash": "0d9d3a71ee991696d20175ec6988b1dd742906e651360623c4b6535a36b03e88",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santa Maria no Sábado",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          },
+          "es": {
+            "label": "Santa María en sábado",
+            "source": "santosdia-reviewed-calendar-localization",
+            "translationStatus": "reviewed",
+            "sourceLocale": "es",
+            "sourceEventId": "SatMemBVM4"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc-pt:BlsSanchaMafaldaTeresa",
+        "sourceOccurrenceId": "snl-pt-2026-06-20-3a79989be9379d0e1fad1317",
+        "sourceRecordHash": "f8860912be2529980eb8bf3f2108406905cf03ab1596aa157b35288803be0ecc",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Beatas Sancha e Mafalda, virgens, e Teresa, religiosa",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          },
+          "es": {
+            "label": "Beatas Sancha y Mafalda, vírgenes, y Teresa, religiosa",
+            "source": "santosdia-reviewed-calendar-localization",
+            "translationStatus": "reviewed",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  }
+]

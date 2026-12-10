@@ -304,10 +304,23 @@ function holyWeekDay(row, sourceItems, reference) {
 
 const weekdayDecisions = new Map(readData('portugal-weekday-collisions-2026').map(row => [row.dateISO, row]));
 const properDays = new Map(readData('portugal-proper-principal-2026').map(row => [row.dateISO, row]));
+const properOptions = new Map(readData('portugal-proper-options-2026').map(row => [row.dateISO, row]));
 const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
   if (holyWeekPhases.has(dateISO)) return holyWeekDay(holyWeekPhases.get(dateISO), portugueseByDate.get(dateISO) ?? [], primary);
   if (transferDays.has(dateISO)) return approvedPrincipalDay(dateISO, transferDays.get(dateISO));
   const sourceItems = portugueseByDate.get(dateISO) ?? [];
+  const options = properOptions.get(dateISO);
+  if (options) {
+    const candidates = [primary, ...secondary].filter(Boolean);
+    const hashes = candidates.map(row => row.sourceRecordHash).sort();
+    const byHash = new Map(sourceItems.map(row => [row.recordHash, row]));
+    if (hashes.length !== options.referenceHashes.length || hashes.some((hash, i) => hash !== options.referenceHashes[i])
+        || sourceItems.length !== options.choices.length || options.choices.some(row => byHash.get(row.sourceRecordHash)?.rank !== row.rank)) {
+      return { dateISO, primary: null, secondaryCount: 0, alternatives: [], labels: {}, withheldReason: 'proper-options-source-mismatch' };
+    }
+    primary = candidates.find(row => row.canonicalEventId === options.primaryId);
+    secondary = [];
+  }
   const proper = properDays.get(dateISO);
   if (proper) {
     const hashes = [primary, ...secondary].filter(Boolean).map(row => row.sourceRecordHash).sort();
@@ -354,11 +367,28 @@ const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
     ...(weekday ? { precedenceAction: weekday.actions[event.canonicalEventId] } : {}),
     portugueseLabel: reviewedPortugueseLabel(event, sourceItems, bindings),
   }));
+  if (options) {
+    const [source] = sourceItems;
+    if (source.dayLabel && sourceItems.every(row => row.dayLabel === source.dayLabel)) {
+      labels.pt = { label: source.dayLabel, source: 'portugal-national-liturgy-secretariat',
+        sourceUid: source.sourceUid, sourceRecordHashes: options.choices.map(row => row.sourceRecordHash),
+        sourceUrl: 'https://www.liturgia.pt/agenda/agenda.ics' };
+    }
+    for (const choice of options.choices) {
+      const item = sourceItems.find(row => row.recordHash === choice.sourceRecordHash);
+      const portugueseLabel = { ...choice.labels.pt, sourceUid: item.sourceUid, sourceRecordHash: item.recordHash,
+        sourceOccurrenceId: choice.sourceOccurrenceId, canonicalRank: choice.rank, sourceDesignation: item.label,
+        sourceUrl: 'https://www.liturgia.pt/agenda/agenda.ics' };
+      const entry = { canonicalEventId: choice.canonicalEventId, precedenceAction: 'offer-as-option', portugueseLabel };
+      if (choice.labels.es?.translationStatus === 'reviewed') entry.spanishLabel = choice.labels.es;
+      alternatives.push(entry);
+    }
+  }
   // Keep nationally attested optional memorials that the general reference omits.
   // A higher-ranking general celebration requires a separate precedence review.
   const primaryWeight = rankWeight(primary?.grade);
   const optionalDay = primaryWeight === rankWeight('weekday') || primaryWeight === rankWeight('optional memorial');
-  if (primary && optionalDay && sourceItems.every(item => !item.rank || item.rank === 'optional-memorial')) {
+  if (!options && primary && optionalDay && sourceItems.every(item => !item.rank || item.rank === 'optional-memorial')) {
     const present = new Set([primary.canonicalEventId, ...alternatives.map(item => item.canonicalEventId)]);
     for (const binding of bindings) {
       if (binding.rank !== 'optional-memorial' || present.has(binding.eventId)) continue;
@@ -377,6 +407,7 @@ const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
   }
   return {
     dateISO,
+    ...(options ? { decisionId: 'pt-options-' + dateISO, precedenceSourceIds: options.sourceIds } : {}),
     ...(weekday ? { decisionId: 'pt-weekday-' + dateISO, precedenceSourceIds: weekday.sourceIds, referenceOnly: weekday.referenceOnly } : {}),
     primary: primary ? { id: primary.id, canonicalEventId: primary.canonicalEventId, name: primary.name, grade: primary.grade, category: primary.category } : null,
     secondaryCount: alternatives.length,
