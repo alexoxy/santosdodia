@@ -302,9 +302,22 @@ function holyWeekDay(row, sourceItems, reference) {
   };
 }
 
+const weekdayDecisions = new Map(readData('portugal-weekday-collisions-2026').map(row => [row.dateISO, row]));
 const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
   if (holyWeekPhases.has(dateISO)) return holyWeekDay(holyWeekPhases.get(dateISO), portugueseByDate.get(dateISO) ?? [], primary);
   if (transferDays.has(dateISO)) return transferredDay(dateISO, transferDays.get(dateISO));
+  const sourceItems = portugueseByDate.get(dateISO) ?? [];
+  const weekday = weekdayDecisions.get(dateISO);
+  if (weekday) {
+    const candidates = [primary, ...secondary].filter(Boolean);
+    const hashes = candidates.map(item => item.sourceRecordHash).sort();
+    if (sourceItems.length !== 1 || sourceItems[0].recordHash !== weekday.sourceRecordHash
+        || hashes.length !== weekday.referenceHashes.length || hashes.some((hash, i) => hash !== weekday.referenceHashes[i])) {
+      return { dateISO, primary: null, secondaryCount: 0, alternatives: [], labels: {}, withheldReason: 'weekday-source-mismatch' };
+    }
+    primary = candidates.find(item => item.canonicalEventId === weekday.primaryId);
+    secondary = candidates.filter(item => item !== primary && !weekday.referenceOnly.includes(item.canonicalEventId));
+  }
   const labels = {};
   if (primary) {
     for (const locale of ['en', 'fr', 'it']) {
@@ -312,12 +325,23 @@ const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
       if (localized?.name) labels[locale] = { label: localized.name, source: 'litcal-api', sourceEventId: primary.id };
     }
   }
-  const sourceItems = portugueseByDate.get(dateISO) ?? [];
   const bindings = reviewed.filter(row => row.dateISO === dateISO);
+  if (weekday) {
+    const [item] = sourceItems;
+    const label = { label: item.label, source: 'portugal-national-liturgy-secretariat', sourceLocale: 'pt',
+      translationStatus: 'source', sourceUid: item.sourceUid, sourceRecordHash: item.recordHash,
+      sourceOccurrenceId: weekday.sourceOccurrenceId, sourceUrl: 'https://www.liturgia.pt/agenda/agenda.ics' };
+    if (weekday.sourceEventId === primary.canonicalEventId) labels.pt = label;
+    else if (!bindings.some(binding => binding.eventId === weekday.sourceEventId)) {
+      bindings.push({eventId: weekday.sourceEventId, label: item.label, rank: item.rank,
+        sourceUid: item.sourceUid, sourceRecordHash: item.recordHash, occurrenceId: weekday.sourceOccurrenceId, url: label.sourceUrl});
+    }
+  }
   const primaryLabel = primary && reviewedPortugueseLabel(primary, sourceItems, bindings);
   if (primaryLabel) labels.pt = primaryLabel;
   const alternatives = secondary.map(event => ({
     canonicalEventId: event.canonicalEventId,
+    ...(weekday ? { precedenceAction: weekday.actions[event.canonicalEventId] } : {}),
     portugueseLabel: reviewedPortugueseLabel(event, sourceItems, bindings),
   }));
   // Keep nationally attested optional memorials that the general reference omits.
@@ -343,6 +367,7 @@ const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
   }
   return {
     dateISO,
+    ...(weekday ? { decisionId: 'pt-weekday-' + dateISO, precedenceSourceIds: weekday.sourceIds, referenceOnly: weekday.referenceOnly } : {}),
     primary: primary ? { id: primary.id, canonicalEventId: primary.canonicalEventId, name: primary.name, grade: primary.grade, category: primary.category } : null,
     secondaryCount: alternatives.length,
     alternatives,
