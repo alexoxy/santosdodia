@@ -61,6 +61,22 @@ assert.equal((result.sql.match(/calendar_occurrence_assertions[^\n]*litcal-api/g
 assert.equal((result.sql.match(/calendar_occurrence_assertions[^\n]*romcal-general-roman-es/gu)??[]).length,0);
 assert.equal(new Set(occurrences.map((item)=>`${item.dateISO}|${item.canonicalEventId}`)).size,389);
 
+const otherYear = { ...report, year: 2027 };
+assert.throws(
+  () => buildPortugalD1ReleaseV2({ report: otherYear, dropboxManifestPath: path }),
+  /requires report year 2026/u,
+);
+
+// Keep 365 distinct strings while replacing one real calendar day with an impossible one.
+const invalidDate = structuredClone(report);
+for (const item of invalidDate.occurrences) {
+  if (item.dateISO === '2026-03-01') item.dateISO = '2026-02-29';
+}
+assert.throws(
+  () => buildPortugalD1ReleaseV2({ report: invalidDate, dropboxManifestPath: path }),
+  /Invalid v2 occurrence/u,
+);
+
 const bad=structuredClone(report); bad.occurrences[0].labels.es=null;
 assert.throws(()=>buildPortugalD1ReleaseV2({report:bad,dropboxManifestPath:path}),/missing validated es label provenance/u);
 const unsafe=structuredClone(report); unsafe.productReadiness.productionApproved=true;

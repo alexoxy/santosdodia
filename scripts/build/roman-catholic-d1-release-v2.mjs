@@ -26,6 +26,7 @@ export function buildPortugalD1ReleaseV2({ report, dropboxManifestPath, publicat
   if (publicationStatus !== 'publishable') throw new Error('Portugal v2 D1 package is staging-only until a separate production approval gate exists.');
   if (!text(dropboxManifestPath).startsWith('/Santos do Dia/02_Dados_Eclesiasticos/')) throw new Error('Dropbox manifest path is outside the canonical ecclesiastical root.');
   if (report?.build !== 'roman-catholic-pt-overlay-v2' || report?.productReadiness?.stagingReady !== true || report?.productionWriteAllowed !== false || report?.productReadiness?.productionApproved !== false) throw new Error('Input is not a staging-ready Portugal overlay v2 build with production still gated.');
+  if (report.year !== 2026) throw new Error('The 2026 Portugal v2 release requires report year 2026.');
   if (report?.calendarCoverage?.occurrences !== 389 || report?.calendarCoverage?.coveredDays !== 365 || report?.productReadiness?.labelCount !== 1945) throw new Error('Portugal v2 release requires exactly 389 observances, 365 days and 1,945 labels.');
   for (const locale of PUBLIC_LOCALES) if (report?.localeCompleteness?.[locale]?.completeness !== 1) throw new Error(`Locale ${locale} is incomplete.`);
   const occurrences = Array.isArray(report.occurrences) ? report.occurrences : [];
@@ -62,7 +63,8 @@ export function buildPortugalD1ReleaseV2({ report, dropboxManifestPath, publicat
   const usedOccurrenceIds = new Set(); let labelAssertions = 0; let snlAssertions = 0;
   for (const item of occurrences) {
     const dateISO = text(item.dateISO); const canonicalEventId = text(item.canonicalEventId);
-    if (!/^2026-\d{2}-\d{2}$/u.test(dateISO) || !canonicalEventId || !text(item.sourceOccurrenceId)) throw new Error(`Invalid v2 occurrence ${canonicalEventId || item.sourceOccurrenceId || 'unknown'}.`);
+    const civilDate = new Date(dateISO + 'T00:00:00Z');
+    if (!/^2026-\d{2}-\d{2}$/u.test(dateISO) || !Number.isFinite(civilDate.getTime()) || civilDate.toISOString().slice(0, 10) !== dateISO || !canonicalEventId || !text(item.sourceOccurrenceId)) throw new Error(`Invalid v2 occurrence ${canonicalEventId || item.sourceOccurrenceId || 'unknown'}.`);
     const id = occurrenceId(item); if (usedOccurrenceIds.has(id)) throw new Error(`Duplicate generated occurrence id ${id}.`); usedOccurrenceIds.add(id);
     statements.push(`INSERT INTO calendar_observances (id,church_id,canonical_key,category,active,created_at,updated_at) VALUES (${sql(canonicalEventId)},'roman-catholic',${sql(canonicalEventId)},${sql(category(item.category))},1,${sql(generatedAt)},${sql(generatedAt)}) ON CONFLICT(id) DO UPDATE SET church_id=excluded.church_id,canonical_key=excluded.canonical_key,category=excluded.category,active=1,updated_at=excluded.updated_at;`);
     statements.push(`INSERT INTO calendar_occurrences (id,import_run_id,church_id,jurisdiction_id,canonical_event_id,date_iso,native_calendar_system,native_year,rank_code,validation_status,publication_status,created_at,updated_at) VALUES (${sql(id)},${sql(runId)},'roman-catholic','pt',${sql(canonicalEventId)},${sql(dateISO)},'gregorian',2026,${sql(text(item.rank) || null)},'cross-checked',${sql(publicationStatus)},${sql(generatedAt)},${sql(generatedAt)});`);
