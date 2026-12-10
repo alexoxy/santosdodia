@@ -171,7 +171,14 @@ function structuralDayScore(snlEvent, candidate) {
   if (candidate.rank !== 'weekday' || candidate.dateISO !== snlEvent.dateISO) return 0;
   return isStructuralDayLabel(snlEvent.names?.pt?.value ?? '') ? 1 : 0;
 }
+function isMemorial(rank) {
+  return rank === 'optional-memorial' || rank === 'memorial';
+}
+export function memorialCannotInheritWeekday(sourceRank, candidateRank) {
+  return isMemorial(sourceRank) && candidateRank === 'weekday';
+}
 function eventSourceLabels(event) {
+  if (isMemorial(snlRank(event))) return [text(event.names?.pt?.value)].filter(Boolean);
   return [...new Set([event.names?.pt?.value, event.sourceFacts?.dayLabel].map(text).filter(Boolean))];
 }
 function dateDistance(left, right) {
@@ -179,6 +186,7 @@ function dateDistance(left, right) {
   return Math.round(Math.abs(a - b) / 86_400_000);
 }
 function snlRank(event) {
+  if (event?.sourceFacts?.primaryObservance) return event.sourceFacts.primaryObservance.rank ?? null;
   const joined = `${text(event?.names?.pt?.value)}\n${text(event?.sourceFacts?.description)}`.toUpperCase();
   if (/SOLENIDADE/u.test(joined)) return 'solemnity';
   if (/\bFESTA\b/u.test(joined)) return 'feast';
@@ -260,13 +268,14 @@ export function reconcilePortugalSnl({ snlPackage, generalRoman }) {
   if (snlPackage?.run?.publicationAllowed !== false || snlPackage?.run?.promotionAllowed !== false) throw new Error('Portugal reconciliation requires a staging-only SNL package.');
   const sourceEvents = Array.isArray(snlPackage?.events) ? snlPackage.events : []; const output = [];
   for (const event of sourceEvents) {
-    const sameYear = generalRoman.filter((candidate)=>candidate.dateISO.slice(0,4)===event.dateISO.slice(0,4));
+    const sourceRank = snlRank(event);
+    const sameYear = generalRoman.filter(candidate => candidate.dateISO.slice(0,4) === event.dateISO.slice(0,4)
+      && !memorialCannotInheritWeekday(sourceRank, candidate.rank));
     const sameDate = sameYear.filter((candidate)=>candidate.dateISO===event.dateISO);
     const nearby = sameYear.filter((candidate)=>dateDistance(candidate.dateISO,event.dateISO)<=14);
     const sameDateScores = sameDate.map((candidate)=>candidateScore(event,candidate)).sort((a,b)=>b.score-a.score);
     const nearbyScores = nearby.map((candidate)=>candidateScore(event,candidate)).sort((a,b)=>b.lexicalScore-a.lexicalScore||a.dateDistanceDays-b.dateDistanceDays);
     const best=sameDateScores[0]??null, second=sameDateScores[1]??null;
-    const sourceRank=snlRank(event);
     const structuralSource=isStructuralDayLabel(event.names?.pt?.value ?? '');
     const transfer=nearbyScores.find((item)=>!item.sameDate&&item.lexicalScore>=0.78&&item.dateDistanceDays<=7);
     const strongSameDate=best && best.lexicalScore>=0.72 && (!second || best.score-second.score>=0.1);
@@ -310,7 +319,7 @@ export function reconcilePortugalSnl({ snlPackage, generalRoman }) {
         ? 'official-high-precedence-portugal-observance-differs-from-general-same-date-event'
         : 'general-high-precedence-event-is-absent-from-portugal-date';
       candidate=highSameDate[0] ?? best;
-    } else if (sameDate.length===1) {
+    } else if (sameDate.length===1 && !isMemorial(sourceRank)) {
       disposition='structural-review';
       reason='single-general-roman-event-on-date-without-semantic-proof';
       candidate=sameDateScores[0];

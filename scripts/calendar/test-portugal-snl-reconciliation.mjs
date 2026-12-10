@@ -88,7 +88,14 @@ assert.equal(byId('peter-paul').candidate.canonicalEventId,'rc:StsPeterPaulApost
 assert.equal(byId('teresa-rank').disposition,'rank-delta-review');
 assert.equal(byId('immaculate').disposition,'transfer-candidate-review');
 assert.equal(byId('immaculate').candidate.dateDistanceDays,1);
-assert.equal(byId('proper').disposition,'structural-review');
+assert.equal(byId('proper').disposition,'portugal-proper-or-unmatched');
+assert.equal(byId('proper').candidate,null);
+const named = snl('named','2026-07-01','B. Exemplo Português','');
+named.sourceFacts.primaryObservance = {rank:'optional-memorial'};
+named.sourceFacts.dayLabel = 'Quarta-feira da semana XIII';
+const namedResult = reconcilePortugalSnl({snlPackage:{...snlPackage,events:[named]},generalRoman});
+assert.equal(namedResult.items[0].candidate,null);
+assert.equal(namedResult.items[0].disposition,'portugal-proper-or-unmatched');
 assert.equal(byId('ambiguous').disposition,'ambiguous-review');
 assert.equal(byId('juan-diego').disposition,'canonical-link-proposal');
 assert.equal(byId('juan-diego').candidate.generalRomanId,'JuanDiego');
