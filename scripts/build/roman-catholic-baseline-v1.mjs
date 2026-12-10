@@ -244,6 +244,21 @@ const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
     canonicalEventId: event.canonicalEventId,
     portugueseLabel: reviewedPortugueseLabel(event, sourceItems, bindings),
   }));
+  // Keep nationally attested optional memorials that the general reference omits.
+  // A higher-ranking general celebration requires a separate precedence review.
+  const primaryWeight = rankWeight(primary?.grade);
+  const optionalDay = primaryWeight === rankWeight('weekday') || primaryWeight === rankWeight('optional memorial');
+  if (primary && optionalDay && sourceItems.every(item => !item.rank || item.rank === 'optional-memorial')) {
+    const present = new Set([primary.canonicalEventId, ...alternatives.map(item => item.canonicalEventId)]);
+    for (const binding of bindings) {
+      if (binding.rank !== 'optional-memorial' || present.has(binding.eventId)) continue;
+      const portugueseLabel = reviewedPortugueseLabel({ canonicalEventId: binding.eventId }, sourceItems, bindings);
+      if (portugueseLabel) {
+        alternatives.push({ canonicalEventId: binding.eventId, portugueseLabel });
+        present.add(binding.eventId);
+      }
+    }
+  }
   const esCandidates = spanishByDate.get(dateISO) ?? [];
   if (esCandidates[0]?.name) labels.es = {
     label: esCandidates[0].name,
@@ -255,7 +270,7 @@ const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
   return {
     dateISO,
     primary: primary ? { id: primary.id, canonicalEventId: primary.canonicalEventId, name: primary.name, grade: primary.grade, category: primary.category } : null,
-    secondaryCount: secondary.length,
+    secondaryCount: alternatives.length,
     alternatives,
     labels,
   };

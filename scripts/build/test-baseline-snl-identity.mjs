@@ -61,3 +61,47 @@ test('Passion heading and rubric remain separate', () => {
   assert.equal(goodFriday.labels.pt.sourceUid, 'G');
   assert.ok(!result.daily.find(d => d.dateISO === '2026-04-04').labels.pt);
 });
+
+const newmanDate = '2026-10-09';
+const newmanId = 'rc:StJohnHenryNewman';
+const newmanLabel = 'S. João Henrique Newman, presbítero e doutor da Igreja';
+const newman = row('national', newmanLabel + ' – MF', newmanDate);
+function october(entries) {
+  return build(entries).daily.find(day => day.dateISO === newmanDate);
+}
+test('national optional memorial survives absence from general mirror without changing primary', () => {
+  const reference = october([]);
+  const actual = october([newman]);
+  assert.deepEqual(actual.primary, reference.primary);
+  assert.equal(actual.secondaryCount, reference.secondaryCount + 1);
+  assert.deepEqual(actual.alternatives.slice(0, -1), reference.alternatives);
+  const added = actual.alternatives.at(-1);
+  assert.equal(added.canonicalEventId, newmanId);
+  assert.equal(added.portugueseLabel.label, newmanLabel);
+  assert.equal(added.portugueseLabel.canonicalRank, 'optional-memorial');
+  assert.match(added.portugueseLabel.sourceOccurrenceId, /john-henry-newman:roman-catholic:pt$/);
+});
+for (const [reason, entries] of [
+  ['unattested', []], ['duplicate source', [newman, newman]],
+  ['conflicting local feast', [newman, row('B','Outra celebração – FESTA',newmanDate)]],
+  ['wrong date', [row('B',newmanLabel + ' – MF','2026-10-10')]],
+  ['diocesan note only', [row('B','* Na Diocese do Funchal – ' + newmanLabel + ' – MF',newmanDate)]],
+]) {
+  test(reason + ' cannot add a national alternative', () => {
+    assert.ok(!october(entries).alternatives.some(item => item.canonicalEventId === newmanId));
+  });
+}
+
+test('two archived collective titles retain their collective identities', () => {
+  const cases = [
+    ['2026-05-12','rc:StsNereusAchilleus','S. Nereu e S. Aquileu, mártires'],
+    ['2026-08-13','rc:StsPontianHippolytus','S. Ponciano, papa, e S. Hipólito, presbítero, mártires'],
+  ];
+  const result = build(cases.map(([date,,label]) => row('source-' + date, label + ' – MF', date)));
+  for (const [date, id, label] of cases) {
+    const day = result.daily.find(d => d.dateISO === date);
+    const candidates = [[day.primary.canonicalEventId, day.labels.pt],
+      ...day.alternatives.map(a => [a.canonicalEventId, a.portugueseLabel])];
+    assert.deepEqual(candidates.filter(([,pt]) => pt?.label === label).map(([uid]) => uid), [id]);
+  }
+});
