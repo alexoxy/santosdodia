@@ -208,7 +208,7 @@ for (const event of portugal.events) {
   portugueseByDate.set(event.dateISO, items);
 }
 // A transfer changes two civil dates. Verify both observations before applying either side.
-const transferPlan = readData('portugal-approved-transfer-days');
+const transferPlan = year === 2027 ? readData('portugal-transfer-days-2027') : readData('portugal-approved-transfer-days');
 const transferDays = new Map();
 const withheldTransfers = [];
 if (transferPlan.year === year && transferPlan.jurisdictionId === 'jurisdiction:roman-catholic:pt'

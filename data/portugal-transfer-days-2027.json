@@ -1,0 +1,163 @@
+{
+  "year": 2027,
+  "jurisdictionId": "jurisdiction:roman-catholic:pt",
+  "churchId": "church:roman-catholic",
+  "calendarSystem": "gregorian",
+  "sourceSha256": "19d9f850f554d5bbdd1924be970877cb15bdc8dd35b61be9bf6abbedeff5be90",
+  "pairs": [
+    {
+      "decisionId": "pt-2027-epiphany-transfer",
+      "days": [
+        {
+          "dateISO": "2027-01-06",
+          "canonicalEventId": "rc:EpiphanyIntervalSlot3",
+          "category": "feast",
+          "rank": null,
+          "labels": {
+            "pt": {
+              "label": "Quarta-feira depois da Epifania",
+              "source": "portugal-national-liturgy-secretariat",
+              "translationStatus": "source",
+              "sourceLocale": "pt"
+            },
+            "en": {
+              "label": "Wednesday of Christmas Time",
+              "source": "santosdia-roman-temporale",
+              "translationStatus": "editorial",
+              "sourceLocale": "en"
+            },
+            "es": {
+              "label": "Miércoles del Tiempo de Navidad",
+              "source": "santosdia-roman-temporale",
+              "translationStatus": "editorial",
+              "sourceLocale": "es"
+            },
+            "it": {
+              "label": "Mercoledì del Tempo di Natale",
+              "source": "santosdia-roman-temporale",
+              "translationStatus": "editorial",
+              "sourceLocale": "it"
+            }
+          },
+          "sourceOccurrenceId": "snl-pt-2027-01-06-f46e0f6516da66e1c8bc99e1",
+          "occurrenceId": "snl-pt-2027-01-06-f46e0f6516da66e1c8bc99e1",
+          "sourceRecordHash": "c42eab1e29c99a7f55da6c4553628153e0f5a4cf309b304d7ef9d916176f6f1e",
+          "decisionId": "pt-2027-epiphany-transfer"
+        },
+        {
+          "dateISO": "2027-01-03",
+          "canonicalEventId": "rc:Epiphany",
+          "category": "feast",
+          "rank": "solemnity",
+          "labels": {
+            "pt": {
+              "label": "Domingo EPIFANIA DO SENHOR",
+              "source": "portugal-national-liturgy-secretariat",
+              "translationStatus": "source",
+              "sourceLocale": "pt"
+            },
+            "en": {
+              "label": "Epiphany of the Lord",
+              "source": "santosdia-roman-temporale",
+              "translationStatus": "editorial",
+              "sourceLocale": "en"
+            },
+            "es": {
+              "label": "Epifanía del Señor",
+              "source": "santosdia-roman-temporale",
+              "translationStatus": "editorial",
+              "sourceLocale": "es"
+            },
+            "it": {
+              "label": "Epifania del Signore",
+              "source": "santosdia-roman-temporale",
+              "translationStatus": "editorial",
+              "sourceLocale": "it"
+            }
+          },
+          "sourceOccurrenceId": "snl-pt-2027-01-03-1c2e5751abf71074e0f4ce0f",
+          "occurrenceId": "snl-pt-2027-01-03-1c2e5751abf71074e0f4ce0f",
+          "sourceRecordHash": "0b2a1b6537cdbc5f19d64e4c7968634058740a983ab64182aa89d24a0d72eba9",
+          "decisionId": "pt-2027-epiphany-transfer"
+        }
+      ]
+    },
+    {
+      "decisionId": "pt-2027-ascension-transfer",
+      "days": [
+        {
+          "dateISO": "2027-05-06",
+          "canonicalEventId": "rc:EasterWeekday6Thursday",
+          "category": "feast",
+          "rank": null,
+          "labels": {
+            "pt": {
+              "label": "Quinta-feira da semana VI",
+              "source": "portugal-national-liturgy-secretariat",
+              "translationStatus": "source",
+              "sourceLocale": "pt"
+            },
+            "en": {
+              "label": "Thursday of the 6th Week of Easter Time",
+              "source": "santosdia-roman-temporale",
+              "translationStatus": "editorial",
+              "sourceLocale": "en"
+            },
+            "es": {
+              "label": "Jueves de la VI semana del Tiempo Pascual",
+              "source": "santosdia-roman-temporale",
+              "translationStatus": "editorial",
+              "sourceLocale": "es"
+            },
+            "it": {
+              "label": "Giovedì della VI settimana del Tempo di Pasqua",
+              "source": "santosdia-roman-temporale",
+              "translationStatus": "editorial",
+              "sourceLocale": "it"
+            }
+          },
+          "sourceOccurrenceId": "snl-pt-2027-05-06-e198b54ad04a2f0204251c70",
+          "occurrenceId": "snl-pt-2027-05-06-e198b54ad04a2f0204251c70",
+          "sourceRecordHash": "5eaf37f6c97719e66792c12f0f2510c1cda05b875820c58df5c171b5663b0e32",
+          "decisionId": "pt-2027-ascension-transfer"
+        },
+        {
+          "dateISO": "2027-05-09",
+          "canonicalEventId": "rc:Ascension",
+          "category": "feast",
+          "rank": "solemnity",
+          "labels": {
+            "pt": {
+              "label": "Domingo VII DA PÁSCOA ASCENSÃO DO SENHOR",
+              "source": "portugal-national-liturgy-secretariat",
+              "translationStatus": "source",
+              "sourceLocale": "pt"
+            },
+            "en": {
+              "label": "Ascension of the Lord",
+              "source": "santosdia-roman-temporale",
+              "translationStatus": "editorial",
+              "sourceLocale": "en"
+            },
+            "es": {
+              "label": "Ascensión del Señor",
+              "source": "santosdia-roman-temporale",
+              "translationStatus": "editorial",
+              "sourceLocale": "es"
+            },
+            "it": {
+              "label": "Ascensione del Signore",
+              "source": "santosdia-roman-temporale",
+              "translationStatus": "editorial",
+              "sourceLocale": "it"
+            }
+          },
+          "sourceOccurrenceId": "snl-pt-2027-05-09-5f605815698bd92b0c9a5d2c",
+          "occurrenceId": "snl-pt-2027-05-09-5f605815698bd92b0c9a5d2c",
+          "sourceRecordHash": "023245bd06b51d38652edced3db6420e74391b3ef602f235408695be34188613",
+          "decisionId": "pt-2027-ascension-transfer"
+        }
+      ]
+    }
+  ]
+}

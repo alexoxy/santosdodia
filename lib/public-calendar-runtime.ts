@@ -1,5 +1,6 @@
 import type { Observance, ObservanceFilters } from '../data/observances';
 import portugalTransfers from '../data/portugal-approved-transfer-days.json';
+import portugalTransfers2027 from '../data/portugal-transfer-days-2027.json';
 import type { Locale } from './i18n';
 import { readCalendarOccurrences } from './calendar-d1-read-model';
 import { mergePublicCalendarObservances } from './calendar-public-adapter';
@@ -25,7 +26,7 @@ export type PublicCalendarRuntimeMeta = {
 // The first day of an approved pair is the replaced occurrence, the second
 // the transferred celebration. The curated Epiphany also belongs to Anglicans.
 const epiphanyOriginDates = new Set(
-  portugalTransfers.pairs
+  [...portugalTransfers.pairs, ...portugalTransfers2027.pairs]
     .filter(({ days }) => days[1]?.canonicalEventId === 'rc:Epiphany')
     .map(({ days }) => days[0].dateISO),
 );
