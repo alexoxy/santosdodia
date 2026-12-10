@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { parseSnlIcs, extractSnlObservances } from '../calendar/normalize-portugal-snl-agenda.mjs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 
@@ -85,19 +86,6 @@ function normalizeEvents(payload, locale) {
     .filter((event) => event.id && /^\d{4}-\d{2}-\d{2}$/.test(event.dateISO) && event.name);
 }
 
-function unfoldIcs(text) {
-  return text.replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '');
-}
-
-function unescapeIcs(value) {
-  return String(value ?? '')
-    .replace(/\\n/gi, '\n')
-    .replace(/\\,/g, ',')
-    .replace(/\\;/g, ';')
-    .replace(/\\\\/g, '\\')
-    .trim();
-}
-
 function portugueseRank(line) {
   const match = String(line ?? '').match(/\s+[–-]\s+(SOLENIDADE|FESTA|MO|MF|MEMÓRIA OBRIGATÓRIA|MEMÓRIA FACULTATIVA)\s*$/iu);
   if (!match) return { label: String(line ?? '').trim(), sourceRank: null, canonicalRank: null };
@@ -122,37 +110,7 @@ function parsePortugalIcs(file) {
   try { text = fs.readFileSync(path.resolve(file), 'utf8'); } catch {
     return { available: false, reason: 'unreadable', events: [], uniqueDates: 0, coverageRatio: 0 };
   }
-  const unfolded = unfoldIcs(text);
-  const blocks = unfolded.split('BEGIN:VEVENT').slice(1).map((block) => block.split('END:VEVENT')[0]);
-  const events = [];
-  for (const block of blocks) {
-    const lines = block.split(/\r?\n/);
-    let dateISO = null;
-    let summary = null;
-    let description = null;
-    for (const line of lines) {
-      const separator = line.indexOf(':');
-      if (separator < 0) continue;
-      const key = line.slice(0, separator).toUpperCase();
-      const value = line.slice(separator + 1);
-      if (key.startsWith('DTSTART')) {
-        const match = value.match(/^(\d{4})(\d{2})(\d{2})/);
-        if (match) dateISO = `${match[1]}-${match[2]}-${match[3]}`;
-      } else if (key === 'SUMMARY') summary = unescapeIcs(value);
-      else if (key === 'DESCRIPTION') description = unescapeIcs(value);
-    }
-    if (!dateISO?.startsWith(`${year}-`) || !summary) continue;
-    const firstDescriptionLine = String(description ?? '').split(/\n/u).map((item) => item.trim()).find(Boolean) ?? null;
-    const parsed = portugueseRank(firstDescriptionLine ?? summary);
-    events.push({
-      dateISO,
-      liturgicalDayLabel: summary.trim(),
-      displayLabel: parsed.label || summary.trim(),
-      sourceRank: parsed.sourceRank,
-      canonicalRank: parsed.canonicalRank,
-      description,
-    });
-  }
+  const events = parseSnlIcs(text).filter(event => event.dateISO?.startsWith(`${year}-`) && event.summary);
   const uniqueDates = new Set(events.map((event) => event.dateISO)).size;
   return {
     available: true,
@@ -220,7 +178,47 @@ for (const locale of publicLocales) {
 }
 
 const portugal = parsePortugalIcs(portugalIcsPath);
-const portugueseByDate = new Map(portugal.events.map((event) => [event.dateISO, event]));
+// A reviewed occurrence supplies identity. The current source must still attest its title and rank.
+const readData = name => JSON.parse(fs.readFileSync(new URL(`../../data/${name}.json`, import.meta.url), 'utf8'));
+const occurrenceIndex = new Map(readData('canonical-occurrence-anchors').occurrences.map(row => [row.id, row]));
+const reviewed = [];
+for (const bridge of readData('canonical-occurrence-legacy-bridges').bridges) {
+  const occurrence = occurrenceIndex.get(bridge.occurrenceId);
+  if (!occurrence || occurrence.dateISO !== bridge.dateISO || occurrence.year !== year
+      || occurrence.churchId !== 'church:roman-catholic' || occurrence.jurisdictionId !== 'jurisdiction:roman-catholic:pt'
+      || occurrence.calendarSystem !== 'gregorian') continue;
+  for (const proof of occurrence.evidence) {
+    if (proof.publisher !== 'Secretariado Nacional de Liturgia' || !proof.observedDesignation
+        || !proof.url || !proof.claimTypes.includes('annual-date')) continue;
+    const parsed = portugueseRank(proof.observedDesignation);
+    const sourceRank = occurrence.rank === 'obligatory-memorial' ? 'memorial' : occurrence.rank;
+    if (parsed.canonicalRank && parsed.canonicalRank !== sourceRank) continue;
+    reviewed.push({ dateISO: bridge.dateISO, eventId: bridge.legacyObservanceId,
+      occurrenceId: occurrence.id, label: parsed.label, rank: sourceRank,
+      sourceRank: occurrence.sourceRankCode, url: proof.url });
+  }
+}
+reviewed.push(...readData('portugal-snl-temporal-labels').records);
+const portugueseByDate = new Map();
+for (const event of portugal.events) {
+  const items = portugueseByDate.get(event.dateISO) ?? [];
+  for (const item of extractSnlObservances(event.summary, event.description)) {
+    items.push({ ...item, sourceUid: event.uid });
+  }
+  portugueseByDate.set(event.dateISO, items);
+}
+function reviewedPortugueseLabel(event, sourceItems, bindings) {
+  const matches = [];
+  for (const item of sourceItems) {
+    const candidates = bindings.filter(row => row.label.normalize('NFC') === item.label.normalize('NFC') && row.rank === item.rank);
+    if (candidates.length === 1 && candidates[0].eventId === event.canonicalEventId) {
+      const row = candidates[0];
+      matches.push({ label: row.label, liturgicalDayLabel: item.dayLabel, source: 'portugal-national-liturgy-secretariat',
+        sourceRank: row.sourceRank, canonicalRank: row.rank, sourceOccurrenceId: row.occurrenceId, sourceUid: item.sourceUid, sourceUrl: row.url });
+    }
+  }
+  return matches.length === 1 ? matches[0] : null;
+}
 const spanishRomcal = normalizeSpanishRomcal(readJsonIfPresent(spanishRomcalPath));
 const spanishByDate = new Map();
 for (const event of spanishRomcal) {
@@ -238,14 +236,14 @@ const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
       if (localized?.name) labels[locale] = { label: localized.name, source: 'litcal-api', sourceEventId: primary.id };
     }
   }
-  const pt = portugueseByDate.get(dateISO);
-  if (pt?.displayLabel) labels.pt = {
-    label: pt.displayLabel,
-    liturgicalDayLabel: pt.liturgicalDayLabel,
-    source: 'portugal-national-liturgy-secretariat',
-    sourceRank: pt.sourceRank,
-    canonicalRank: pt.canonicalRank,
-  };
+  const sourceItems = portugueseByDate.get(dateISO) ?? [];
+  const bindings = reviewed.filter(row => row.dateISO === dateISO);
+  const primaryLabel = primary && reviewedPortugueseLabel(primary, sourceItems, bindings);
+  if (primaryLabel) labels.pt = primaryLabel;
+  const alternatives = secondary.map(event => ({
+    canonicalEventId: event.canonicalEventId,
+    portugueseLabel: reviewedPortugueseLabel(event, sourceItems, bindings),
+  }));
   const esCandidates = spanishByDate.get(dateISO) ?? [];
   if (esCandidates[0]?.name) labels.es = {
     label: esCandidates[0].name,
@@ -258,6 +256,7 @@ const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
     dateISO,
     primary: primary ? { id: primary.id, canonicalEventId: primary.canonicalEventId, name: primary.name, grade: primary.grade, category: primary.category } : null,
     secondaryCount: secondary.length,
+    alternatives,
     labels,
   };
 });
