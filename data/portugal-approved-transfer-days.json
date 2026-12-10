@@ -1,0 +1,304 @@
+{
+  "jurisdictionId": "jurisdiction:roman-catholic:pt",
+  "churchId": "church:roman-catholic",
+  "calendarSystem": "gregorian",
+  "year": 2026,
+  "sourceReleaseSha256": "159f38f1ee763517ee4dfae738237ced2c7f243146ba3f593e5b096feaaafc06",
+  "pairs": [
+    {
+      "decisionId": "pt-2026-epiphany-transfer",
+      "days": [
+        {
+          "dateISO": "2026-01-06",
+          "canonicalEventId": "rc-pt:TuesdayAfterEpiphany",
+          "category": "feast",
+          "rank": null,
+          "labels": {
+            "pt": {
+              "label": "Terça-feira depois da Epifania",
+              "source": "portugal-national-liturgy-secretariat",
+              "translationStatus": "source",
+              "sourceLocale": "pt"
+            },
+            "en": {
+              "label": "Tuesday after Epiphany",
+              "source": "santosdia-reviewed-calendar-localization",
+              "translationStatus": "reviewed",
+              "sourceLocale": "pt"
+            },
+            "es": {
+              "label": "Martes después de la Epifanía",
+              "source": "santosdia-reviewed-calendar-localization",
+              "translationStatus": "reviewed",
+              "sourceLocale": "pt"
+            },
+            "fr": {
+              "label": "Mardi après l’Épiphanie",
+              "source": "santosdia-reviewed-calendar-localization",
+              "translationStatus": "reviewed",
+              "sourceLocale": "pt"
+            },
+            "it": {
+              "label": "Martedì dopo l’Epifania",
+              "source": "santosdia-reviewed-calendar-localization",
+              "translationStatus": "reviewed",
+              "sourceLocale": "pt"
+            }
+          },
+          "sourceOccurrenceId": "snl-pt-2026-01-06-f745cb764c9415c74b832e35",
+          "decisionId": "pt-2026-epiphany-transfer",
+          "sourceRecordHash": "0c81a5e464a6cfb98ae4e692a4b957df6f252a171918956c8cb9efd017a0205e",
+          "occurrenceId": "snl-pt-2026-01-06-f745cb764c9415c74b832e35"
+        },
+        {
+          "dateISO": "2026-01-04",
+          "canonicalEventId": "rc:Epiphany",
+          "category": "feast",
+          "rank": "solemnity",
+          "labels": {
+            "pt": {
+              "label": "DOMINGO – EPIFANIA DO SENHOR – SOLENIDADE",
+              "source": "portugal-national-liturgy-secretariat",
+              "translationStatus": "source",
+              "sourceLocale": "pt"
+            },
+            "en": {
+              "label": "Epiphany",
+              "source": "litcal-api",
+              "translationStatus": "source",
+              "sourceLocale": "en",
+              "sourceEventId": "Epiphany"
+            },
+            "fr": {
+              "label": "L'Épiphanie du Seigneur",
+              "source": "litcal-api",
+              "translationStatus": "source",
+              "sourceLocale": "fr",
+              "sourceEventId": "Epiphany"
+            },
+            "it": {
+              "label": "Epifania",
+              "source": "litcal-api",
+              "translationStatus": "source",
+              "sourceLocale": "it",
+              "sourceEventId": "Epiphany"
+            },
+            "es": {
+              "label": "Epifanía",
+              "source": "romcal-general-roman-es",
+              "translationStatus": "source",
+              "sourceLocale": "es",
+              "sourceEventId": "epiphany_of_the_lord",
+              "matchScore": 0.7,
+              "bindingStatus": "deterministic"
+            }
+          },
+          "sourceOccurrenceId": "snl-pt-2026-01-04-1225bff32e5ee2c8827ee794",
+          "decisionId": "pt-2026-epiphany-transfer",
+          "sourceRecordHash": "00d06256e9ce8669f021f3d068eb2053d4298df8d13c12de6bde63b4714def23",
+          "occurrenceId": "occurrence:2026-01-04:epiphany:roman-catholic:pt"
+        }
+      ]
+    },
+    {
+      "decisionId": "pt-2026-ascension-transfer",
+      "days": [
+        {
+          "dateISO": "2026-05-14",
+          "canonicalEventId": "rc:StMatthias",
+          "category": "apostle",
+          "rank": "feast",
+          "labels": {
+            "pt": {
+              "label": "S. Matias, apóstolo",
+              "source": "portugal-national-liturgy-secretariat",
+              "translationStatus": "source",
+              "sourceLocale": "pt"
+            },
+            "en": {
+              "label": "Saint Matthias, Apostle",
+              "source": "santosdia-reviewed-calendar-localization",
+              "translationStatus": "reviewed",
+              "sourceLocale": "en",
+              "sourceEventId": "StMatthias"
+            },
+            "fr": {
+              "label": "Saint Matthias, apôtre",
+              "source": "santosdia-reviewed-calendar-localization",
+              "translationStatus": "reviewed",
+              "sourceLocale": "fr",
+              "sourceEventId": "StMatthias"
+            },
+            "it": {
+              "label": "San Mattia, apostolo",
+              "source": "santosdia-reviewed-calendar-localization",
+              "translationStatus": "reviewed",
+              "sourceLocale": "it",
+              "sourceEventId": "StMatthias"
+            },
+            "es": {
+              "label": "San Matías, apóstol",
+              "source": "santosdia-reviewed-calendar-localization",
+              "translationStatus": "reviewed",
+              "sourceLocale": "es",
+              "sourceEventId": "StMatthias"
+            }
+          },
+          "sourceOccurrenceId": "snl-pt-2026-05-14-b6d5fbb9a8a61bc977a4e588",
+          "decisionId": "pt-2026-ascension-transfer",
+          "sourceRecordHash": "d63bb4ec2f937b8d2be9e97f4240ea78c6debc8d95f1c059b5070ed55241497a",
+          "occurrenceId": "occurrence:2026-05-14:matthias-apostle:roman-catholic:pt"
+        },
+        {
+          "dateISO": "2026-05-17",
+          "canonicalEventId": "rc:Ascension",
+          "category": "feast",
+          "rank": "solemnity",
+          "labels": {
+            "pt": {
+              "label": "ASCENSÃO DO SENHOR",
+              "source": "portugal-national-liturgy-secretariat",
+              "translationStatus": "source",
+              "sourceLocale": "pt"
+            },
+            "en": {
+              "label": "Ascension",
+              "source": "litcal-api",
+              "translationStatus": "source",
+              "sourceLocale": "en",
+              "sourceEventId": "Ascension"
+            },
+            "fr": {
+              "label": "Ascension du Seigeur",
+              "source": "litcal-api",
+              "translationStatus": "source",
+              "sourceLocale": "fr",
+              "sourceEventId": "Ascension"
+            },
+            "it": {
+              "label": "Ascensione",
+              "source": "litcal-api",
+              "translationStatus": "source",
+              "sourceLocale": "it",
+              "sourceEventId": "Ascension"
+            },
+            "es": {
+              "label": "Ascensión del Señor",
+              "source": "romcal-general-roman-es",
+              "translationStatus": "source",
+              "sourceLocale": "es",
+              "sourceEventId": "ascension_of_the_lord",
+              "matchScore": 0.7,
+              "bindingStatus": "deterministic"
+            }
+          },
+          "sourceOccurrenceId": "snl-pt-2026-05-17-6b79a1bebe953ed0bd519567",
+          "decisionId": "pt-2026-ascension-transfer",
+          "sourceRecordHash": "28c66ee717dc84a7796b814675af1e176faa208ad44369398a898508398c24f1",
+          "occurrenceId": "occurrence:2026-05-17:ascension:roman-catholic:pt"
+        }
+      ]
+    },
+    {
+      "decisionId": "pt-2026-immaculate-heart-transfer",
+      "days": [
+        {
+          "dateISO": "2026-06-13",
+          "canonicalEventId": "rc:StAnthonyPadua",
+          "category": "saint",
+          "rank": "feast",
+          "labels": {
+            "pt": {
+              "label": "S. António de Lisboa, presbítero e doutor da Igreja, Padroeiro de Portugal",
+              "source": "portugal-national-liturgy-secretariat",
+              "translationStatus": "source",
+              "sourceLocale": "pt"
+            },
+            "en": {
+              "label": "Saint Anthony of Padua, Priest and Doctor of the Church",
+              "source": "litcal-api",
+              "translationStatus": "source",
+              "sourceLocale": "en",
+              "sourceEventId": "StAnthonyPadua"
+            },
+            "fr": {
+              "label": "Saint Antoine de Padoue, prêtre et docteur de l'Église",
+              "source": "litcal-api",
+              "translationStatus": "source",
+              "sourceLocale": "fr",
+              "sourceEventId": "StAnthonyPadua"
+            },
+            "it": {
+              "label": "Sant'Antonio da Padova, sacerdote e dottore",
+              "source": "litcal-api",
+              "translationStatus": "source",
+              "sourceLocale": "it",
+              "sourceEventId": "StAnthonyPadua"
+            },
+            "es": {
+              "label": "San Antonio de Padua, presbítero y doctor de la Iglesia",
+              "source": "romcal-general-roman-es",
+              "translationStatus": "source",
+              "sourceLocale": "es",
+              "sourceEventId": "anthony_of_padua_priest",
+              "matchScore": 0.9,
+              "bindingStatus": "deterministic"
+            }
+          },
+          "sourceOccurrenceId": "snl-pt-2026-06-13-4e549d5ad5e1f061eb868645",
+          "decisionId": "pt-2026-anthony-lisbon-rank",
+          "sourceRecordHash": "2feb90127b367646c3bff7355345facbc9af6ebb29fd083ede4e0c002c361a52",
+          "occurrenceId": "occurrence:2026-06-13:anthony-lisbon:roman-catholic:pt"
+        },
+        {
+          "dateISO": "2026-06-15",
+          "canonicalEventId": "rc:ImmaculateHeart",
+          "category": "marian",
+          "rank": "feast",
+          "labels": {
+            "pt": {
+              "label": "Imaculado Coração da Virgem santa Maria",
+              "source": "portugal-national-liturgy-secretariat",
+              "translationStatus": "source",
+              "sourceLocale": "pt"
+            },
+            "en": {
+              "label": "The Immaculate Heart of the Blessed Virgin Mary",
+              "source": "litcal-api",
+              "translationStatus": "source",
+              "sourceLocale": "en",
+              "sourceEventId": "ImmaculateHeart"
+            },
+            "fr": {
+              "label": "Cœur Immaculé de la bienheureuse Vierge Marie",
+              "source": "litcal-api",
+              "translationStatus": "source",
+              "sourceLocale": "fr",
+              "sourceEventId": "ImmaculateHeart"
+            },
+            "it": {
+              "label": "Cuore Immacolato della Beata Vergine Maria",
+              "source": "litcal-api",
+              "translationStatus": "source",
+              "sourceLocale": "it",
+              "sourceEventId": "ImmaculateHeart"
+            },
+            "es": {
+              "label": "Inmaculado Corazón de María",
+              "source": "romcal-general-roman-es",
+              "translationStatus": "source",
+              "sourceLocale": "es",
+              "sourceEventId": "immaculate_heart_of_mary",
+              "matchScore": 0.9,
+              "bindingStatus": "deterministic"
+            }
+          },
+          "sourceOccurrenceId": "snl-pt-2026-06-15-ae5d3adc1246bfbd5ac0f288",
+          "decisionId": "pt-2026-immaculate-heart-transfer",
+          "sourceRecordHash": "92a5df94169803fd33d5f72c6d27c426f9e6b11b6ffd30ef0858359fc773ab37",
+          "occurrenceId": "occurrence:2026-06-15:immaculate-heart:roman-catholic:pt"
+        }
+      ]
+    }
+  ]
+}

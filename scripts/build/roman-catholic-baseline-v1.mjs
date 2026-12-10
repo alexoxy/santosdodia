@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { parseSnlIcs, extractSnlObservances } from '../calendar/normalize-portugal-snl-agenda.mjs';
+import { parseSnlIcs, extractSnlObservances, snlSourceRecordHash } from '../calendar/normalize-portugal-snl-agenda.mjs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 
@@ -203,9 +203,41 @@ const portugueseByDate = new Map();
 for (const event of portugal.events) {
   const items = portugueseByDate.get(event.dateISO) ?? [];
   for (const item of extractSnlObservances(event.summary, event.description)) {
-    items.push({ ...item, sourceUid: event.uid });
+    items.push({ ...item, sourceUid: event.uid, recordHash: snlSourceRecordHash(event, item) });
   }
   portugueseByDate.set(event.dateISO, items);
+}
+// A transfer changes two civil dates. Verify both observations before applying either side.
+const transferPlan = readData('portugal-approved-transfer-days');
+const transferDays = new Map();
+const withheldTransfers = [];
+if (transferPlan.year === year && transferPlan.jurisdictionId === 'jurisdiction:roman-catholic:pt'
+    && transferPlan.churchId === 'church:roman-catholic' && transferPlan.calendarSystem === 'gregorian') {
+  for (const pair of transferPlan.pairs) {
+    const verified = pair.days.every(day => {
+      const current = portugueseByDate.get(day.dateISO) ?? [];
+      return current.length === 1 && current[0].recordHash === day.sourceRecordHash;
+    });
+    if (!verified) withheldTransfers.push(pair.decisionId);
+    for (const day of pair.days) transferDays.set(day.dateISO, verified ? day : null);
+  }
+}
+function transferredDay(dateISO, approved) {
+  if (!approved) return { dateISO, primary: null, secondaryCount: 0, alternatives: [], labels: {} };
+  const labels = Object.fromEntries(Object.entries(approved.labels).map(([locale, evidence]) =>
+    [locale, { ...evidence }]));
+  const [source] = portugueseByDate.get(dateISO);
+  const [y, month, day] = dateISO.split('-').map(Number);
+  Object.assign(labels.pt, {
+    sourceOccurrenceId: approved.occurrenceId, snlOccurrenceId: approved.sourceOccurrenceId,
+    sourceUid: source.sourceUid, sourceRecordHash: source.recordHash, liturgicalDayLabel: source.dayLabel,
+    sourceUrl: `https://www.liturgia.pt/liturgiadiaria/dia.php?data=${y}-${month}-${day}`,
+    canonicalRank: approved.rank,
+  });
+  return { dateISO, primary: {
+    id: approved.canonicalEventId.replace(/^rc:/, ''), canonicalEventId: approved.canonicalEventId,
+    name: labels.en.label, grade: approved.rank, category: approved.category,
+  }, secondaryCount: 0, alternatives: [], labels, decisionId: approved.decisionId };
 }
 function reviewedPortugueseLabel(event, sourceItems, bindings) {
   const matches = [];
@@ -229,6 +261,7 @@ for (const event of spanishRomcal) {
 
 const localizedById = Object.fromEntries(['en', 'fr', 'it'].map((locale) => [locale, new Map(localeEvents[locale].map((event) => [event.id, event]))]));
 const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
+  if (transferDays.has(dateISO)) return transferredDay(dateISO, transferDays.get(dateISO));
   const labels = {};
   if (primary) {
     for (const locale of ['en', 'fr', 'it']) {
@@ -287,7 +320,7 @@ for (const locale of publicLocales) {
   };
 }
 
-const launchReady = emptyDates.length === 0
+const launchReady = withheldTransfers.length === 0 && emptyDates.length === 0
   && publicLocales.every((locale) => dailyLocaleCompleteness[locale].completeness === 1)
   && portugal.available
   && portugal.uniqueDates === daysInYear(year);
@@ -328,7 +361,7 @@ const report = {
     emptyDates,
     falseEmptyCount: emptyDates.length,
     referenceEventCount: reference.length,
-    primaryDays: primaryByDate.filter((item) => item.primary).length,
+    primaryDays: daily.filter((item) => item.primary).length,
   },
   localeSources: localePayloads,
   rawLabelCompleteness,
@@ -347,7 +380,9 @@ const report = {
   },
   productReadiness: {
     launchReady,
+    withheldTransfers,
     blockers: [
+      ...withheldTransfers.map(id => `Unverified source pair for ${id}`),
       ...(emptyDates.length ? [`${emptyDates.length} calendar day(s) have no reference event`] : []),
       ...publicLocales.filter((locale) => dailyLocaleCompleteness[locale].completeness < 1).map((locale) => `${locale}: ${dailyLocaleCompleteness[locale].missingDates.length} public day label(s) missing`),
       ...(!portugal.available ? ['Portugal official ICS was not acquired in this build'] : []),

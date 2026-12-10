@@ -22,6 +22,10 @@ const report = JSON.parse(fs.readFileSync(path.resolve(inputPath), 'utf8'));
 if (report?.build !== 'roman-catholic-product-baseline-v1' || report?.productReadiness?.launchReady !== true) {
   throw new Error('Input is not a launch-ready Roman Catholic product BUILD.');
 }
+// The v1 schema writer assumes one general-calendar primary and fixed sources per locale.
+if (report.daily?.some(day => day.decisionId || day.alternatives?.some(item => item.portugueseLabel))) {
+  throw new Error('Reviewed transfers and alternatives require the occurrence-aware Portugal v2 release path.');
+}
 if (report?.calendarCoverage?.coveredDays !== report?.calendarCoverage?.expectedDays || report?.calendarCoverage?.falseEmptyCount !== 0) {
   throw new Error('Calendar coverage is incomplete.');
 }
