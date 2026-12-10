@@ -252,12 +252,26 @@ function reviewedPortugueseLabel(event, sourceItems, bindings) {
   }
   return matches.length === 1 ? matches[0] : null;
 }
-const spanishRomcal = normalizeSpanishRomcal(readJsonIfPresent(spanishRomcalPath));
+const spanishArchive = readData('portugal-spanish-bindings-2026');
+const spanishInput = readJsonIfPresent(spanishRomcalPath);
+const pinnedSpanishInput = spanishInput?.source === 'romcal/romcal'
+  && spanishInput.packageVersion === spanishArchive.packageVersion
+  && spanishInput.pinnedSourceCommit === spanishArchive.pinnedSourceCommit;
+const spanishRomcal = normalizeSpanishRomcal(pinnedSpanishInput ? spanishInput : null);
 const spanishByDate = new Map();
 for (const event of spanishRomcal) {
   const current = spanishByDate.get(event.dateISO) ?? [];
   current.push(event);
   spanishByDate.set(event.dateISO, current);
+}
+
+function archivedSpanishLabel(dateISO, canonicalEventId) {
+  const binding = spanishArchive.bindings[dateISO + '|' + canonicalEventId];
+  if (!binding) return null;
+  const matches = (spanishByDate.get(dateISO) ?? []).filter(event => event.id === binding.sourceEventId);
+  if (matches.length !== 1 || matches[0].name !== binding.label) return null;
+  return { label: binding.label, source: 'romcal-general-roman-es', sourceEventId: binding.sourceEventId,
+    sourceRank: matches[0].rank, authorityScope: 'localization-crosscheck-only', bindingStatus: binding.bindingStatus };
 }
 
 const localizedById = Object.fromEntries(['en', 'fr', 'it'].map((locale) => [locale, new Map(localeEvents[locale].map((event) => [event.id, event]))]));
@@ -321,14 +335,12 @@ const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
       }
     }
   }
-  const esCandidates = spanishByDate.get(dateISO) ?? [];
-  if (esCandidates[0]?.name) labels.es = {
-    label: esCandidates[0].name,
-    source: 'romcal-general-roman-es',
-    sourceEventId: esCandidates[0].id,
-    sourceRank: esCandidates[0].rank,
-    authorityScope: 'localization-crosscheck-only',
-  };
+  const spanishPrimary = primary && archivedSpanishLabel(dateISO, primary.canonicalEventId);
+  if (spanishPrimary) labels.es = spanishPrimary;
+  for (const alternative of alternatives) {
+    const spanishLabel = archivedSpanishLabel(dateISO, alternative.canonicalEventId);
+    if (spanishLabel) alternative.spanishLabel = spanishLabel;
+  }
   return {
     dateISO,
     primary: primary ? { id: primary.id, canonicalEventId: primary.canonicalEventId, name: primary.name, grade: primary.grade, category: primary.category } : null,

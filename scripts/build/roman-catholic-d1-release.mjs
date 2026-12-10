@@ -23,7 +23,7 @@ if (report?.build !== 'roman-catholic-product-baseline-v1' || report?.productRea
   throw new Error('Input is not a launch-ready Roman Catholic product BUILD.');
 }
 // The v1 schema writer assumes one general-calendar primary and fixed sources per locale.
-if (report.daily?.some(day => day.decisionId || day.alternatives?.some(item => item.portugueseLabel))) {
+if (report.daily?.some(day => day.decisionId || day.alternatives?.some(item => item.portugueseLabel || item.spanishLabel))) {
   throw new Error('Reviewed transfers and alternatives require the occurrence-aware Portugal v2 release path.');
 }
 if (report?.calendarCoverage?.coveredDays !== report?.calendarCoverage?.expectedDays || report?.calendarCoverage?.falseEmptyCount !== 0) {
