@@ -261,7 +261,35 @@ for (const event of spanishRomcal) {
 }
 
 const localizedById = Object.fromEntries(['en', 'fr', 'it'].map((locale) => [locale, new Map(localeEvents[locale].map((event) => [event.id, event]))]));
+const holyWeekPhases = new Map(readData('portugal-holy-week-phases-2027').map(row => [row.dateISO, row]));
+function holyWeekDay(row, sourceItems, reference) {
+  // Saturday has one source record with two sections. Thursday has two records.
+  const expected = new Set([row.day.sourceRecordHash, row.evening.sourceRecordHash]);
+  const actual = new Set(sourceItems.map(item => item.recordHash));
+  if (sourceItems.length !== expected.size || ![...expected].every(hash => actual.has(hash))) {
+    return { dateISO: row.dateISO, primary: null, secondaryCount: 0, alternatives: [], labels: {},
+      withheldReason: 'holy-week-source-mismatch' };
+  }
+  const source = 'portugal-national-liturgy-secretariat';
+  return {
+    dateISO: row.dateISO,
+    decisionId: 'pt-holy-week-phases-' + row.dateISO,
+    primary: { id: row.canonicalEventId.replace(/^rc:/, ''), canonicalEventId: row.canonicalEventId,
+      name: row.day.en, grade: reference?.canonicalEventId === row.canonicalEventId ? reference.grade : null, category: 'feast' },
+    labels: {
+      pt: { label: row.day.pt, source, sourceLocale: 'pt', translationStatus: 'source',
+        sourceUid: row.day.sourceUid, sourceOccurrenceId: row.day.sourceOccurrenceId,
+        sourceRecordHash: row.day.sourceRecordHash, sourceUrl: 'https://www.liturgia.pt/agenda/agenda.ics' },
+      en: { label: row.day.en, source: 'santosdia-roman-temporale', sourceLocale: 'en', translationStatus: 'editorial' },
+    },
+    secondaryCount: 0, alternatives: [],
+    // Preserve the occurrence evidence without assigning a start time or exporting it as an all-day event.
+    eveningCelebration: { ...row.evening, source, publicationStatus: 'withheld' },
+  };
+}
+
 const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
+  if (holyWeekPhases.has(dateISO)) return holyWeekDay(holyWeekPhases.get(dateISO), portugueseByDate.get(dateISO) ?? [], primary);
   if (transferDays.has(dateISO)) return transferredDay(dateISO, transferDays.get(dateISO));
   const labels = {};
   if (primary) {

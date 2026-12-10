@@ -20,7 +20,8 @@ try {
   for (const plan of plans) {
     const full = build(source, plan.year);
     assert.deepEqual(full.productReadiness.withheldTransfers, []);
-    assert.deepEqual(new Set(full.daily.filter(day => day.decisionId).map(day => day.decisionId)),
+    const transferIds = new Set(plans.flatMap(item => item.pairs.flatMap(pair => pair.days.map(day => day.decisionId))));
+    assert.deepEqual(new Set(full.daily.filter(day => transferIds.has(day.decisionId)).map(day => day.decisionId)),
       new Set(plan.pairs.flatMap(pair => pair.days.map(day => day.decisionId))));
     const rows = new Map(full.daily.map(day => [day.dateISO, day]));
     for (const pair of plan.pairs) {
