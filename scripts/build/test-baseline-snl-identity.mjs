@@ -27,17 +27,11 @@ const oscarEntry = row('A', oscar + ' – MF');
 const brasEntry = row('B', bras + ' – MF');
 for (const entries of [[oscarEntry, brasEntry], [brasEntry, oscarEntry],
   [row('group', oscar + ' – MF ' + bras + ' – MF')]]) {
-  test('primary and alternative keep identity with input ' + entries.map(e => e.split('\r\n')[1]).join(', '), () => {
-    const result = build(entries);
-    const item = result.daily.find(d => d.dateISO === day);
-    assert.equal(item.primary.canonicalEventId, 'rc:StAnsgar');
-    assert.equal(item.labels.pt.label, oscar);
-    const other = item.alternatives.find(a => a.canonicalEventId === 'rc:StBlase');
-    assert.equal(other.portugueseLabel.label, bras);
-    assert.equal(other.portugueseLabel.canonicalRank, 'optional-memorial');
-    assert.notEqual(other.portugueseLabel.sourceOccurrenceId, item.labels.pt.sourceOccurrenceId);
-    assert.equal(item.labels.pt.sourceUrl, 'https://www.liturgia.pt/liturgiadiaria/dia.php?data=2026-2-3');
-    assert.equal(result.productReadiness.launchReady, false);
+  test('unverified source records withhold both memorials: ' + entries.map(e => e.split('\r\n')[1]).join(', '), () => {
+    const item = build(entries).daily.find(d => d.dateISO === day);
+    assert.equal(item.withheldReason, 'proper-options-source-mismatch');
+    assert.equal(item.primary, null);
+    assert.deepEqual(item.alternatives, []);
   });
 }
 for (const [reason, entries] of [
@@ -69,17 +63,11 @@ const newman = row('national', newmanLabel + ' – MF', newmanDate);
 function october(entries) {
   return build(entries).daily.find(day => day.dateISO === newmanDate);
 }
-test('national optional memorial survives absence from general mirror without changing primary', () => {
-  const reference = october([]);
+test('one synthetic Newman entry cannot establish the national option set', () => {
   const actual = october([newman]);
-  assert.deepEqual(actual.primary, reference.primary);
-  assert.equal(actual.secondaryCount, reference.secondaryCount + 1);
-  assert.deepEqual(actual.alternatives.slice(0, -1), reference.alternatives);
-  const added = actual.alternatives.at(-1);
-  assert.equal(added.canonicalEventId, newmanId);
-  assert.equal(added.portugueseLabel.label, newmanLabel);
-  assert.equal(added.portugueseLabel.canonicalRank, 'optional-memorial');
-  assert.match(added.portugueseLabel.sourceOccurrenceId, /john-henry-newman:roman-catholic:pt$/);
+  assert.equal(actual.withheldReason, 'proper-options-source-mismatch');
+  assert.equal(actual.primary, null);
+  assert.deepEqual(actual.alternatives, []);
 });
 for (const [reason, entries] of [
   ['unattested', []], ['duplicate source', [newman, newman]],
@@ -92,16 +80,13 @@ for (const [reason, entries] of [
   });
 }
 
-test('two archived collective titles retain their collective identities', () => {
-  const cases = [
-    ['2026-05-12','rc:StsNereusAchilleus','S. Nereu e S. Aquileu, mártires'],
-    ['2026-08-13','rc:StsPontianHippolytus','S. Ponciano, papa, e S. Hipólito, presbítero, mártires'],
+test('unverified collective titles cannot create canonical options', () => {
+  const entries = [
+    row('group-a','S. Nereu e S. Aquileu, mártires – MF','2026-05-12'),
+    row('group-b','S. Ponciano, papa, e S. Hipólito, presbítero, mártires – MF','2026-08-13'),
   ];
-  const result = build(cases.map(([date,,label]) => row('source-' + date, label + ' – MF', date)));
-  for (const [date, id, label] of cases) {
-    const day = result.daily.find(d => d.dateISO === date);
-    const candidates = [[day.primary.canonicalEventId, day.labels.pt],
-      ...day.alternatives.map(a => [a.canonicalEventId, a.portugueseLabel])];
-    assert.deepEqual(candidates.filter(([,pt]) => pt?.label === label).map(([uid]) => uid), [id]);
+  for (const day of build(entries).daily.filter(d => ['2026-05-12','2026-08-13'].includes(d.dateISO))) {
+    assert.equal(day.primary, null);
+    assert.deepEqual(day.alternatives, []);
   }
 });

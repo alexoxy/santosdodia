@@ -380,7 +380,7 @@ const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
         sourceOccurrenceId: choice.sourceOccurrenceId, canonicalRank: choice.rank, sourceDesignation: item.label,
         sourceUrl: 'https://www.liturgia.pt/agenda/agenda.ics' };
       const entry = { canonicalEventId: choice.canonicalEventId, precedenceAction: 'offer-as-option', portugueseLabel };
-      if (choice.labels.es?.translationStatus === 'reviewed') entry.spanishLabel = choice.labels.es;
+      if (choice.labels.es) entry.spanishLabel = choice.labels.es;
       alternatives.push(entry);
     }
   }

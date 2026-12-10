@@ -116,5 +116,2519 @@
         }
       }
     ]
+  },
+  {
+    "dateISO": "2026-01-03",
+    "primaryId": "rc:ChristmasWeekdayJan3",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "0b177cdf9fd5d47e4b7a97b17b653fed0887240088253415e33bd57f150290ac",
+      "4420111b1a5f57cb1493e4adc325c1278cce5df4568f6e1c82773f5e9ec3b4c9"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:NameJesus",
+        "sourceOccurrenceId": "snl-pt-2026-01-03-92b798fd04a9d3948b8f9bcc",
+        "sourceRecordHash": "8778eecaee954454cbdeeb96d2da10ce21a7fe4e5858030792a2cd1de33e1645",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santíssimo Nome de Jesus",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-01-07",
+    "primaryId": "rc:DayAfterEpiphanyJan7",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "8d884ba47b378d8ef5bb9552e7d28cf2c83b16b20905d7d4f426a7cedb4b86a3",
+      "c88354c311b87fe29bdbc782b94c6c8d2737c10165716fec50f01e25322b0514"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StRayPenyafort",
+        "sourceOccurrenceId": "snl-pt-2026-01-07-aa0e0be0ee494f93f9744adf",
+        "sourceRecordHash": "b24bbcefabeaec256d3f26619b223f859a08853b55bc9c51c9a7dbc9016f2078",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Raimundo de Penaforte, presbítero",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-01-13",
+    "primaryId": "rc:OrdWeekday1Tuesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "05ec7ce58dd2f055599818c7d810cdc5a13284156c038e275bb8c986ef1e7f64",
+      "7914d9d23fb06cfbf439e60233325dc65565db1aee965e26966d3c06bd01d0c1"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StHilaryPoitiers",
+        "sourceOccurrenceId": "snl-pt-2026-01-13-20fc387be5aaaabb52ab4633",
+        "sourceRecordHash": "a2c7df8d74de9edfe82a0350af13044e3b8dfc20170c7bcca83916cb65bcebbe",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Hilário, bispo e doutor da Igreja",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-01-20",
+    "primaryId": "rc:OrdWeekday2Tuesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "0e1a4172ae48ee0006177f387095b8f389b1f08b040240d0ca5e30748515494e",
+      "625c09593ccedb5b60ca517c96044741a65b2f8a0897f30c8acb16c20925ff77",
+      "c92a4f461f9b1eff7c8f43708f7c27435edcc84b0b1d19b08464c3ffebb558b2"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StFabianPope",
+        "sourceOccurrenceId": "snl-pt-2026-01-20-9f4215d36a51eb2d232186ee",
+        "sourceRecordHash": "240f07d10bf257b1bf33d2d557cfcaf6b2d3dcfbe3c113cf942d50caf900dcb3",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Fabião, papa e mártir",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StSebastian",
+        "sourceOccurrenceId": "snl-pt-2026-01-20-178bbe7e79ca7099ce374eb2",
+        "sourceRecordHash": "bfa0b4cf618364931216e79beda4f7ff06a55e8965d4f56529526488ca5e2cbc",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Sebastião, mártir",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-01-22",
+    "primaryId": "rc:OrdWeekday2Thursday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "d73e19eabc41b060beea27f0fe5976c81ee940207b4dd7069665de7d65474fa0",
+      "f2121d763b474b4f6409235bcdc9fcb58d570ecd754bcda1dbf7872baa845633"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StVincentDeacon",
+        "sourceOccurrenceId": "snl-pt-2026-01-22-410cc1a9d045cd3c46142a4e",
+        "sourceRecordHash": "b9925c539ba9ac2407b18917a62b99c96ea21108244d990b2e526ba58153a1ea",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Vicente, diácono e mártir",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-01-27",
+    "primaryId": "rc:OrdWeekday3Tuesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "af466ed536adc1be13e78f165cdca4e3425e6119ed7b091d36c5379853f38443",
+      "bf27240b322d4303d32427b9649d6ee9a576e2b054e6e267b20b542ef8249fb1"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StAngelaMerici",
+        "sourceOccurrenceId": "snl-pt-2026-01-27-017a460e68995f03f0ed9ea5",
+        "sourceRecordHash": "5628f8e593fcf5fa18480b241ea8e35baf977780a8e495ee8dc01bc3a9d3d263",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Ângela Mérici, virgem",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-02-03",
+    "primaryId": "rc:OrdWeekday4Tuesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "0dc55334ee81f04093c7c7f1715726b575ab1e88e6a4b2400175cbed076d7f71",
+      "36e13e30753baa28942b990b79c5b63e77958e5787beab5263e1d1e655970b11",
+      "b46207ba39a51908b21b521283b4b3141ac1c1624401a8dbcbc77540ce9e4d03"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StBlase",
+        "sourceOccurrenceId": "snl-pt-2026-02-03-f6cfae4c4905fc656171ba55",
+        "sourceRecordHash": "6f9a935d0e9cb34dafb5696ad8b6db68df2c652fecd3c819f2be2f7e654a32f7",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Brás, bispo e mártir",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StAnsgar",
+        "sourceOccurrenceId": "snl-pt-2026-02-03-495b0cda007df4907aea452d",
+        "sourceRecordHash": "326fe236c842036cbe68aeb84952f41ad586461a225a896fcf7a96a92bd98832",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Óscar, bispo",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-02-11",
+    "primaryId": "rc:OrdWeekday5Wednesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "b03d63b581bd9143d48976f649a205d8c6d13d7ef94196df5247bee799d8da74",
+      "fc0a069e90734fb8867bf1d01edbbf136839fe0751466f8936d743d7cdae06e0"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:OurLadyOfLourdes",
+        "sourceOccurrenceId": "snl-pt-2026-02-11-7014b451076890cc74de5579",
+        "sourceRecordHash": "bcd1bb39975930801a00fa49d61581bbef9bf585bfabc8aec7d86c0d548084e4",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Virgem santa Maria de Lurdes",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-02-17",
+    "primaryId": "rc:OrdWeekday6Tuesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "386edcfc3e0bfe6dd0ced7c0ac3658643f319b7bc56783c951813571534f2cc7",
+      "eead05fbea840f26f845081a892acce57b451435b35d14ce89eaabc9067b3e18"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:SevenHolyFounders",
+        "sourceOccurrenceId": "snl-pt-2026-02-17-9627449325bd5719c5cbe3e8",
+        "sourceRecordHash": "55bfd16edd25cea4fb75fc1c602527afc098f4664c4e63aa2c95ca52afd3e1d6",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Os Sete Santos Fundadores da Ordem dos Servos da Virgem santa Maria",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-04-13",
+    "primaryId": "rc:EasterWeekday2Monday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "132487696a59d565c2dccb3355eb694de12e888d4ed1941ed822ab5f8e07a48e",
+      "4b55b56f8f2278aef3dba331cdb86237fbb8b7ba059bbb407de226cf16e6fd3c"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StMartinPope",
+        "sourceOccurrenceId": "snl-pt-2026-04-13-9c0af32eaf060b2c762b8a2e",
+        "sourceRecordHash": "5d058585e6f69043200f00a3dc4a2ef9d6855875f01aedc136c201db47e3faa9",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Martinho I, papa e mártir",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-04-21",
+    "primaryId": "rc:EasterWeekday3Tuesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "66a43bb74988c0fc0593d8fdc4317253a72a1744285923748043e7d663619394",
+      "fbc6e30acf809b22f9a928ef7b0e18a1c299b6180f9bd98ee3f6eac29d7f9349"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StAnselm",
+        "sourceOccurrenceId": "snl-pt-2026-04-21-c0b995a9db08105b59eb34b6",
+        "sourceRecordHash": "5c38871bf6d8a789b2220077daa66d8bcdb5d56e9c9a7268b34cb041fe06e267",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Anselmo, bispo e doutor da Igreja",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-04-23",
+    "primaryId": "rc:EasterWeekday3Thursday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "320d644f2c1c26652f9f235335ab157a5b879ed5fbae74bd7f95ebbf4c2389c6",
+      "84068f5fcb6b2c48671a09a8b57a3e0bcea57f1399086c806420bc4191fac5cf",
+      "cf59b5c66610e958ab7a6af067c648963484e4946dc3a3b2476dd4a27ac96c4e"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StGeorge",
+        "sourceOccurrenceId": "snl-pt-2026-04-23-a42b34e4b693cbca2d6db009",
+        "sourceRecordHash": "11fbe25bae62d58f86d16d24110d17b1a4777458bb17d9c1dafcaeeefc9cbca6",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Jorge, mártir",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StAdalbert",
+        "sourceOccurrenceId": "snl-pt-2026-04-23-818be5e3d6e5deb51f10f9e7",
+        "sourceRecordHash": "4039ff43a4f10e335811c85db9eced06a539910f4b244454b7ee5cb946756384",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Adalberto, bispo e mártir",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-04-24",
+    "primaryId": "rc:EasterWeekday3Friday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "4dec004dec6ab62149f1c0a6ba12132192c29618bd1bdca3e7f11c1625ad42e3",
+      "e4a0cf7d9d9591724bc9c5f3af721cb2d89d0ed157c34f4033c9c056c2442f58"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StFidelisSigmaringen",
+        "sourceOccurrenceId": "snl-pt-2026-04-24-2771336bd5e5d5704126a9e5",
+        "sourceRecordHash": "a0f0bbd586838ce11e9a2475d9d8d47ead47057e7c1def2106e661de57c16b98",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Fiel de Sigmaringa, presbítero e mártir",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-04-28",
+    "primaryId": "rc:EasterWeekday4Tuesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "5e4b15dcd2f372cdc67881c5b3478648db06986417a1fe4eb2e6f095937348ba",
+      "949b1f9b2e72804df23a3a63eadcd579def3553a52fe9f79ae14394902f5eb6a",
+      "cb2dff5a935410929646735e21541e201645a1fe56687ed32e5fcbbaaa197322"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StPeterChanel",
+        "sourceOccurrenceId": "snl-pt-2026-04-28-809f3c2e189829191af817aa",
+        "sourceRecordHash": "1b98363e0ff14d1dccdcb2246a225bb841ab8a5fcddd63787b8f63b2165de6db",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Pedro Chanel, presbítero e mártir",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StLouisGrignionMontfort",
+        "sourceOccurrenceId": "snl-pt-2026-04-28-51362afd0eedf80365e08512",
+        "sourceRecordHash": "01f3a7a0432c8560b0c722ad0bea0b9db1636cd4ba6f30476f779084efdd8e57",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Luís Maria Grignion de Montfort, presbítero",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-04-30",
+    "primaryId": "rc:EasterWeekday4Thursday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "277e18a1c829792fa68ab6cc7de22e66d904da53da3a63ab0c3d7337076f0fad",
+      "5f4e59c0bfb5f08bda6937b28e79b97f043c229acd5780aaa22b19590d17f9d2"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StPiusV",
+        "sourceOccurrenceId": "snl-pt-2026-04-30-e1e60d16bb33c9ffbdb0d1cb",
+        "sourceRecordHash": "abe3068a4a9c99c88c69d3ba1944fdb2e7cd80f98a728e08fb22d1457de159f8",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Pio V, papa",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-05-01",
+    "primaryId": "rc:EasterWeekday4Friday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "3e446812a6c6a13ff544d92d18a205a80b6a0f739a266d2d086b37dada66acf2",
+      "585befcd3b5d0926898d287a0d4b0e241e1a319029bff54aec30430e3967a2ff"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StJosephWorker",
+        "sourceOccurrenceId": "snl-pt-2026-05-01-e450b1fa86cdbfd5db500b7f",
+        "sourceRecordHash": "4b912b26b113b93003dd291cfab548842219fa947a91236b554b49f322009b0c",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. José Operário",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-05-18",
+    "primaryId": "rc:EasterWeekday7Monday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "15b382c3969c97efce0f67d35b432e2939bbe0dbef9d38145fe3e7ef7b2e5c98",
+      "266fefc284cdc7325c8636cfef95329b425c19d28aeb03c37e696790d22d8df1"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StJohnIPope",
+        "sourceOccurrenceId": "snl-pt-2026-05-18-105f71077db4554d55fb5ccb",
+        "sourceRecordHash": "09167b2d2218cf95c5b9de90e6bbecd0eb83137a5fe1ed76e3d1f1d9275c21e6",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. João I, papa e mártir",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-05-20",
+    "primaryId": "rc:EasterWeekday7Wednesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "3a1d3cd284bdcc073cb7bba17cf1aaf2cc6da7395755696e3aa7bcfc1b8b0c07",
+      "54a08358893516cb873e1620cfd53d246fffd1b26e85de1719075269e1985546"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StBernardineSiena",
+        "sourceOccurrenceId": "snl-pt-2026-05-20-41d1175c0e18eaf1a7cb18f5",
+        "sourceRecordHash": "2ade96262c3e674407b2bc0d1d04360957c82271266084e71625baf519bb2ef1",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Bernardino de Sena, presbítero",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-05-21",
+    "primaryId": "rc:EasterWeekday7Thursday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "288089d05924250e802dd86a5ba5b07c66e2be10a9eb506717299ea1bc941d72",
+      "b599017ff753620c7d4c03eacb494ec28d2c84460f82c77d0992d2b0df4037c4"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StChristopherMagallanes",
+        "sourceOccurrenceId": "snl-pt-2026-05-21-356077445664af03f7738147",
+        "sourceRecordHash": "3aa1be82d7b01aac04d62e6e755380b128d27aa03fe605b771bcd278c87e3907",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santos Cristóvão Magallanes, presbítero, e companheiros, mártires",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-05-22",
+    "primaryId": "rc:EasterWeekday7Friday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "c6a189010c6be7b5f62f0ac9928da13b20aeb64dbc7f4ef7900e2842bc497df2",
+      "df68fbf1040dc339993a519c83c61afc38cf4dcd43d13b781363a36899a4e494"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StRitaCascia",
+        "sourceOccurrenceId": "snl-pt-2026-05-22-2d20bd253bd957ac31cfd3bc",
+        "sourceRecordHash": "6ed96bb6ac9769475bbc8a62b414b322a0559b0f033c7264738d231ffeb9d595",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Rita de Cássia, religiosa",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-05-27",
+    "primaryId": "rc:OrdWeekday8Wednesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "66700c89cc548fdf209c4b6c136ed202b91a78adf04de07306563dd437d37fe7",
+      "94cc6891575583e1be4a5b36893eb94cf888af21f10f551f81b4ddf98c9a83fd"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StAugustineCanterbury",
+        "sourceOccurrenceId": "snl-pt-2026-05-27-a841e38d59756875460bb178",
+        "sourceRecordHash": "afff5a92dbc13a620cbf92f6e1c5735917e15e515a1187f552af8f4dc00fe638",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Agostinho de Cantuária, bispo",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-05-29",
+    "primaryId": "rc:OrdWeekday8Friday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "4f65408b4d6b6874c67b89b862d85a514e40f8a6539e0d60bdc22a37b930f0e1",
+      "844e5898c7016ac80e286a32a6f483069ced021a3c7694bfbe6c0b04d7ca292b"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StPaulVI",
+        "sourceOccurrenceId": "snl-pt-2026-05-29-e652faff241dcbb42c218e9b",
+        "sourceRecordHash": "2fa2f86a10be0ff9a15c8415ed33eef28690dc803a46850d88bd6b8618980238",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Paulo VI, papa",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-05-30",
+    "primaryId": "rc:OrdWeekday8Saturday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "2d362fb98381cf64c5f0fb73db6df88faa2ebfcee08d0d4a27c3bbf62ad8d210",
+      "bba05cdd5c853a2d4764c176c18c0043573029bcf8228ba3b0a9f488f7e43383"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:SatMemBVM2",
+        "sourceOccurrenceId": "snl-pt-2026-05-30-8f94214040de2b144cbae6c8",
+        "sourceRecordHash": "11b065bd843f7ede55c6de50bb7398e66ed1c128cc818a3b7d4a57259e54739f",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santa Maria no Sábado",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          },
+          "es": {
+            "label": "Santa María en sábado",
+            "source": "santosdia-reviewed-calendar-localization",
+            "translationStatus": "reviewed",
+            "sourceLocale": "es",
+            "sourceEventId": "SatMemBVM2"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-06-02",
+    "primaryId": "rc:OrdWeekday9Tuesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "1e6a08a835a08e9a82302194f2e3adb7a471099520879573c4056ffb1fb83923",
+      "bf7183f792f6ec9c4b310c9991e0132a8db23594c325ca92e0a144d31d79c17a"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StsMarcellinusPeter",
+        "sourceOccurrenceId": "snl-pt-2026-06-02-73c05462e9883c54bf402090",
+        "sourceRecordHash": "d6a451b19a77f39b5f7eeb7f42e79cf68794ab682f1fc8458c925c2eabd77896",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santos Marcelino e Pedro, mártires",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-06-06",
+    "primaryId": "rc:OrdWeekday9Saturday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "653de2e46f37f5ae64785d51e91470b2a2d06b2936b796d3a20ee5af2269b164",
+      "6ed264f357f85fc401487a4d6c947e0d0063a08916a711dac8f6c4536a8146c1",
+      "8ac311380d7bddf5dfea03f556e240b29e90b3399dbbbd518a4cf0ddc8509250"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:SatMemBVM3",
+        "sourceOccurrenceId": "snl-pt-2026-06-06-7ec3efc3033313985a9c8a8a",
+        "sourceRecordHash": "0b1755be05fd321cb40738fb831c7236799dd9b10942d2f48fe0334188910740",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santa Maria no Sábado",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          },
+          "es": {
+            "label": "Santa María en sábado",
+            "source": "santosdia-reviewed-calendar-localization",
+            "translationStatus": "reviewed",
+            "sourceLocale": "es",
+            "sourceEventId": "SatMemBVM3"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StNorbert",
+        "sourceOccurrenceId": "snl-pt-2026-06-06-f69e7c4527cc7521b56c808a",
+        "sourceRecordHash": "23dc7b28aed1fddf1f1c6a76831b5394b181bff8a56fbcaa67e3739b41266dc1",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Norberto, bispo",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-06-09",
+    "primaryId": "rc:OrdWeekday10Tuesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "5bb044feac92178ad32ec955198f91f3cfad8c50cbb7a2e1793bc787f4823e79",
+      "a11446a0aa28b37f04f9f8a0ddd5b69c0b9bb787328dfa816a2bbbff9bdca1a7"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StEphrem",
+        "sourceOccurrenceId": "snl-pt-2026-06-09-c38e22cdf66ebc659beef9ac",
+        "sourceRecordHash": "efc0c7ca14f3164faa550d54afd471882371876a8496cd3a6f46fb77cd582798",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Efrém, diácono e doutor da Igreja",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-06-19",
+    "primaryId": "rc:OrdWeekday11Friday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "24f77f630791494650b88af909eee55e7a489705af83b431a94c8df4ba2ee078",
+      "e37fa72b1a7a35f28f63896ede346ffe6439bd8c1b7f9f636f0afcc4f60f4b0c"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StRomuald",
+        "sourceOccurrenceId": "snl-pt-2026-06-19-1f321a1581d134c16af3c7d9",
+        "sourceRecordHash": "246ec2d8ba7251341149092c2872569742422259311f6f0508697562ae664d09",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Romualdo, abade",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-06-22",
+    "primaryId": "rc:OrdWeekday12Monday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "03de9d952a43b5024e325eac9fd1307610a46ef018dff55d4f6bd996ba6bebdd",
+      "1c7fc32941132ea055d703879cb1de72c3707f5154177ac063837ec88cd78dbd",
+      "79d59606ed41f3648d85558d53693c5045def3d335c81576c5341ffb42ba304f"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StPaulinusNola",
+        "sourceOccurrenceId": "snl-pt-2026-06-22-3df5137023fa79cd3c0a09f5",
+        "sourceRecordHash": "f98858d69a1d55998bb9f6b5316f6640726e96f8b4e90cb294c0d63ac0381c4b",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Paulino de Nola, bispo",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StsJohnFisherThomasMore",
+        "sourceOccurrenceId": "snl-pt-2026-06-22-2569a6ad0e5914d6a7dcd150",
+        "sourceRecordHash": "9695021235fcec2512c34bebfd1540c93ef13589d2d0b589655a09cb6f7160a5",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santos João Fisher, bispo e Tomás More, mártires",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-06-27",
+    "primaryId": "rc:OrdWeekday12Saturday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "278b39c8e9f60a3c689afbb9ce388990775bc1841d5afead90c072558622420e",
+      "c5fdbc759076971732ce4585131ca5bec42753cbfe8b5506a993ef45571a964b",
+      "de3c280a171ee657ec0dedba39d6787f37720ed6b37523038692b46d37728ad0"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:SatMemBVM5",
+        "sourceOccurrenceId": "snl-pt-2026-06-27-5aa10ddd9e44844f4ba124bb",
+        "sourceRecordHash": "2eb0d5e21b59347d7d9cc4e035d9ee30cbad8df870065a4a2fd2019c95b40dac",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santa Maria no Sábado",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          },
+          "es": {
+            "label": "Santa María en sábado",
+            "source": "santosdia-reviewed-calendar-localization",
+            "translationStatus": "reviewed",
+            "sourceLocale": "es",
+            "sourceEventId": "SatMemBVM5"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StCyrilAlexandria",
+        "sourceOccurrenceId": "snl-pt-2026-06-27-f7ae2f059bb8cb69a60cae04",
+        "sourceRecordHash": "5ec91602771a5e261811bb157d0a5c09d231231dc5314cf6b7e9f9d14f9cce55",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Cirilo de Alexandria, bispo e doutor da Igreja",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-06-30",
+    "primaryId": "rc:OrdWeekday13Tuesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "18fd26b90dafddee3ed0221f72f79b5bb0528a6f156b1bc6c68cb264a271de99",
+      "b98f1f60628641f587085bb5104fc0c335a8992260157ade2735a8cf06dc42a9"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:FirstMartyrsRome",
+        "sourceOccurrenceId": "snl-pt-2026-06-30-6acf4ba42100f123b530f5e3",
+        "sourceRecordHash": "e40f99ac3eadfc02e1089b0025db3b6df4a34c7c4c97d8bfc166cb6def688027",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Primeiros Santos Mártires da Igreja de Roma",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-07-06",
+    "primaryId": "rc:OrdWeekday14Monday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "12ccf0abb29b783e93b5b968db67aee53bf053e25afc19b37a65692627d16c5b",
+      "fc3c676160ff7267715aef571ed371d56cc842879f1ad90b2b1b6bd8f8590045"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StMariaGoretti",
+        "sourceOccurrenceId": "snl-pt-2026-07-06-9cf5bc757be978b6d3aaffb6",
+        "sourceRecordHash": "53ed0e313c273b9f46ae942dcda5d865d75be810055ba90b7f58385da2d77c1b",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Maria Goretti, virgem e mártir",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-07-09",
+    "primaryId": "rc:OrdWeekday14Thursday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "67f32e5a4000730503d43235c8978473ca5a0798a1182b8ccff6ec1431f521bf",
+      "6abdb10560039a2deafe86072df00fe80215c9bc6bd3102d96016cefece1b980"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StAugustineZhaoRong",
+        "sourceOccurrenceId": "snl-pt-2026-07-09-91a0f3829e7d7f22d6a26f94",
+        "sourceRecordHash": "5087d54c88a245a59672afd486f6eb51bd6d53e723016876979b5512b03edb30",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santos Agostinho Zao Rong, presbítero, e companheiros, mártires",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-07-13",
+    "primaryId": "rc:OrdWeekday15Monday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "3dda7572c4d4d6a3c2205f254c21ff0f896955ac197678e6b212e370e906e05e",
+      "eadccc55d3cb6a280e6cbf70005e3dcc823638c942d1375fb2db30761a7d2e94"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StHenry",
+        "sourceOccurrenceId": "snl-pt-2026-07-13-a7a1f66014b9c87a975cec08",
+        "sourceRecordHash": "a45ff9cd285dd1f436c45c81e28fca6f02e71beffcfcb9901e918b0d45714734",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Henrique",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-07-14",
+    "primaryId": "rc:OrdWeekday15Tuesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "86da8bfd38c2f8d42427565b784b7cfca52be88db59ecad0732b64423b47ec2a",
+      "93387ff2437af3d5283756f19c8b885b62dc0424c69ae93b83eb48fba827c1e4"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StCamillusDeLellis",
+        "sourceOccurrenceId": "snl-pt-2026-07-14-9cb327de646650d8bb957049",
+        "sourceRecordHash": "f231e2f4a68837eae0f15b93aa079b393d942af38d9b318254c1dbc46eca03c9",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Camilo de Lelis, presbítero",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-07-20",
+    "primaryId": "rc:OrdWeekday16Monday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "1bbb517aec929a35d636ba03210d1a62ced160cd796923adb23494399a460c06",
+      "f8479e9c2f8c4de0838810095acff3a53d9757bace8f89c7c2c3c8c7fb9deb69"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StApollinaris",
+        "sourceOccurrenceId": "snl-pt-2026-07-20-35c90527ac22f88fd2d24374",
+        "sourceRecordHash": "45825faa566839034fa5c9f1c327e7b5c3bd5cd003d9f108054890dcfc5d1970",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Apolinário, bispo e mártir",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-07-21",
+    "primaryId": "rc:OrdWeekday16Tuesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "291ce173e949ce99c240f30f5dc7fa2207edaf362391f58ac76dc60c577dd30c",
+      "b08bbd49b11f87f4a5690d2149e4622a237a7bcf788432ebb10e7fc19564cbb5"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StLawrenceBrindisi",
+        "sourceOccurrenceId": "snl-pt-2026-07-21-49ad6ff65b80b984bdbf6d5e",
+        "sourceRecordHash": "af67029cb9b8cd6dc86fc01449cb302d8a894c705d79b781c69ba2273769df53",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Lourenço de Brindes, presbítero e doutor da Igreja",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-07-24",
+    "primaryId": "rc:OrdWeekday16Friday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "10e6c94287bf9aa20b395f224efaa3f78ce53a651d94c7e75abdf8eb48d37552",
+      "9820f3fd0ac74e27ff800a7a7041254aa964ad83b65d17298c420858cac67236"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StSharbelMakhluf",
+        "sourceOccurrenceId": "snl-pt-2026-07-24-90e95e25cc72c1e14334b861",
+        "sourceRecordHash": "4b6ba897758f91b5c916dc3e468f4565b4a44e6fd8b01948f4e8fdc3fa57a6cd",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Sarbélio Makhluf, presbítero",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-07-30",
+    "primaryId": "rc:OrdWeekday17Thursday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "4fc223715fd6464d2b405b2962e96cc847ebcc112ced865b5d28f4840ccf9e8d",
+      "ddce9911cbdbcc512c0c69ff30c9565222538600bd4ced9f9a958cffe882db07"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StPeterChrysologus",
+        "sourceOccurrenceId": "snl-pt-2026-07-30-ab44e23f899d0d336552550e",
+        "sourceRecordHash": "968e4b9c6385ceb34633878aeb2e0e81e87c6786351c74b093841e27b24d99ed",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Pedro Crisólogo, bispo e doutor da Igreja",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-08-05",
+    "primaryId": "rc:OrdWeekday18Wednesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "72ce6a3b065335f8f574da1ce258438af4eff2b992fe240c9d7092f1cb6880e0",
+      "8af1d15d865b5315e4f03da3cc41dd0797366366830eddf821328a8db9cc38dd"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:DedicationStMaryMajor",
+        "sourceOccurrenceId": "snl-pt-2026-08-05-82c2ac45f8b76a00446d8635",
+        "sourceRecordHash": "47a68fea873de33a4af0d459f4502ac2477837ec564e0c2d0b18da0e3aeb7239",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Dedicação da Basílica de Santa Maria Maior",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-08-07",
+    "primaryId": "rc:OrdWeekday18Friday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "3c9c920b37571b235004cd77a9b7b9bbf24ece76d271bd4a4652009e33112bc8",
+      "4e4755db64235cb005690f0a1b8c229e8f5a31515da4853b2e1afaf512c6a146",
+      "5eadf0e05caded3af0766369a1e388fd15d9817ed8c515fbfd62c3c60d8a931c"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StSixtusIIPope",
+        "sourceOccurrenceId": "snl-pt-2026-08-07-1591b9e5ac59503721f18323",
+        "sourceRecordHash": "16702648976762fa5af87139a12491bd2139ba134e895e188edddb0fd2aaa1f9",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santos Sisto II, papa, e companheiros, mártires",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StCajetan",
+        "sourceOccurrenceId": "snl-pt-2026-08-07-d0874f76fa398cad5eaa118d",
+        "sourceRecordHash": "728206ca4617219aa169d38586e9ab483674d8d62ba759ecfe74b98195be2bd2",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Caetano, presbítero",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-08-12",
+    "primaryId": "rc:OrdWeekday19Wednesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "27a886d023bcc51d79cb1e15a439357f9359145864f19d692850b09f8c8f93ac",
+      "9d03cfb49831d3037fb6202037b2f1d61dcfa214a0e9c6cfdcb3d0ca9e8966ff"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StJaneFrancesDeChantal",
+        "sourceOccurrenceId": "snl-pt-2026-08-12-0b713d89030b77dc95d9e16c",
+        "sourceRecordHash": "d7197ab1608e717013c7db53716ec4ab74ff9e2274352649e638c4a3e9bb1f6e",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Joana Francisca de Chantal, religiosa",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-08-13",
+    "primaryId": "rc:OrdWeekday19Thursday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "68d555d178f0a6d3a82057bc077c79a8b0de68810f1a24b0f321814199385f03",
+      "ad4d276ff27d65bec96db90e1cd640bd0f9f2cecd6b8ba85e6dc4d6977a02132"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StsPontianHippolytus",
+        "sourceOccurrenceId": "snl-pt-2026-08-13-db2220ac48c894eb504eb23e",
+        "sourceRecordHash": "05451cf69cd7d3d97a0fcd6e9e5fcbf905242cac2cc90aba9743ef1cd627d2f0",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Ponciano, papa, e S. Hipólito, presbítero, mártires",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-08-19",
+    "primaryId": "rc:OrdWeekday20Wednesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "198f40f865d845d75813a66112ec590514ada5e73256ecba487b47e47707cc07",
+      "20aad295c7b14feb18136d8aaf27fa953521e21ad1c0c0148ba215f4a030836a"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StJohnEudes",
+        "sourceOccurrenceId": "snl-pt-2026-08-19-7592021925eb8d366b8c28e5",
+        "sourceRecordHash": "bd9d2de4b6530f81bf420c7d9209a6e90e40deeea8bc2ac51235a00edd70fedd",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. João Eudes, presbítero",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-08-25",
+    "primaryId": "rc:OrdWeekday21Tuesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "2fb4540accf6f32e528f9cefbefa99fb02468debf85d9085d5568cd92d20dc84",
+      "5d52fc6ebd21ccf42f555e816363ef7d6a7ef9dcf6455ba4fa855559193c6e8f",
+      "9f3de9ff554b40406ad818fe4b658d80be9bfd6b3833c788f2eca36149ba0064"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StLouis",
+        "sourceOccurrenceId": "snl-pt-2026-08-25-b6788316a8c4e9cb5762a749",
+        "sourceRecordHash": "e7ba2c942945225495483ee23ce36a01ca4656ad20eb42c4db5e851c49537da1",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Luís de França",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StJosephCalasanz",
+        "sourceOccurrenceId": "snl-pt-2026-08-25-9d39b2030aab128ff54e1165",
+        "sourceRecordHash": "ec4b0d1075e7d9d8067a481244712dc862599b66e50fc10f231a0b789e745c53",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. José de Calasanz, presbítero",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-09-05",
+    "primaryId": "rc:OrdWeekday22Saturday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "58180e37c898763e17838d1b7d1f9ce1d9e18ef279b4d0d9d9d7dedda3aba0ce",
+      "98093b245c877bd7995d47aa205a76c0e9bbc1942c33eb6668aac19baf45506e",
+      "c8d8c884e661a7211bd192b8d5ba45d70faff3f78da69c61efa353403aeaf68c"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:SatMemBVM8",
+        "sourceOccurrenceId": "snl-pt-2026-09-05-d772503ec771dffc3ca8520c",
+        "sourceRecordHash": "7674d02b13bf24601107ca1797e45429ec39a8b4e0179ed777b121b2b7330531",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santa Maria no Sábado",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          },
+          "es": {
+            "label": "Santa María en sábado",
+            "source": "santosdia-reviewed-calendar-localization",
+            "translationStatus": "reviewed",
+            "sourceLocale": "es",
+            "sourceEventId": "SatMemBVM8"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StMotherTeresa",
+        "sourceOccurrenceId": "snl-pt-2026-09-05-27f372db03e5c9841ce06c2a",
+        "sourceRecordHash": "09cc29463193bbaa50f2eabfbc06275cd4a998948b3e1aba9656c4c950771b2f",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Teresa de Calcutá, virgem",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-09-09",
+    "primaryId": "rc:OrdWeekday23Wednesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "0bf67f201f06d4e11323e08c1ee346af027be142da7982df467014535b2e43d0",
+      "44a36b043bf018e0bba0cc98161ca664ed612fbbcaaf4974f1e7494558538674"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StPeterClaver",
+        "sourceOccurrenceId": "snl-pt-2026-09-09-753b3544942002565550ff79",
+        "sourceRecordHash": "7035b9b51aea111c9fa63aa0e576c1f9c83d5760dc14213fcfe4d789b87a8fbb",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Pedro Claver, presbítero",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-09-17",
+    "primaryId": "rc:OrdWeekday24Thursday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "17460d5e671434f28f1edb0f3c45fbf551df7036f2bb6ef2545955831f3d1fde",
+      "793d83158f9cc27337b09c4bc899302dc5a8e66fa2991defe50509633522032e",
+      "c6befc820356ac75935de9d972d783205855ab35b0a34325fae6ce11682905b6"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StRobertBellarmine",
+        "sourceOccurrenceId": "snl-pt-2026-09-17-bc740e34d1b995e1c90c8455",
+        "sourceRecordHash": "82c0267e6ee5ed403a192a1c9c8f767e408262fb1c85f55adc401d8d9e59a827",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Roberto Belarmino, bispo e doutor da Igreja",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StHildegardBingen",
+        "sourceOccurrenceId": "snl-pt-2026-09-17-5b3cd876d3c030e024f7172c",
+        "sourceRecordHash": "ae18d1a83eb8528954390808fdbace0d0d2bd0d9bcfdba9930de169a78b1f2e2",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Hildegarda de Bingen, virgem e doutora da Igreja",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-09-19",
+    "primaryId": "rc:OrdWeekday24Saturday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "6ed2e7800bf19e2f2910d15f718c95fc301e79a0e79ba24f0ea176c5b6d6b303",
+      "bf3ce0881737ed9db562092c3aaadb1ffad4a3e62e4a3863365328c8b9babae3",
+      "d2b744994e207774b1c4daf43c9aaacc6d227455d4a2ace6e1bec438a817e588"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:SatMemBVM10",
+        "sourceOccurrenceId": "snl-pt-2026-09-19-c0abc2a9b29e77329cd62557",
+        "sourceRecordHash": "42962c22d539fd8523e5ec7cd1cb463ceddb44142b76b328d004a4856a36ddaf",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santa Maria no Sábado",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          },
+          "es": {
+            "label": "Santa María en sábado",
+            "source": "santosdia-reviewed-calendar-localization",
+            "translationStatus": "reviewed",
+            "sourceLocale": "es",
+            "sourceEventId": "SatMemBVM10"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StJanuarius",
+        "sourceOccurrenceId": "snl-pt-2026-09-19-2ceac0782836862e97af2eba",
+        "sourceRecordHash": "116df1cbb60e094c1b5891fa2582da12a2aba2ddd7b0e0c0796c6028cd5b528f",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Januário, bispo e mártir",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-09-26",
+    "primaryId": "rc:OrdWeekday25Saturday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "30b74fc137d8b4e2cdc5841941e61c045a1901af38bfb1fd9e7190fad0237036",
+      "5bcfb10832ec97c03c90ff2697e910f8a0c529aeb24fc9af75bfff290aab2053",
+      "e39678c0da8f0d599a54d34fa78d74342ee4714a49e566ab807bfc2e76980984"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:SatMemBVM11",
+        "sourceOccurrenceId": "snl-pt-2026-09-26-ce6b1b8a10c22a769588a027",
+        "sourceRecordHash": "e69459658915905e4640f643b1c87e021291f56972b12caccaa9ae4584701b85",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santa Maria no Sábado",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          },
+          "es": {
+            "label": "Santa María en sábado",
+            "source": "santosdia-reviewed-calendar-localization",
+            "translationStatus": "reviewed",
+            "sourceLocale": "es",
+            "sourceEventId": "SatMemBVM11"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StsCosmasDamian",
+        "sourceOccurrenceId": "snl-pt-2026-09-26-d4563d23c6a1f8db3a58a1b4",
+        "sourceRecordHash": "5ba692b36e1128a0975cc41fb38506adfc85dc20ead9366fd941f7167ddc53d7",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santos Cosme e Damião, mártires",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-09-28",
+    "primaryId": "rc:OrdWeekday26Monday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "128e2cac56c1f269d7bd60d68b17939d4996b0929b4d63ac0715395e219df70a",
+      "17aa34c931a7270fef6904b811ebd886d8fa0edfd3f3135e3218fab67e14c27b",
+      "ecedb81ad1af1f36c2ad2f5756bd0010b46bae04dfba0890a3b76d1834aedb3a"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StWenceslaus",
+        "sourceOccurrenceId": "snl-pt-2026-09-28-5d81cc270a1ea95295a9d9b5",
+        "sourceRecordHash": "58ed6857828dee73d3c623aa4e574da2714a2cd66bcde45c29e2949d07d81998",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Venceslau, mártir",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StsLawrenceRuiz",
+        "sourceOccurrenceId": "snl-pt-2026-09-28-1e5eb5aa09e29ef8997145f1",
+        "sourceRecordHash": "e4728cf6e36424c778236dac5c881cc62b87cba9afdf2379149198b845dd3937",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santos Lourenço Ruiz e companheiros, mártires",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-10-03",
+    "primaryId": "rc:OrdWeekday26Saturday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "36f07486f3ace7734625a7b2152ca7197faa8f834c412bc2d913d19acc60edc3",
+      "bbbc21e95e7a0c8df26086137d33779bbd4473cbee685e7d51d6e5121ed64327"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:SatMemBVM12",
+        "sourceOccurrenceId": "snl-pt-2026-10-03-1399484adf95f993e169a69e",
+        "sourceRecordHash": "d23dd337036da91f0ed9d300bf7e64c2d78239a687ff15c196ffeaf7afd68922",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santa Maria no Sábado",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          },
+          "es": {
+            "label": "Santa María en sábado",
+            "source": "santosdia-reviewed-calendar-localization",
+            "translationStatus": "reviewed",
+            "sourceLocale": "es",
+            "sourceEventId": "SatMemBVM12"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-10-05",
+    "primaryId": "rc:OrdWeekday27Monday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "113a6f0168b3b3eb98c16a7dcf583f45411d672717d363a5b77e317ac8b841cf",
+      "50302f12a3a5681a5e493f51be0db6b1878694d70d1d6b77ea6dc81bb170fd2b"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StFaustinaKowalska",
+        "sourceOccurrenceId": "snl-pt-2026-10-05-77b84533920b536c8cdc8328",
+        "sourceRecordHash": "e77f8fcb38121bec900be25118efdd5d0b33a8019aa500058529ed704a4e4977",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santa Faustina Kowalska, virgem",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-10-06",
+    "primaryId": "rc:OrdWeekday27Tuesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "7a198bb956bf7e76441daa89a0b476a749a70b28bdd1e4d963680bbefe5a48dc",
+      "c40e0125162e4c7524ca6a0fdf0e306ba76ebff6e9285638ae57bc7cc53cce8f"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StBruno",
+        "sourceOccurrenceId": "snl-pt-2026-10-06-08e0a06f050cd03a37142399",
+        "sourceRecordHash": "f708b9b92c8780bb90325abcca8d0a2aea297eef28bbd7839c1d5a0a9dde8812",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Bruno, presbítero",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-10-09",
+    "primaryId": "rc:OrdWeekday27Friday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "4811090a7a56e414bc977798038a7f2e0574f24813d2b2830553d4694f819e48",
+      "7cbdfc27794105eb899d00455cf5509d4377bdebf81bf31975124e0e49ffd0e4",
+      "faae3ef9ca62c768e5545f2fcb81c4f0dae6195aa1a20a7cf3ddb69994a2c923"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StDenis",
+        "sourceOccurrenceId": "snl-pt-2026-10-09-d03038c144ea382cc2f91bf2",
+        "sourceRecordHash": "49fef918da166c474008ecd467b603727e7c89ac93c1a5dddbfbada1371d9598",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santos Dinis, bispo, e companheiros, mártires",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StJohnLeonardi",
+        "sourceOccurrenceId": "snl-pt-2026-10-09-7a799b9a9d12efe130706928",
+        "sourceRecordHash": "a19898b6af7aabf28772d3173602d27f500b5f7fccbc0e3334645e42908b5c27",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. João Leonardo, presbítero",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StJohnHenryNewman",
+        "sourceOccurrenceId": "snl-pt-2026-10-09-a9328f9111964c8c13843287",
+        "sourceRecordHash": "a1131e89db2f1fd50fe1fc68fd03a05b39e3cad7d54aeb42188200905b9cd9f9",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. João Henrique Newman, presbítero e doutor da Igreja",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          },
+          "es": {
+            "label": "San Juan Enrique Newman, presbítero y doctor de la Iglesia",
+            "source": "holy-see-calendar-authority",
+            "sourceUrl": "https://www.vatican.va/content/romancuria/pt/dicasteri/dicastero-culto-divino-e-disciplina-sacramenti/documenti/20251109-decreto-iscrizione-newman.html",
+            "translationStatus": "source",
+            "sourceLocale": "es",
+            "sourceEventId": "StJohnHenryNewman",
+            "authorityDecision": "Saint John Henry Newman is inscribed as an optional memorial on 9 October in the General Roman Calendar."
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-10-10",
+    "primaryId": "rc:OrdWeekday27Saturday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "4d1df8309b7bc5dcc6134f41a244b0b6e5276629fba5f1683f4bc1335fe966e8",
+      "e3ce0e4c2fb5ab201940a7f069d25abfcb26a21efbf73780a402f227eb6f21a3"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:SatMemBVM13",
+        "sourceOccurrenceId": "snl-pt-2026-10-10-f6627763a34b7bfa06000e16",
+        "sourceRecordHash": "41e27e4bb1b244857bdc6014b773bebe5e1f0ac90850c95e14fa9b882fd1b137",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santa Maria no Sábado",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          },
+          "es": {
+            "label": "Santa María en sábado",
+            "source": "santosdia-reviewed-calendar-localization",
+            "translationStatus": "reviewed",
+            "sourceLocale": "es",
+            "sourceEventId": "SatMemBVM13"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-10-14",
+    "primaryId": "rc:OrdWeekday28Wednesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "96cd20ac4774780b1c0b3161d74cf74e5d34628649279303749c96029268cab9",
+      "e6af57494364d808c5386e5f87e176a9de4e16dcfe13dd477c15a2bb8b5e0fec"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StCallistusIPope",
+        "sourceOccurrenceId": "snl-pt-2026-10-14-5566fe98311b72494f4c0231",
+        "sourceRecordHash": "7bd8eafc229644b2aae4cba805fbc899c9974b5c05b459e4c6b439d802554317",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Calisto I, papa e mártir",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-10-16",
+    "primaryId": "rc:OrdWeekday28Friday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "163dc7d7427622ec7dd6e59e546e6f576b834d434fc62d67830de2bdabb4d0d1",
+      "c43777807f5ba2de7b35d42743b40336f66681966aa87decd7bb234d1f8ced4e",
+      "d3dff5c7da5229eb9875f92b02663f916f053c86c3fa14254918955a9fd68c63"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StHedwig",
+        "sourceOccurrenceId": "snl-pt-2026-10-16-c36e435717feba3a961d68e3",
+        "sourceRecordHash": "f16071b86d7a10bbba78345c8994404eb13ea80cb4c320593a11764a1c250a21",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Hedwiges, religiosa",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StMargaretAlacoque",
+        "sourceOccurrenceId": "snl-pt-2026-10-16-42ba6c794a4dce057d6fab69",
+        "sourceRecordHash": "46d0cbbeb30541ab3295a9a1b3528d062f1e272b80a2929c87eac9070523fb0a",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Margarida Maria Alacoque, virgem",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-10-19",
+    "primaryId": "rc:OrdWeekday29Monday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "050d2de3fb7dcfe94c67bdb07b8da004e5fe6dfaf29e814524ff140f04d6fdb2",
+      "30296f32214c47b7cef8334bf55ba9e4e62a8e2f4112c2008611047e3a7cff10",
+      "7faf098342d0c0efb9dc30b060d150c8221239945be2bb6c6c33074ee035b56f"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StsJeanBrebeuf",
+        "sourceOccurrenceId": "snl-pt-2026-10-19-bba7079fd1eeb48e28085291",
+        "sourceRecordHash": "e36ee6efbd56ee59e2d995e81e94c35e6777b33bbd7ede1ae661148007c71055",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santos João de Brébeuf e Isaac Jogues, presbíteros, e companheiros, mártires",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StPaulCross",
+        "sourceOccurrenceId": "snl-pt-2026-10-19-5a3c4acfe1b261e78486f1c1",
+        "sourceRecordHash": "9ce09b023afc7dd24e87e536672fc916bb0392e5c3837505ea8d19bc5ee93cf4",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Paulo da Cruz, presbítero",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-10-22",
+    "primaryId": "rc:OrdWeekday29Thursday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "76178e25f4356563f24394db5a505b323ee36af21b657eb1d9fd2e2b1c72c131",
+      "7c3e976940f2f965221f93800bbb0cf2df09ef7f2352c7ff054e778f83f008d7"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StJohnPaulII",
+        "sourceOccurrenceId": "snl-pt-2026-10-22-2d9d67aa059f219de9dc687b",
+        "sourceRecordHash": "ed7b4df4a7b84002de33627f1cda53340cea8af0a830ac02686d4c0b3536a48d",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. João Paulo II, papa",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-10-23",
+    "primaryId": "rc:OrdWeekday29Friday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "08a02d9a4e9620a3fd65ede0b019bf3aba2a1d33a459c446f808c918129c35db",
+      "471f60dae43bf8171147af3cfc978dea3eee732fd96c11d82023fb860aa2bcca"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StJohnCapistrano",
+        "sourceOccurrenceId": "snl-pt-2026-10-23-a2ade784a299fb0b8c30f8d3",
+        "sourceRecordHash": "7e067e45de894b07edb980ea8b9704a8e4024c6b72021e5e6ba17d806aff1c35",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. João de Capistrano, presbítero",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-10-24",
+    "primaryId": "rc:OrdWeekday29Saturday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "12cfce46dde42d4684b940dd88e65faa3ebe19a809c7b135009a5d6ae4f5e8b5",
+      "4b47199cbe05fdec52894ce661339c03e0de33ef4f7cc1f740cddfe2c45551f5",
+      "d777ac3eee16452838e14ab9b24c11cd5028fb00627d7a2549524ef7df5fb20b"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:SatMemBVM14",
+        "sourceOccurrenceId": "snl-pt-2026-10-24-d26352bf44b0cd37cea9ece2",
+        "sourceRecordHash": "691565429810709dcf382356a77ee8d30ed146d644e0dc9cf250627caa469775",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santa Maria no Sábado",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          },
+          "es": {
+            "label": "Santa María en sábado",
+            "source": "santosdia-reviewed-calendar-localization",
+            "translationStatus": "reviewed",
+            "sourceLocale": "es",
+            "sourceEventId": "SatMemBVM14"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StAnthonyMaryClaret",
+        "sourceOccurrenceId": "snl-pt-2026-10-24-0d12f5faa2b67b6ded439033",
+        "sourceRecordHash": "ca0dea63d820389b70bc77ae1eff321ecaa9638c28a316eefd83dbf5ec7ed400",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. António Maria Claret, bispo",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-10-31",
+    "primaryId": "rc:OrdWeekday30Saturday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "738ad8d299b4b6b4ccbffe213b09953607ddcd740c43386d8b6bbe81b67ef77c",
+      "e8428b473caeffeee79843091855c47c3b03cf19a943509735179d1a7dbf453e"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:SatMemBVM15",
+        "sourceOccurrenceId": "snl-pt-2026-10-31-f99d598c0f9ce584c1271893",
+        "sourceRecordHash": "4cf8d7eaaf6c55072b3ecc19cc0b91a12c1c5a1227a41474964c6d2db16ae9dd",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santa Maria no Sábado",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          },
+          "es": {
+            "label": "Santa María en sábado",
+            "source": "santosdia-reviewed-calendar-localization",
+            "translationStatus": "reviewed",
+            "sourceLocale": "es",
+            "sourceEventId": "SatMemBVM15"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-11-03",
+    "primaryId": "rc:OrdWeekday31Tuesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "6bdb9e8a60e81a99e10ae4f6273a9bf617b65f593aa5d93080128e7d3d31108c",
+      "e9521b233e47f6acb0d10a1dbc1fc333da3e77f387e687d8b649bde717691ff8"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StMartinPorres",
+        "sourceOccurrenceId": "snl-pt-2026-11-03-0b7154e0895de737831b7baf",
+        "sourceRecordHash": "b96c07c2ba9885553d86654c429a004a347ce29faeac9e4f6b935a53c1c01345",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Martinho de Porres, religioso",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-11-07",
+    "primaryId": "rc:OrdWeekday31Saturday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "48398a1034ed2de767830d6cb66b2ed820710954cfde3c58e4d9fbc60973a567",
+      "f755a0e98c94fb00a9434b0baa2fe2da347a14f5fb5a83774a68b1b5a2bc9de5"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:SatMemBVM16",
+        "sourceOccurrenceId": "snl-pt-2026-11-07-de641ea82595f37cf31bc628",
+        "sourceRecordHash": "d8d450345359f6d74cdacd37fa32c105ab70701536291bf266849b3215beec72",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santa Maria no Sábado",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          },
+          "es": {
+            "label": "Santa María en sábado",
+            "source": "santosdia-reviewed-calendar-localization",
+            "translationStatus": "reviewed",
+            "sourceLocale": "es",
+            "sourceEventId": "SatMemBVM16"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-11-14",
+    "primaryId": "rc:OrdWeekday32Saturday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "5e150c51c5c9b63600c0489937b6cd3a61e4504f44ae48ec5ab498f3a1b52b96",
+      "b6c0221f0a0726404f103d656dfc9ddb25858ea10b6055b9f335d34e93b9b5e7"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:SatMemBVM17",
+        "sourceOccurrenceId": "snl-pt-2026-11-14-010cc36b2427d339274b7ab2",
+        "sourceRecordHash": "e98286e94c791c9e470d4a3dda369cd9c2de3048dfee8ac29edea8057cfecb6b",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santa Maria no Sábado",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          },
+          "es": {
+            "label": "Santa María en sábado",
+            "source": "santosdia-reviewed-calendar-localization",
+            "translationStatus": "reviewed",
+            "sourceLocale": "es",
+            "sourceEventId": "SatMemBVM17"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-11-16",
+    "primaryId": "rc:OrdWeekday33Monday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "4ab2fcc1277d7e8437a14d07a08060db45f2355cf0a594b7356479de079ec617",
+      "ce9e2df3c03911ecb8eda08d292cec96be2fbb36c92e3324cbd7e7966c9055c6",
+      "d332ba35c61ddc0d301e1a2056538176adea1c6a3ebf189e85f0e86a7f27e63e"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StMargaretScotland",
+        "sourceOccurrenceId": "snl-pt-2026-11-16-bfa726f8b26659de5d5bb9f6",
+        "sourceRecordHash": "35fbe8b6a29820610a61d18e6661651b754d7fe8aa86f4d4ddd5813127c3492a",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Margarida da Escócia",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StGertrudeGreat",
+        "sourceOccurrenceId": "snl-pt-2026-11-16-f0eb14fec23ed50e8ad4e64d",
+        "sourceRecordHash": "08fab6337dc7342e438ce8e19591d783cc0dc350e2e29595740b85c49684d224",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Gertrudes, virgem",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-11-18",
+    "primaryId": "rc:OrdWeekday33Wednesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "4193a01733afa94be012d3b71cb69a5794dfad0a6c653db85a24c30b42adf07b",
+      "73a03461ed609d2e98d0197d36a4bb90af4679d071a45f7cb1e35c9f018b101d"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:DedicationStsPeterPaul",
+        "sourceOccurrenceId": "snl-pt-2026-11-18-32fa7fd861ed08ec5c33565a",
+        "sourceRecordHash": "fea145bd99a02f19c6042ac8871776d1a0037af9e22a57af3df43551234caf3b",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Dedicação das Basílicas dos santos Pedro e Paulo, apóstolos",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-11-23",
+    "primaryId": "rc:OrdWeekday34Monday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "01ccdf6dc1ff8a140f1115b565f7f87b649ea199fcd892062e0a94b2adf55d34",
+      "354c5ec2d689bad730dbc5bd21dd21b636e6a36fea5d5038728e58d5cb62e11b",
+      "3dd7a975324f60ac1f723603f125c2c3dd7845e57c33e286b1c64434049362e8"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StClementIPope",
+        "sourceOccurrenceId": "snl-pt-2026-11-23-66e04829ecf01ea414a20950",
+        "sourceRecordHash": "eb391e8384a4ae0ec039c15ad641e9df23b83a1d736ea523cb16261c4dde8118",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Clemente I, papa e mártir",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      },
+      {
+        "canonicalEventId": "rc:StColumban",
+        "sourceOccurrenceId": "snl-pt-2026-11-23-6a3830f808141259fc4d93f5",
+        "sourceRecordHash": "d51e10e60ba18cc7b4ab640b4d53d2d582ea43f619ca4ba65c666325582a9a5d",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Columbano, abade",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-11-25",
+    "primaryId": "rc:OrdWeekday34Wednesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "bd58366afb12da104a0d7d1bb2592386eb3fd93f310dd484e2696d4d172c42e8",
+      "e8fb806e222d37d146de1d2e55df2b3c645befe78d5fe3e349fce51427738fb0"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StCatherineAlexandria",
+        "sourceOccurrenceId": "snl-pt-2026-11-25-1ac6f5e76e77386a765b5284",
+        "sourceRecordHash": "8c8f50639a4a677193f0865f434386a2e8cb637f15f877a0524fb98354dbc020",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Catarina de Alexandria, virgem e mártir",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-11-28",
+    "primaryId": "rc:OrdWeekday34Saturday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "3537526a8fb4b2294109a7bc045a76fc7e0914b73688c3436545bda5e1bb9c06",
+      "90bfba67dc504d4338b25c8491faf78a8b0f699e48334437678282cc48de8653"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:SatMemBVM18",
+        "sourceOccurrenceId": "snl-pt-2026-11-28-fdc2f09bdd23bb8d7bf075cb",
+        "sourceRecordHash": "1655cfef2f15a89db36b4aef10f88b9423c99484184322fabd5a2241a5984aed",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Santa Maria no Sábado",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          },
+          "es": {
+            "label": "Santa María en sábado",
+            "source": "santosdia-reviewed-calendar-localization",
+            "translationStatus": "reviewed",
+            "sourceLocale": "es",
+            "sourceEventId": "SatMemBVM18"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-12-04",
+    "primaryId": "rc:AdventWeekday1Friday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "58059abe966e549195789f418b2d52e2f5584c4d980668167bcae9009bfaf312",
+      "b6d1b0063de591191b8916c8b49410251e065ae84af9390cb4eb7f0b5eaf4ad6"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StJohnDamascene",
+        "sourceOccurrenceId": "snl-pt-2026-12-04-5f49989eddbcd90d840d890f",
+        "sourceRecordHash": "e4fb143f25e4e25e9eeea7fadcdc686459203b91c085b006b88b90bf2123748b",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. João Damasceno, presbítero e doutor da Igreja",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-12-09",
+    "primaryId": "rc:AdventWeekday2Wednesday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "29e73a04879d061d22bcaaafe828c91229fe3b7f5c85454fbc46d521b819d12c",
+      "ff5dd2e880e59fee4062d1a87419fdce97e421e20048235a9c3e85e5dc391a3f"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:JuanDiego",
+        "sourceOccurrenceId": "snl-pt-2026-12-09-faeec407f430a64dd9bc86cd",
+        "sourceRecordHash": "6edf53c5069d314deb5201d3eab586033cae8073768a896318d95911319b51ba",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. João Diogo",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-12-10",
+    "primaryId": "rc:AdventWeekday2Thursday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "0b47b40257ba16d3d3f118df323ff92a0a1a7ae3c6fd468b8240cf220a910807",
+      "12ed1e6e7af8e3935b3bb94cc18a2d5cc3c901c3b279fd8bd6d5fa6ddcae64ef"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:OurLadyOfLoreto",
+        "sourceOccurrenceId": "snl-pt-2026-12-10-57e242ccf72c1a8245720286",
+        "sourceRecordHash": "78e4de050ff36c136c2f1b3bca0457b72a90c75685de917fe0fba623656bf6fa",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Virgem santa Maria de Loreto",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-12-11",
+    "primaryId": "rc:AdventWeekday2Friday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "689536d4e8d7aa54efee98270350b25e354d6909fa83b6f763ea856d0f9aecd2",
+      "6f1ba115fd8e18e211b160053af48fafa351ea302224b5faa5775a60e3c8bdeb"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:StDamasusIPope",
+        "sourceOccurrenceId": "snl-pt-2026-12-11-b6032ae65788daf7f64760b6",
+        "sourceRecordHash": "cfe4a96b561bb69bcd550b6af71e9d6c1a96e5cd299150a86a3be2d15c3c7dc4",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "S. Dâmaso I, papa",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "dateISO": "2026-12-12",
+    "primaryId": "rc:AdventWeekday2Saturday",
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "referenceHashes": [
+      "7bb32102ebc376b09708980eac448b9036ea1063db5918d0af338a83e849889a",
+      "b4326b54460071fc967152a3bd29690db2a12d61439456a10049c8c579a11303"
+    ],
+    "choices": [
+      {
+        "canonicalEventId": "rc:OurLadyOfGuadalupe",
+        "sourceOccurrenceId": "snl-pt-2026-12-12-109b9318aabe1955c064ea02",
+        "sourceRecordHash": "a9da03f225c316d374356cfce5f08e4ce53c43a407800e8e295ed39ed4425426",
+        "rank": "optional-memorial",
+        "labels": {
+          "pt": {
+            "label": "Virgem santa Maria de Guadalupe",
+            "source": "portugal-national-liturgy-secretariat",
+            "translationStatus": "source",
+            "sourceLocale": "pt"
+          }
+        }
+      }
+    ]
   }
 ]
