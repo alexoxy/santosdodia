@@ -222,14 +222,14 @@ if (transferPlan.year === year && transferPlan.jurisdictionId === 'jurisdiction:
     for (const day of pair.days) transferDays.set(day.dateISO, verified ? day : null);
   }
 }
-function transferredDay(dateISO, approved) {
+function approvedPrincipalDay(dateISO, approved) {
   if (!approved) return { dateISO, primary: null, secondaryCount: 0, alternatives: [], labels: {} };
   const labels = Object.fromEntries(Object.entries(approved.labels).map(([locale, evidence]) =>
     [locale, { ...evidence }]));
   const [source] = portugueseByDate.get(dateISO);
   const [y, month, day] = dateISO.split('-').map(Number);
   Object.assign(labels.pt, {
-    sourceOccurrenceId: approved.occurrenceId, snlOccurrenceId: approved.sourceOccurrenceId,
+    sourceOccurrenceId: approved.occurrenceId ?? approved.sourceOccurrenceId, snlOccurrenceId: approved.sourceOccurrenceId,
     sourceUid: source.sourceUid, sourceRecordHash: source.recordHash, liturgicalDayLabel: source.dayLabel,
     sourceUrl: `https://www.liturgia.pt/liturgiadiaria/dia.php?data=${y}-${month}-${day}`,
     canonicalRank: approved.rank,
@@ -303,10 +303,20 @@ function holyWeekDay(row, sourceItems, reference) {
 }
 
 const weekdayDecisions = new Map(readData('portugal-weekday-collisions-2026').map(row => [row.dateISO, row]));
+const properDays = new Map(readData('portugal-proper-principal-2026').map(row => [row.dateISO, row]));
 const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
   if (holyWeekPhases.has(dateISO)) return holyWeekDay(holyWeekPhases.get(dateISO), portugueseByDate.get(dateISO) ?? [], primary);
-  if (transferDays.has(dateISO)) return transferredDay(dateISO, transferDays.get(dateISO));
+  if (transferDays.has(dateISO)) return approvedPrincipalDay(dateISO, transferDays.get(dateISO));
   const sourceItems = portugueseByDate.get(dateISO) ?? [];
+  const proper = properDays.get(dateISO);
+  if (proper) {
+    const hashes = [primary, ...secondary].filter(Boolean).map(row => row.sourceRecordHash).sort();
+    if (sourceItems.length !== 1 || sourceItems[0].recordHash !== proper.sourceRecordHash
+        || hashes.length !== proper.referenceHashes.length || hashes.some((hash, i) => hash !== proper.referenceHashes[i])) {
+      return { dateISO, primary: null, secondaryCount: 0, alternatives: [], labels: {}, withheldReason: 'proper-source-mismatch' };
+    }
+    return approvedPrincipalDay(dateISO, proper);
+  }
   const weekday = weekdayDecisions.get(dateISO);
   if (weekday) {
     const candidates = [primary, ...secondary].filter(Boolean);
