@@ -1,4 +1,5 @@
 import type { Observance, ObservanceFilters } from '../data/observances';
+import portugalTransfers from '../data/portugal-approved-transfer-days.json';
 import type { Locale } from './i18n';
 import { readCalendarOccurrences } from './calendar-d1-read-model';
 import { mergePublicCalendarObservances } from './calendar-public-adapter';
@@ -20,6 +21,24 @@ export type PublicCalendarRuntimeMeta = {
     resultLimit: number;
   };
 };
+
+// The first day of an approved pair is the replaced occurrence, the second
+// the transferred celebration. The curated Epiphany also belongs to Anglicans.
+const epiphanyOriginDates = new Set(
+  portugalTransfers.pairs
+    .filter(({ days }) => days[1]?.canonicalEventId === 'rc:Epiphany')
+    .map(({ days }) => days[0].dateISO),
+);
+
+function applyCuratedTransfers(items: Observance[], filters: ObservanceFilters): Observance[] {
+  if (filters.country?.toUpperCase() !== 'PT') return items;
+  return items.flatMap(item => {
+    if (item.id !== 'epiphany' || !epiphanyOriginDates.has(item.dateISO)) return [item];
+    const traditions = item.traditions.filter(tradition => tradition !== 'roman-catholic');
+    if (!traditions.length || filters.tradition === 'roman-catholic') return [];
+    return [{ ...item, traditions }];
+  });
+}
 
 export async function mergePublishedCalendarRange(
   curated: Observance[],
@@ -62,7 +81,7 @@ export async function mergePublishedCalendarRange(
     d1Records = d1Records.filter((item) => item.category === filters.category);
   }
 
-  const merged = mergePublicCalendarObservances(curated, d1Records, options.locale);
+  const merged = mergePublicCalendarObservances(applyCuratedTransfers(curated, filters), d1Records, options.locale);
   const withCalculated = options.includeCalculatedTemporale === false
     ? { items: merged.items, calculated: 0 }
     : addCalculatedRomanTemporaleFallback(merged.items, {
