@@ -1,0 +1,82 @@
+[
+  {
+    "sourceOccurrenceId": "snl-pt-2026-01-10-e63eaa901525edd1fec58393",
+    "sourceRecordHash": "e8bbdffdb2ed001af38de7792a57e4eedd331cf64e4abc8e158c1edff1d620ed",
+    "dateISO": "2026-01-10",
+    "rank": "optional-memorial",
+    "directoryEntry": 11,
+    "designation": "Gonçalo de Amarante",
+    "kind": "individual",
+    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=11"
+  },
+  {
+    "sourceOccurrenceId": "snl-pt-2026-02-04-e285ab8cd2b91ecf40f5428a",
+    "sourceRecordHash": "5da94eb490c40e9de25eef218fee8458ea65bf4ad632fb9e19fe6860f09d204b",
+    "dateISO": "2026-02-04",
+    "rank": "memorial",
+    "directoryEntry": 27,
+    "designation": "João de Brito",
+    "kind": "individual",
+    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=27"
+  },
+  {
+    "sourceOccurrenceId": "snl-pt-2026-06-10-7275f56bb30fd1856b07d296",
+    "sourceRecordHash": "ee7b9dc5b8814f2c652981270851235773e5739ebf89fae94f38fe17e60ff0eb",
+    "dateISO": "2026-06-10",
+    "rank": "memorial",
+    "directoryEntry": 88,
+    "designation": "Santo Anjo da Guarda",
+    "kind": "non-human-observance",
+    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=88"
+  },
+  {
+    "sourceOccurrenceId": "snl-pt-2026-07-17-dee64b0d5534c51db7fe4a34",
+    "sourceRecordHash": "177abc84a45c8e73c6d46ff181ceec2c7f4d8186c638799383170576e6b8c79d",
+    "dateISO": "2026-07-17",
+    "rank": "optional-memorial",
+    "directoryEntry": 110,
+    "designation": "Inácio de Azevedo e companheiros",
+    "kind": "collective",
+    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=110"
+  },
+  {
+    "sourceOccurrenceId": "snl-pt-2026-08-17-0241bff7957f1b47c3c0b147",
+    "sourceRecordHash": "03a0734ab570eea21b7ec7400fc9fe4566223997b0b9ee847c9bb59ca5fa03bc",
+    "dateISO": "2026-08-17",
+    "rank": "memorial",
+    "directoryEntry": 147,
+    "designation": "Beatriz da Silva",
+    "kind": "individual",
+    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=147"
+  },
+  {
+    "sourceOccurrenceId": "snl-pt-2026-10-27-1d075d348cea0a826785314b",
+    "sourceRecordHash": "f14b970b9c08f6354a360a8b6511063550b60585673c53fe6961be6bec5cf659",
+    "dateISO": "2026-10-27",
+    "rank": "optional-memorial",
+    "directoryEntry": 183,
+    "designation": "Gonçalo de Lagos",
+    "kind": "individual",
+    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=183"
+  },
+  {
+    "sourceOccurrenceId": "snl-pt-2026-11-06-0b6ca82418e6dc1911faebc5",
+    "sourceRecordHash": "95ef856eaa7f488f1f44cc490bc938980b6e5000b3a17cc43054d280a019424d",
+    "dateISO": "2026-11-06",
+    "rank": "memorial",
+    "directoryEntry": 189,
+    "designation": "Nuno de Santa Maria",
+    "kind": "individual",
+    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=189"
+  },
+  {
+    "sourceOccurrenceId": "snl-pt-2026-12-05-8f48ceca3194e29bef8f7248",
+    "sourceRecordHash": "d6d8e9b6530b5e1d4341041e513253b780338c56097df5a30c4d313874ee7fd9",
+    "dateISO": "2026-12-05",
+    "rank": "memorial",
+    "directoryEntry": 207,
+    "designation": "Martinho de Dume, Frutuoso e Geraldo",
+    "kind": "collective",
+    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=207"
+  }
+]

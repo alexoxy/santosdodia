@@ -79,3 +79,30 @@ const unsafe = structuredClone(normalized);
 unsafe.run.promotionAllowed = true;
 assert.throws(() => buildPortugalJurisdictionOverlayPlan({ normalized: unsafe, reconciliation }), /withheld/u);
 console.log('Portugal jurisdiction overlay planning and precedence-delta tests passed.');
+
+const reviewedSource = {
+  id: 'snl-pt-2026-01-10-e63eaa901525edd1fec58393',
+  dateISO: '2026-01-10',
+  sourceRecordHash: 'e8bbdffdb2ed001af38de7792a57e4eedd331cf64e4abc8e158c1edff1d620ed',
+  sourceId: 'portugal-national-liturgy-secretariat',
+  churchId: 'roman-catholic',
+  jurisdictionId: 'PT',
+  sourceFacts: { primaryObservance: { rank: 'optional-memorial' } },
+};
+function reviewWith(sourceChanges, itemChanges = {}) {
+  const source = { ...reviewedSource, ...sourceChanges };
+  const item = { ...reconciliation.items.at(-1), sourceOccurrenceId: source.id,
+    dateISO: reviewedSource.dateISO, sourceRank: 'optional-memorial', ...itemChanges };
+  return buildPortugalJurisdictionOverlayPlan({
+    normalized: { ...normalized, events: [source] },
+    reconciliation: { ...reconciliation, items: [item] },
+  }).blockingDeltaReview[0];
+}
+const reviewed = reviewWith({});
+assert.equal(reviewed.directoryEvidence.directoryEntry, 11);
+assert.equal(reviewed.blocksPortugalPublication, true);
+assert.equal(reviewed.candidate, null);
+for (const patch of [{ sourceRecordHash: 'changed' }, { jurisdictionId: 'BR' },
+  { churchId: 'different' }, { sourceId: 'other' }, { dateISO: '2027-01-10' },
+  { sourceFacts: {} }]) assert.equal(reviewWith(patch).directoryEvidence, undefined);
+assert.equal(reviewWith({}, { sourceRank: 'memorial' }).directoryEvidence, undefined);

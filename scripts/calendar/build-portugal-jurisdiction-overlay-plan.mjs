@@ -13,6 +13,21 @@ function writeJson(file, value) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
 }
+const directoryEntries = readJson(new URL('../../data/portugal-snl-directory-review-2026.json', import.meta.url));
+const directoryByOccurrence = new Map(directoryEntries.map(entry => [entry.sourceOccurrenceId, entry]));
+
+function reviewedDirectoryEntry(item, source) {
+  const entry = directoryByOccurrence.get(item.sourceOccurrenceId);
+  if (!entry || item.disposition !== 'portugal-proper-or-unmatched' ||
+      source.sourceId !== 'portugal-national-liturgy-secretariat' ||
+      source.churchId !== 'roman-catholic' || source.jurisdictionId !== 'PT' ||
+      source.sourceRecordHash !== entry.sourceRecordHash || source.dateISO !== entry.dateISO ||
+      item.dateISO !== entry.dateISO || item.sourceRank !== entry.rank ||
+      source.sourceFacts?.primaryObservance?.rank !== entry.rank) return null;
+  const { directoryEntry, designation, kind, sourceUrl, sourceRecordHash } = entry;
+  return { directoryEntry, designation, kind, sourceUrl, sourceRecordHash };
+}
+
 function sourceMeta(item, normalizedById) {
   const source = normalizedById.get(item.sourceOccurrenceId);
   return {
@@ -94,7 +109,9 @@ export function buildPortugalJurisdictionOverlayPlan({ normalized, reconciliatio
     }
 
     if (['ambiguous-review', 'rank-delta-review', 'transfer-candidate-review', 'precedence-delta-review', 'portugal-proper-or-unmatched'].includes(item.disposition)) {
+      const directoryEvidence = reviewedDirectoryEntry(item, normalizedById.get(item.sourceOccurrenceId));
       blockingDeltaReview.push({
+        ...(directoryEvidence ? { directoryEvidence } : {}),
         ...base,
         disposition: item.disposition,
         reconciliationReason: item.reason,
