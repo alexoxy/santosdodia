@@ -8,6 +8,7 @@ import type {
 import type { Locale, LocalizedText } from './i18n';
 import type { CalendarOccurrenceRecord } from './calendar-d1-read-model';
 import { normalizeDisplayLabel, normalizeDisplaySentence } from './linguistic/normalize-display-label.mjs';
+import bethanyMemorial from '../data/portugal-bethany-memorial.json' with { type: 'json' };
 import canonicalObservances from '../data/canonical-observance-anchors.json' with { type: 'json' };
 import canonicalOccurrences from '../data/canonical-occurrence-anchors.json' with { type: 'json' };
 import canonicalBridges from '../data/canonical-occurrence-legacy-bridges.json' with { type: 'json' };
@@ -172,7 +173,12 @@ export function calendarOccurrenceToObservance(
   const day = Number(record.dateISO.slice(8, 10));
   if (!Number.isInteger(month) || !Number.isInteger(day)) return null;
 
+  const reviewed = tradition === 'roman-catholic' && record.jurisdictionId === 'pt'
+    && record.nativeCalendarSystem === 'gregorian' && record.rankCode === 'memorial'
+    ? bethanyMemorial.find(row => row.dateISO === record.dateISO && row.canonicalEventId === record.canonicalEventId)
+    : undefined;
   return {
+    ...(reviewed ? { observanceId: reviewed.observanceId } : {}),
     id: record.canonicalEventId,
     month,
     day,
@@ -205,6 +211,7 @@ const canonicalObservanceIds = new Set(
 function canonicalObservanceIdentity(item: Observance): string | null {
   if (!item.traditions.includes('roman-catholic')) return null;
 
+  if (item.observanceId) return item.observanceId;
   const bridged = canonicalBridges.bridges.find((entry) =>
     entry.legacyObservanceId === item.id && entry.dateISO === item.dateISO,
   );
@@ -215,7 +222,7 @@ function canonicalObservanceIdentity(item: Observance): string | null {
 
   return canonicalObservances.observances.find((entry) =>
     entry.churchId === 'church:roman-catholic' &&
-    entry.subjects.some((subject) => subject.kind === 'person' && subject.personId === item.id),
+    entry.subjects.length === 1 && entry.subjects.some((subject) => subject.kind === 'person' && subject.personId === item.id),
   )?.id ?? null;
 }
 
@@ -226,10 +233,6 @@ function semanticName(value: string): string {
     .toLocaleLowerCase('en')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
-}
-
-function semanticObservanceKey(item: Observance): string {
-  return `${item.dateISO}|${item.traditions.slice().sort().join(',')}|${semanticName(item.name)}`;
 }
 
 function combineEquivalentObservances(curated: Observance, published: Observance): Observance {
@@ -256,13 +259,13 @@ export function mergePublicCalendarObservances(
 ): { items: Observance[]; acceptedD1: number; withheldD1: number } {
   const merged = new Map<string, Observance>();
   const curatedCanonicalKeys = new Map<string, string>();
-  const curatedSemanticKeys = new Map<string, string>();
+  const curatedKeys = new Set<string>();
   for (const item of curated) {
     const key = observanceKey(item);
     merged.set(key, item);
     const canonicalIdentity = canonicalObservanceIdentity(item);
     if (canonicalIdentity) curatedCanonicalKeys.set(`${item.dateISO}|${canonicalIdentity}`, key);
-    curatedSemanticKeys.set(semanticObservanceKey(item), key);
+    curatedKeys.add(key);
   }
 
   let acceptedD1 = 0;
@@ -278,7 +281,8 @@ export function mergePublicCalendarObservances(
     const equivalentKey = canonicalIdentity
       ? curatedCanonicalKeys.get(`${item.dateISO}|${canonicalIdentity}`)
       : undefined;
-    const curatedKey = equivalentKey ?? curatedSemanticKeys.get(semanticObservanceKey(item));
+    const exactKey = observanceKey(item);
+    const curatedKey = equivalentKey ?? (curatedKeys.has(exactKey) ? exactKey : undefined);
     if (curatedKey) {
       const curatedItem = merged.get(curatedKey);
       if (curatedItem) merged.set(curatedKey, combineEquivalentObservances(curatedItem, item));

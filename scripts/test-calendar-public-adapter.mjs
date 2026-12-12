@@ -126,5 +126,20 @@ if (distinctChoices.items.length !== 2) {
   throw new Error('Distinct same-name source occurrences were conflated by text similarity.');
 }
 
+for (const dateISO of ['2026-07-29', '2027-07-29']) {
+  const bethany = record({ canonicalEventId: 'rc:StMartha', rankCode: 'memorial', dateISO });
+  const individual = { ...curated[0], id: 'martha-bethany', dateISO };
+  const labels = bethany.labels;
+  const homonym = { ...individual, id: 'unrelated', name: labels.pt.name };
+  const result = mergePublicCalendarObservances([individual, homonym], [bethany], 'pt');
+  if (result.items.length !== 3 || !result.items.some(item =>
+    item.id === 'rc:StMartha' && item.observanceId === 'observance:martha-mary-lazarus:roman-catholic')) {
+    throw new Error('Collective commemoration lost its identity or absorbed an individual or homonym.');
+  }
+  if (calendarOccurrenceToObservance({ ...bethany, jurisdictionId: 'br' }, 'pt')?.observanceId) {
+    throw new Error('The Portugal occurrence binding escaped its jurisdiction.');
+  }
+}
+
 await import('./test-calendar-public-surface-contract.mjs');
 console.log('D1 public calendar adapter safeguards passed.');
