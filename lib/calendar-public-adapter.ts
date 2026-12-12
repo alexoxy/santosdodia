@@ -11,6 +11,7 @@ import type { CalendarOccurrenceRecord } from './calendar-d1-read-model';
 import { normalizeDisplayLabel, normalizeDisplaySentence } from './linguistic/normalize-display-label.mjs';
 import presentationBindings from '../data/portugal-presentation-bindings.json' with { type: 'json' };
 import sharedBindings from '../data/portugal-shared-observance-bindings.json' with { type: 'json' };
+import nationalSundayPrecedence from '../data/portugal-national-sunday-precedence-2026.json' with { type: 'json' };
 import curatedDisplayBindings from '../data/portugal-curated-display-bindings-2026.json' with { type: 'json' };
 import bethanyMemorial from '../data/portugal-bethany-memorial.json' with { type: 'json' };
 import canonicalObservances from '../data/canonical-observance-anchors.json' with { type: 'json' };
@@ -94,7 +95,10 @@ function reviewedCalendarLabel(canonicalEventId: string, locale: Locale): string
   return undefined;
 }
 
-const portugalBindings = [...presentationBindings, ...sharedBindings, ...curatedDisplayBindings];
+// Display decisions include distinct commemorations impeded by a national Sunday.
+// They do not establish canonical identity or transfer the commemoration.
+const portugalDisplayDecisions = [...presentationBindings, ...sharedBindings, ...curatedDisplayBindings,
+  ...nationalSundayPrecedence.decisions];
 
 export function isRubricalPublicLabel(value: string, locale: Locale): boolean {
   if (locale !== 'pt') return false;
@@ -288,7 +292,7 @@ export function mergePublicCalendarObservances(
     // The curated UID still represents the Anglican and Byzantine observances.
     if (filters.country?.toUpperCase() === 'PT' && record.churchId === 'roman-catholic' &&
         record.jurisdictionId === 'pt' && record.nativeCalendarSystem === 'gregorian') {
-      const binding = portugalBindings.find(row => row.eventId === record.canonicalEventId &&
+      const binding = portugalDisplayDecisions.find(row => row.eventId === record.canonicalEventId &&
         row.dateISO === item.dateISO && row.rank === record.rankCode);
       const shared = binding && curated.find(row => row.id === binding.curatedId &&
         row.dateISO === item.dateISO && row.traditions.includes('roman-catholic'));

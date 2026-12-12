@@ -146,6 +146,11 @@ for (const year of [2026, 2027]) {
     ['02-02', 'presentation-lord', 'rc:Presentation', 'feast'],
     [year === 2027 ? '04-05' : '03-25', 'annunciation', 'rc:Annunciation', 'solemnity'],
     ...(year === 2026 ? [
+      ['01-25', 'conversion-paul', 'rc:OrdSunday3', 'feast'],
+      ['07-26', 'anne-joachim', 'rc:OrdSunday17', 'feast'],
+      ['10-04', 'francis-assisi', 'rc:OrdSunday27', 'feast'],
+      ['10-18', 'luke-evangelist', 'rc:OrdSunday29', 'feast'],
+      ['12-06', 'nicholas', 'rc:Advent2', 'solemnity'],
       ['04-23', 'george', 'rc:StGeorge', 'optional-memorial'],
       ['02-11', 'our-lady-lourdes', 'rc:OurLadyOfLourdes', 'optional-memorial'],
       ['03-19', 'joseph', 'rc:StJoseph', 'solemnity'],
