@@ -12,7 +12,13 @@ function build(ics) {
   fs.writeFileSync(input, ics);
   execFileSync(process.execPath, ['scripts/build/roman-catholic-baseline-v1.mjs',
     '--year','2026','--portugal-ics',input,'--output',output]);
-  return new Map(JSON.parse(fs.readFileSync(output)).daily.map(row => [row.dateISO,row]));
+  const report = JSON.parse(fs.readFileSync(output));
+  const missing = report.daily.filter(day => !day.primary).map(day => day.dateISO);
+  assert.deepEqual(report.calendarCoverage.emptyDates, missing);
+  assert.equal(report.calendarCoverage.coveredDays, report.daily.length - missing.length);
+  assert.deepEqual(report.calendarCoverage.referenceEmptyDates, []);
+  assert.equal(report.productReadiness.launchReady, false);
+  return new Map(report.daily.map(row => [row.dateISO,row]));
 }
 try {
   const full = build(agenda);
@@ -27,6 +33,17 @@ try {
     assert.deepEqual(day.alternatives, []);
     assert.deepEqual(day.labels, {});
     assert.equal(missingAgenda.get(date).withheldReason, 'national-memorial-source-mismatch');
+  }
+  for (const [date, expected] of [
+    ['2026-02-03', 'Martes de la 4.ª semana del tiempo ordinario'],
+    ['2026-05-12', 'Martes de la 6.ª semana de Pascua'],
+    ['2026-12-09', 'Miércoles de la 2.ª semana de Adviento'],
+  ]) {
+    const day = full.get(date);
+    assert.equal(day.labels.es.label, expected);
+    assert.equal(day.labels.es.sourceEventId, day.primary.id);
+    assert.deepEqual(day.labels.es.sourceRecordHashes, day.labels.pt.sourceRecordHashes);
+    assert.equal(missingAgenda.get(date).labels.es, undefined);
   }
   const uids = new Set();
   for (const decision of decisions) {

@@ -155,7 +155,7 @@ if (!reference.length) throw new Error(`Missing English LitCal reference stream 
 const dates = allDates(year);
 const eventsByDate = new Map(dates.map((date) => [date, []]));
 for (const event of reference) eventsByDate.get(event.dateISO)?.push(event);
-const emptyDates = dates.filter((date) => !(eventsByDate.get(date)?.length));
+const referenceEmptyDates = dates.filter((date) => !(eventsByDate.get(date)?.length));
 const primaryByDate = dates.map((date) => {
   const candidates = [...(eventsByDate.get(date) ?? [])].sort((a, b) => rankWeight(b.grade) - rankWeight(a.grade) || a.name.localeCompare(b.name));
   return { dateISO: date, primary: candidates[0] ?? null, secondary: candidates.slice(1) };
@@ -275,6 +275,20 @@ function archivedSpanishLabel(dateISO, canonicalEventId) {
 }
 
 const localizedById = Object.fromEntries(['en', 'fr', 'it'].map((locale) => [locale, new Map(localeEvents[locale].map((event) => [event.id, event]))]));
+// Applied only after the archived national choice and every reference hash match.
+function spanishWeekdayLabel(dateISO, primary, sourceLabel) {
+  const match = /^rc:(Ord|Easter|Advent)Weekday([1-9][0-9]?)(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)$/.exec(primary.canonicalEventId);
+  if (!match || primary.grade !== 'weekday') return null;
+  const [, season, week, weekday] = match;
+  const names = { Monday: 'Lunes', Tuesday: 'Martes', Wednesday: 'Miércoles', Thursday: 'Jueves', Friday: 'Viernes', Saturday: 'Sábado' };
+  const seasons = { Ord: 'del tiempo ordinario', Easter: 'de Pascua', Advent: 'de Adviento' };
+  const civilWeekday = new Intl.DateTimeFormat('en', { weekday: 'long', timeZone: 'UTC' }).format(new Date(dateISO + 'T12:00:00Z'));
+  if (weekday !== civilWeekday) return null;
+  return { label: names[weekday] + ' de la ' + week + '.ª semana ' + seasons[season],
+    source: 'santosdia-reviewed-calendar-localization', sourceLocale: 'pt', translationStatus: 'editorial',
+    sourceEventId: primary.id, sourceRecordHashes: sourceLabel.sourceRecordHashes, sourceUrl: sourceLabel.sourceUrl };
+}
+
 const holyWeekPhases = new Map(readData('portugal-holy-week-phases-2027').map(row => [row.dateISO, row]));
 function holyWeekDay(row, sourceItems, reference) {
   // Saturday has one source record with two sections. Thursday has two records.
@@ -412,6 +426,10 @@ const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
   }
   const spanishPrimary = primary && archivedSpanishLabel(dateISO, primary.canonicalEventId);
   if (spanishPrimary) labels.es = spanishPrimary;
+  else if (options && labels.pt?.sourceRecordHashes) {
+    const weekdayLabel = spanishWeekdayLabel(dateISO, primary, labels.pt);
+    if (weekdayLabel) labels.es = weekdayLabel;
+  }
   for (const alternative of alternatives) {
     const spanishLabel = archivedSpanishLabel(dateISO, alternative.canonicalEventId);
     if (spanishLabel) alternative.spanishLabel = spanishLabel;
@@ -438,7 +456,8 @@ for (const locale of publicLocales) {
   };
 }
 
-const launchReady = withheldTransfers.length === 0 && emptyDates.length === 0
+const emptyDates = daily.filter(day => !day.primary).map(day => day.dateISO);
+const launchReady = withheldTransfers.length === 0 && referenceEmptyDates.length === 0 && emptyDates.length === 0
   && publicLocales.every((locale) => dailyLocaleCompleteness[locale].completeness === 1)
   && portugal.available
   && portugal.uniqueDates === daysInYear(year);
@@ -477,9 +496,10 @@ const report = {
     expectedDays: daysInYear(year),
     coveredDays: dates.length - emptyDates.length,
     emptyDates,
-    falseEmptyCount: emptyDates.length,
+    falseEmptyCount: referenceEmptyDates.length,
+    referenceEmptyDates,
     referenceEventCount: reference.length,
-    primaryDays: daily.filter((item) => item.primary).length,
+    primaryDays: daily.length - emptyDates.length,
   },
   localeSources: localePayloads,
   rawLabelCompleteness,
@@ -501,7 +521,8 @@ const report = {
     withheldTransfers,
     blockers: [
       ...withheldTransfers.map(id => `Unverified source pair for ${id}`),
-      ...(emptyDates.length ? [`${emptyDates.length} calendar day(s) have no reference event`] : []),
+      ...(referenceEmptyDates.length ? [`${referenceEmptyDates.length} calendar day(s) have no reference event`] : []),
+      ...(emptyDates.length ? [`${emptyDates.length} calendar day(s) have no projected primary`] : []),
       ...publicLocales.filter((locale) => dailyLocaleCompleteness[locale].completeness < 1).map((locale) => `${locale}: ${dailyLocaleCompleteness[locale].missingDates.length} public day label(s) missing`),
       ...(!portugal.available ? ['Portugal official ICS was not acquired in this build'] : []),
       ...(portugal.available && portugal.uniqueDates !== daysInYear(year) ? [`Portugal official ICS covers ${portugal.uniqueDates}/${daysInYear(year)} days`] : []),
