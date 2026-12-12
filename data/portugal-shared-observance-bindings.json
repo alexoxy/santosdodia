@@ -87,5 +87,16 @@
     "label": "TODOS OS SANTOS",
     "rank": "solemnity",
     "url": "https://www.liturgia.pt/agenda/agenda.ics"
+  },
+  {
+    "dateISO": "2026-04-23",
+    "eventId": "rc:StGeorge",
+    "curatedId": "george",
+    "occurrenceId": "snl-pt-2026-04-23-a42b34e4b693cbca2d6db009",
+    "sourceRecordHash": "11fbe25bae62d58f86d16d24110d17b1a4777458bb17d9c1dafcaeeefc9cbca6",
+    "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhCkKnUA",
+    "label": "S. Jorge, mártir",
+    "rank": "optional-memorial",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics"
   }
 ]

@@ -145,6 +145,7 @@ for (const year of [2026, 2027]) {
   for (const [monthDay, id, canonicalEventId, rankCode] of [
     ['02-02', 'presentation-lord', 'rc:Presentation', 'feast'],
     [year === 2027 ? '04-05' : '03-25', 'annunciation', 'rc:Annunciation', 'solemnity'],
+    ...(year === 2026 ? [['04-23', 'george', 'rc:StGeorge', 'optional-memorial']] : []),
     ['08-06', 'transfiguration', 'rc:Transfiguration', 'feast'],
     ['09-14', 'exaltation-cross', 'rc:ExaltationCross', 'feast'],
     ['11-01', 'all-saints', 'rc:AllSaints', 'solemnity'],
