@@ -27,6 +27,7 @@ function occurrenceId(item) { return `rc-pt-v2-${item.dateISO}-${hash(item.sourc
 // A cached overlay may predate the correction in the annual builder.
 function validateNationalMemorials(occurrences) {
   for (const binding of memorials) {
+    let matches = 0;
     for (const row of occurrences) {
       const knownSource = row.sourceOccurrenceId === binding.sourceOccurrenceId ||
         row.source?.sourceRecordHash === binding.sourceRecordHash;
@@ -44,6 +45,7 @@ function validateNationalMemorials(occurrences) {
           row.decisionId !== binding.decisionId || row.generalRomanBinding != null) {
         throw new Error('Invalid national memorial binding for ' + binding.dateISO + ': ' + binding.canonicalEventId);
       }
+      matches += 1;
       for (const locale of ['en', 'es', 'fr', 'it']) {
         const label = row.labels?.[locale];
         const reviewed = label?.source === 'santosdia-reviewed-calendar-localization' &&
@@ -56,6 +58,7 @@ function validateNationalMemorials(occurrences) {
         }
       }
     }
+    if (matches !== 1) throw new Error('Expected one national memorial for ' + binding.canonicalEventId + ', found ' + matches);
   }
 }
 

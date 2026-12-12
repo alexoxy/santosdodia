@@ -43,6 +43,19 @@ const report={
   occurrences,
 };
 const path='/Santos do Dia/02_Dados_Eclesiasticos/Calendar/releases/roman-catholic-pt-2026-v2/manifest.json';
+for (const binding of memorials) {
+  const row = report.occurrences.find(item => item.dateISO === binding.dateISO);
+  Object.assign(row, {
+    sourceOccurrenceId: binding.sourceOccurrenceId, canonicalEventId: binding.canonicalEventId,
+    category: binding.category, rank: binding.rank, decisionId: binding.decisionId,
+    source: { id: 'portugal-national-liturgy-secretariat', sourceRecordHash: binding.sourceRecordHash, occurrenceAssertion: true },
+    labels: { pt: binding.labels.pt },
+  });
+  for (const locale of ['en', 'fr', 'es', 'it']) {
+    row.labels[locale] = { label: locale + ' fixture ' + binding.canonicalEventId,
+      source: 'santosdia-reviewed-calendar-localization', translationStatus: 'reviewed', sourceLocale: 'pt' };
+  }
+}
 const result=buildPortugalD1ReleaseV2({report,dropboxManifestPath:path,publicationStatus:'publishable',generatedAt:'2026-08-16T23:55:00.000Z'});
 assert.equal(result.manifest.release,'roman-catholic-pt-2026-v2');
 assert.equal(result.manifest.expectedOccurrences,389);
@@ -62,24 +75,14 @@ assert.equal((result.sql.match(/calendar_occurrence_assertions[^\n]*litcal-api/g
 assert.equal((result.sql.match(/calendar_occurrence_assertions[^\n]*romcal-general-roman-es/gu)??[]).length,0);
 assert.equal(new Set(occurrences.map((item)=>`${item.dateISO}|${item.canonicalEventId}`)).size,389);
 
-const corrected = structuredClone(report);
-for (const binding of memorials) {
-  const row = corrected.occurrences.find(item => item.dateISO === binding.dateISO);
-  Object.assign(row, {
-    sourceOccurrenceId: binding.sourceOccurrenceId, canonicalEventId: binding.canonicalEventId,
-    category: binding.category, rank: binding.rank, decisionId: binding.decisionId,
-    source: { id: 'portugal-national-liturgy-secretariat', sourceRecordHash: binding.sourceRecordHash, occurrenceAssertion: true },
-    labels: { pt: binding.labels.pt },
-  });
-  for (const locale of ['en', 'fr', 'es', 'it']) {
-    row.labels[locale] = { label: locale + ' fixture ' + binding.canonicalEventId,
-      source: 'santosdia-reviewed-calendar-localization', translationStatus: 'reviewed', sourceLocale: 'pt' };
-  }
-}
 const generate = input => buildPortugalD1ReleaseV2({ report: input, dropboxManifestPath: path });
-assert.equal(generate(corrected).manifest.expectedOccurrences, 389);
+assert.equal(generate(report).manifest.expectedOccurrences, 389);
 for (const binding of memorials) {
-  const stale = structuredClone(corrected);
+  const omitted = structuredClone(report);
+  const position = omitted.occurrences.findIndex(item => item.sourceOccurrenceId === binding.sourceOccurrenceId);
+  omitted.occurrences[position] = { ...omitted.occurrences[0], dateISO: binding.dateISO };
+  assert.throws(() => generate(omitted), /Expected one national memorial/u);
+  const stale = structuredClone(report);
   const row = stale.occurrences.find(item => item.sourceOccurrenceId === binding.sourceOccurrenceId);
   row.canonicalEventId = binding.weekdayId;
   assert.throws(() => generate(stale), /Invalid national memorial binding/u);
