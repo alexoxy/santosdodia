@@ -76,11 +76,12 @@ export default function DayView({
   initialTradition?: ChurchPreference;
   initialCountry?: string;
 }) {
-  const { locale, copy, church } = useLanguage();
+  const { locale, copy, church, country, calendarRegion, contextReady } = useLanguage();
   const feature = getFeatureCopy(locale);
   const valid = isValidDateISO(dateISO);
   const tradition = church === "all" ? undefined : church;
-  const calendarCountry = defaultReadyCalendarCountry(church);
+  const region = calendarRegion ?? country ?? defaultReadyCalendarCountry(church);
+  const calendarCountry = region === "GLOBAL" ? undefined : region;
   const fallback = useMemo(
     () => (valid ? getPublicObservancesForDate(dateISO, locale, {
       tradition,
@@ -88,13 +89,13 @@ export default function DayView({
     }) : []),
     [valid, dateISO, locale, tradition, calendarCountry],
   );
-  const initialContextKey = `${dateISO}|${initialLocale ?? locale}|${initialTradition ?? church}|${initialCountry ?? calendarCountry ?? ""}`;
+  const initialContextKey = `${dateISO}|${initialLocale ?? locale}|${initialTradition ?? church}|${(initialItems ? initialCountry : calendarCountry) ?? ""}`;
   const [items, setItems] = useState<Observance[]>(initialItems ?? fallback);
   const [editorial, setEditorial] = useState<TodayEditorial | null>(initialEditorial ?? null);
   const [activeContextKey, setActiveContextKey] = useState(initialContextKey);
   const [loading, setLoading] = useState(false);
   useEffect(() => {
-    if (!valid) return;
+    if (!valid || !contextReady) return;
     const controller = new AbortController();
     const params = new URLSearchParams({
       date: dateISO,
@@ -138,7 +139,7 @@ export default function DayView({
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [valid, dateISO, locale, church, tradition, calendarCountry, fallback, activeContextKey]);
+  }, [valid, contextReady, dateISO, locale, church, tradition, calendarCountry, fallback, activeContextKey]);
   if (!valid)
     return (
       <section className="message-card">

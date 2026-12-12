@@ -3,6 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 import { isPublishableLocalizedName } from '../lib/language-quality.ts';
+for (const name of ['Beata Joana de Portugal, virgem', 'Beato Gonçalo de Amarante, presbítero']) {
+  assert.equal(isPublishableLocalizedName(name, 'pt'), true);
+}
+for (const name of ['Beata Juana de Portugal, virgen', 'Beato Gonçalo, bishop', 'Beata Joana, vergine']) {
+  assert.equal(isPublishableLocalizedName(name, 'pt'), false);
+}
 for (const name of ['Saint Jean de Brito, prêtre et martyr', 'Saints Fructueux, Martin de Dume et Gérald, évêques']) {
   assert.equal(isPublishableLocalizedName(name, 'fr'), true);
 }
