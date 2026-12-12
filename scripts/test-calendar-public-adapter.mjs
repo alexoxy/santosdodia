@@ -145,7 +145,20 @@ for (const year of [2026, 2027]) {
   for (const [monthDay, id, canonicalEventId, rankCode] of [
     ['02-02', 'presentation-lord', 'rc:Presentation', 'feast'],
     [year === 2027 ? '04-05' : '03-25', 'annunciation', 'rc:Annunciation', 'solemnity'],
-    ...(year === 2026 ? [['04-23', 'george', 'rc:StGeorge', 'optional-memorial']] : []),
+    ...(year === 2026 ? [
+      ['04-23', 'george', 'rc:StGeorge', 'optional-memorial'],
+      ['02-11', 'our-lady-lourdes', 'rc:OurLadyOfLourdes', 'optional-memorial'],
+      ['03-19', 'joseph', 'rc:StJoseph', 'solemnity'],
+      ['05-13', 'fatima', 'rc:OurLadyOfFatima', 'feast'],
+      ['06-24', 'nativity-john-baptist', 'rc:NativityJohnBaptist', 'solemnity'],
+      ['07-16', 'our-lady-carmel', 'rc:OurLadyOfMountCarmel', 'memorial'],
+      ['07-25', 'james-greater', 'rc:StJamesAp', 'feast'],
+      ['08-15', 'assumption-dormition', 'rc:Assumption', 'solemnity'],
+      ['09-08', 'nativity-mary', 'rc:NativityVirginMary', 'feast'],
+      ['12-08', 'immaculate-conception', 'rc:ImmaculateConception', 'solemnity'],
+      ['12-25', 'nativity-christ', 'rc:Christmas', 'solemnity'],
+      ['12-26', 'stephen-first-martyr', 'rc:StStephenProtomartyr', 'feast'],
+    ] : []),
     ['08-06', 'transfiguration', 'rc:Transfiguration', 'feast'],
     ['09-14', 'exaltation-cross', 'rc:ExaltationCross', 'feast'],
     ['11-01', 'all-saints', 'rc:AllSaints', 'solemnity'],
@@ -162,7 +175,7 @@ for (const year of [2026, 2027]) {
       throw new Error('The shared observance lost or duplicated a tradition.');
     }
     for (const patch of [{ publicationStatus: 'withheld' }, { labels: {} }, { jurisdictionId: 'it' },
-      { rankCode: 'memorial' }, { nativeCalendarSystem: 'julian' }, { canonicalEventId: 'rc:PresentationMary' }]) {
+      { rankCode: rankCode === 'memorial' ? 'feast' : 'memorial' }, { nativeCalendarSystem: 'julian' }, { canonicalEventId: 'rc:PresentationMary' }]) {
       const items = merge([{ ...feast, ...patch }], catholic);
       if (!items.some(row => row.id === shared.id && row.traditions.includes('roman-catholic'))) {
         throw new Error('A non-equivalent or unavailable source removed the curated observance.');

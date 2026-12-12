@@ -11,6 +11,7 @@ import type { CalendarOccurrenceRecord } from './calendar-d1-read-model';
 import { normalizeDisplayLabel, normalizeDisplaySentence } from './linguistic/normalize-display-label.mjs';
 import presentationBindings from '../data/portugal-presentation-bindings.json' with { type: 'json' };
 import sharedBindings from '../data/portugal-shared-observance-bindings.json' with { type: 'json' };
+import curatedDisplayBindings from '../data/portugal-curated-display-bindings-2026.json' with { type: 'json' };
 import bethanyMemorial from '../data/portugal-bethany-memorial.json' with { type: 'json' };
 import canonicalObservances from '../data/canonical-observance-anchors.json' with { type: 'json' };
 import canonicalOccurrences from '../data/canonical-occurrence-anchors.json' with { type: 'json' };
@@ -93,7 +94,7 @@ function reviewedCalendarLabel(canonicalEventId: string, locale: Locale): string
   return undefined;
 }
 
-const portugalBindings = [...presentationBindings, ...sharedBindings];
+const portugalBindings = [...presentationBindings, ...sharedBindings, ...curatedDisplayBindings];
 
 export function isRubricalPublicLabel(value: string, locale: Locale): boolean {
   if (locale !== 'pt') return false;
