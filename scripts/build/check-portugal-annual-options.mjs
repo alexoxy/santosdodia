@@ -23,36 +23,38 @@ function build(ics) {
 try {
   const full = build(agenda);
   assert.equal(decisions.length,77);
-  const memorialDates = ['01-10', '02-04', '06-10', '07-17', '08-17', '10-27', '11-06', '12-05']
-    .map(monthDay => '2026-' + monthDay);
+  const directory = JSON.parse(fs.readFileSync('data/portugal-snl-directory-review-2026.json'));
   const missingAgenda = build('');
-  for (const date of memorialDates) {
-    const day = full.get(date);
-    assert.equal(day.withheldReason, 'national-memorial-review');
-    assert.equal(day.primary, null);
-    assert.deepEqual(day.alternatives, []);
-    assert.deepEqual(day.labels, {});
-    assert.equal(missingAgenda.get(date).withheldReason, 'national-memorial-source-mismatch');
-  }
-  for (const [date, expected] of [
-    ['2026-01-03', 'Sábado del tiempo de Navidad'],
-    ['2026-01-07', 'Miércoles después de la Epifanía'],
-    ['2026-02-03', 'Martes de la 4.ª semana del tiempo ordinario'],
-    ['2026-05-12', 'Martes de la 6.ª semana de Pascua'],
-    ['2026-12-09', 'Miércoles de la 2.ª semana de Adviento'],
-  ]) {
-    const day = full.get(date);
-    assert.equal(day.labels.es.label, expected);
-    assert.equal(day.labels.es.sourceEventId, day.primary.id);
-    assert.deepEqual(day.labels.es.sourceRecordHashes, day.labels.pt.sourceRecordHashes);
-    assert.equal(missingAgenda.get(date).labels.es, undefined);
-  }
-  const siblings = full.get('2026-07-29');
-  assert.equal(siblings.primary.canonicalEventId, 'rc:StMartha');
-  assert.equal(siblings.primary.observanceId, 'observance:martha-mary-lazarus:roman-catholic');
-  assert.equal(siblings.primary.name, 'Saints Martha, Mary and Lazarus');
-  assert.equal(siblings.labels.es.label, 'Santos Marta, María y Lázaro');
   const uids = new Set();
+  const mandatoryUids = new Set();
+  assert.equal(directory.length, 8);
+  assert.equal(new Set(directory.map(row => row.canonicalEventId)).size, 8);
+  for (const entry of directory) {
+    const day = full.get(entry.dateISO);
+    const missing = missingAgenda.get(entry.dateISO);
+    assert.equal(missing.primary, null);
+    assert.deepEqual(missing.alternatives, []);
+    if (entry.rank === 'memorial') {
+      assert.equal(day.primary.canonicalEventId, entry.canonicalEventId);
+      assert.equal(day.primary.grade, 'memorial');
+      mandatoryUids.add(day.labels.pt.sourceUid);
+      assert.equal(day.labels.pt.sourceRecordHash, entry.sourceRecordHash);
+      assert.equal(day.labels.pt.directoryUrl, entry.sourceUrl);
+      assert.deepEqual(day.alternatives, []);
+      assert.equal(missing.withheldReason, 'proper-source-mismatch');
+    } else {
+      assert.equal(day.primary.canonicalEventId, entry.weekdayId);
+      assert.equal(day.primary.grade, 'weekday');
+      assert.equal(day.alternatives.length, 1);
+      const [choice] = day.alternatives;
+      assert.equal(choice.canonicalEventId, entry.canonicalEventId);
+      assert.equal(choice.precedenceAction, 'offer-as-option');
+      assert.equal(choice.portugueseLabel.sourceRecordHash, entry.sourceRecordHash);
+      assert.notEqual(choice.portugueseLabel.label, day.labels.pt.label);
+      assert.equal(missing.withheldReason, 'proper-options-source-mismatch');
+      uids.add(choice.portugueseLabel.sourceUid);
+    }
+  }
   for (const decision of decisions) {
     const row = full.get(decision.dateISO);
     assert.equal(row.primary.canonicalEventId,decision.primaryId);
@@ -79,10 +81,11 @@ try {
   assert.equal(newman.spanishLabel.sourceEventId, 'StJohnHenryNewman');
   assert.equal(newman.spanishLabel.source, 'holy-see-calendar-authority');
   assert.equal(newman.spanishLabel.label, 'San Juan Enrique Newman, presbítero y doctor de la Iglesia');
-  const changed = build(agenda.replace(/^UID:([^\r\n]+)/gm,(line,id) => uids.has(id)?'UID:changed-'+id:line));
+  const changed = build(agenda.replace(/^UID:([^\r\n]+)/gm,(line,id) => (uids.has(id) || mandatoryUids.has(id))?'UID:changed-'+id:line));
   for (const [date,row] of full) {
     if (row.decisionId?.startsWith('pt-options-')) assert.equal(changed.get(date).withheldReason,'proper-options-source-mismatch');
+    else if (mandatoryUids.has(row.labels?.pt?.sourceUid)) assert.equal(changed.get(date).withheldReason, 'proper-source-mismatch');
     else assert.deepEqual(changed.get(date),row);
   }
-  console.log('77 dates, all options, source drift, collective identities and Newman verified.');
+  console.log('National options, eight directory memorials, source drift, collective identities and Newman verified.');
 } finally { fs.rmSync(temporary,{recursive:true,force:true}); }

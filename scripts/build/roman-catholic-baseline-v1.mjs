@@ -293,6 +293,8 @@ function spanishWeekdayLabel(dateISO, primary, sourceLabel) {
     label = 'Sábado del tiempo de Navidad';
   } else if (primary.id === 'DayAfterEpiphanyJan7' && sourceLabel.label === 'Quarta-feira depois da Epifania' && civilWeekday === 'Wednesday') {
     label = 'Miércoles después de la Epifanía';
+  } else if (primary.id === 'DayAfterEpiphanyJan10' && sourceLabel.label === 'Sábado depois da Epifania' && civilWeekday === 'Saturday') {
+    label = 'Sábado después de la Epifanía';
   } else return null;
   return { label,
     source: 'santosdia-reviewed-calendar-localization', sourceLocale: 'pt', translationStatus: 'editorial',
@@ -327,9 +329,21 @@ function holyWeekDay(row, sourceItems, reference) {
 }
 
 const weekdayDecisions = new Map(readData('portugal-weekday-collisions-2026').map(row => [row.dateISO, row]));
-const memorialReviews = new Map(readData('portugal-snl-directory-review-2026').map(row => [row.dateISO, row]));
-const properDays = new Map([...readData('portugal-proper-principal-2026'), ...readData('portugal-bethany-memorial')].map(row => [row.dateISO, row]));
+const directoryMemorials = readData('portugal-snl-directory-review-2026');
+const properDays = new Map([
+  ...readData('portugal-proper-principal-2026'),
+  ...readData('portugal-bethany-memorial'),
+  ...directoryMemorials.filter(row => row.rank === 'memorial'),
+].map(row => [row.dateISO, row]));
 const properOptions = new Map(readData('portugal-proper-options-2026').map(row => [row.dateISO, row]));
+for (const row of directoryMemorials.filter(row => row.rank === 'optional-memorial')) {
+  properOptions.set(row.dateISO, {
+    primaryId: row.weekdayId,
+    referenceHashes: row.referenceHashes,
+    sourceIds: ['snl-portugal-precedence-table', 'holy-see-girm-choice-of-mass-355'],
+    choices: [row],
+  });
+}
 const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
   if (holyWeekPhases.has(dateISO)) return holyWeekDay(holyWeekPhases.get(dateISO), portugueseByDate.get(dateISO) ?? [], primary);
   if (transferDays.has(dateISO)) return approvedPrincipalDay(dateISO, transferDays.get(dateISO));
@@ -354,16 +368,6 @@ const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
       return { dateISO, primary: null, secondaryCount: 0, alternatives: [], labels: {}, withheldReason: 'proper-source-mismatch' };
     }
     return approvedPrincipalDay(dateISO, proper);
-  }
-  // The general weekday alone cannot represent an unresolved national memorial or choice.
-  const memorial = memorialReviews.get(dateISO);
-  if (memorial && !options) {
-    const matchesAgenda = sourceItems.length === 1 && sourceItems[0].recordHash === memorial.sourceRecordHash
-      && sourceItems[0].rank === memorial.rank;
-    return {
-      dateISO, primary: null, secondaryCount: 0, alternatives: [], labels: {},
-      withheldReason: matchesAgenda ? 'national-memorial-review' : 'national-memorial-source-mismatch',
-    };
   }
   const weekday = weekdayDecisions.get(dateISO);
   if (weekday) {

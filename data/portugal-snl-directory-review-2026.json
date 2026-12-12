@@ -7,7 +7,37 @@
     "directoryEntry": 11,
     "designation": "Gonçalo de Amarante",
     "kind": "individual",
-    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=11"
+    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=11",
+    "canonicalEventId": "rc-pt:BlGoncaloAmarante",
+    "category": "saint",
+    "decisionId": "pt-snl-11-2026-01-10",
+    "weekdayId": "rc:DayAfterEpiphanyJan10",
+    "referenceHashes": [
+      "3a0acbd121b71cfb3e1d0cafdf4e8d7b03ed3a1d348d8549444be5916ac5a3c5"
+    ],
+    "labels": {
+      "pt": {
+        "label": "B. Gonçalo de Amarante, presbítero",
+        "source": "portugal-national-liturgy-secretariat",
+        "sourceLocale": "pt",
+        "translationStatus": "source",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=11"
+      },
+      "en": {
+        "label": "Blessed Gonçalo of Amarante, Priest",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=11"
+      },
+      "es": {
+        "label": "Beato Gonzalo de Amarante, presbítero",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=11"
+      }
+    }
   },
   {
     "sourceOccurrenceId": "snl-pt-2026-02-04-e285ab8cd2b91ecf40f5428a",
@@ -17,7 +47,37 @@
     "directoryEntry": 27,
     "designation": "João de Brito",
     "kind": "individual",
-    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=27"
+    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=27",
+    "canonicalEventId": "rc-pt:StJohnBrito",
+    "category": "martyr",
+    "decisionId": "pt-snl-27-2026-02-04",
+    "weekdayId": "rc:OrdWeekday4Wednesday",
+    "referenceHashes": [
+      "c83becb65555a3ba3ec55188908034dca0a515c089a33d28d4b875f3c3d88977"
+    ],
+    "labels": {
+      "pt": {
+        "label": "S. João de Brito, presbítero e mártir",
+        "source": "portugal-national-liturgy-secretariat",
+        "sourceLocale": "pt",
+        "translationStatus": "source",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=27"
+      },
+      "en": {
+        "label": "Saint John de Brito, Priest and Martyr",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=27"
+      },
+      "es": {
+        "label": "San Juan de Brito, presbítero y mártir",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=27"
+      }
+    }
   },
   {
     "sourceOccurrenceId": "snl-pt-2026-06-10-7275f56bb30fd1856b07d296",
@@ -27,7 +87,37 @@
     "directoryEntry": 88,
     "designation": "Santo Anjo da Guarda",
     "kind": "non-human-observance",
-    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=88"
+    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=88",
+    "canonicalEventId": "rc-pt:GuardianAngelPortugal",
+    "category": "feast",
+    "decisionId": "pt-snl-88-2026-06-10",
+    "weekdayId": "rc:OrdWeekday10Wednesday",
+    "referenceHashes": [
+      "d5193861ee396d2728230f4c0248a159d97a60ee54e20755c8edd20e14ce9122"
+    ],
+    "labels": {
+      "pt": {
+        "label": "S. Anjo da Guarda de Portugal",
+        "source": "portugal-national-liturgy-secretariat",
+        "sourceLocale": "pt",
+        "translationStatus": "source",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=88"
+      },
+      "en": {
+        "label": "Guardian Angel of Portugal",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=88"
+      },
+      "es": {
+        "label": "Santo Ángel de la Guarda de Portugal",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=88"
+      }
+    }
   },
   {
     "sourceOccurrenceId": "snl-pt-2026-07-17-dee64b0d5534c51db7fe4a34",
@@ -37,7 +127,37 @@
     "directoryEntry": 110,
     "designation": "Inácio de Azevedo e companheiros",
     "kind": "collective",
-    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=110"
+    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=110",
+    "canonicalEventId": "rc-pt:BlIgnatiusAzevedoCompanions",
+    "category": "martyr",
+    "decisionId": "pt-snl-110-2026-07-17",
+    "weekdayId": "rc:OrdWeekday15Friday",
+    "referenceHashes": [
+      "e836bb658f74b6aefaa300741416827fd6266e79122a50f36ac025b5b4d0f57b"
+    ],
+    "labels": {
+      "pt": {
+        "label": "Beatos Inácio de Azevedo, presbítero, e companheiros, mártires",
+        "source": "portugal-national-liturgy-secretariat",
+        "sourceLocale": "pt",
+        "translationStatus": "source",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=110"
+      },
+      "en": {
+        "label": "Blessed Ignatius de Azevedo, Priest, and Companions, Martyrs",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=110"
+      },
+      "es": {
+        "label": "Beatos Ignacio de Azevedo, presbítero, y compañeros, mártires",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=110"
+      }
+    }
   },
   {
     "sourceOccurrenceId": "snl-pt-2026-08-17-0241bff7957f1b47c3c0b147",
@@ -47,7 +167,37 @@
     "directoryEntry": 147,
     "designation": "Beatriz da Silva",
     "kind": "individual",
-    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=147"
+    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=147",
+    "canonicalEventId": "rc-pt:StBeatriceSilva",
+    "category": "saint",
+    "decisionId": "pt-snl-147-2026-08-17",
+    "weekdayId": "rc:OrdWeekday20Monday",
+    "referenceHashes": [
+      "04813d81d6a679b29770f344a6a237bccfc8f904ad636c1007aa61dc34708e01"
+    ],
+    "labels": {
+      "pt": {
+        "label": "S. Beatriz da Silva, virgem",
+        "source": "portugal-national-liturgy-secretariat",
+        "sourceLocale": "pt",
+        "translationStatus": "source",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=147"
+      },
+      "en": {
+        "label": "Saint Beatrice da Silva, Virgin",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=147"
+      },
+      "es": {
+        "label": "Santa Beatriz de Silva, virgen",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=147"
+      }
+    }
   },
   {
     "sourceOccurrenceId": "snl-pt-2026-10-27-1d075d348cea0a826785314b",
@@ -57,7 +207,37 @@
     "directoryEntry": 183,
     "designation": "Gonçalo de Lagos",
     "kind": "individual",
-    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=183"
+    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=183",
+    "canonicalEventId": "rc-pt:BlGoncaloLagos",
+    "category": "saint",
+    "decisionId": "pt-snl-183-2026-10-27",
+    "weekdayId": "rc:OrdWeekday30Tuesday",
+    "referenceHashes": [
+      "53d5f8a77863ddbb4d4071f6240873df7b1a39c602a5b4a9cbf612b0299a1fad"
+    ],
+    "labels": {
+      "pt": {
+        "label": "B. Gonçalo de Lagos, presbítero",
+        "source": "portugal-national-liturgy-secretariat",
+        "sourceLocale": "pt",
+        "translationStatus": "source",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=183"
+      },
+      "en": {
+        "label": "Blessed Gonçalo of Lagos, Priest",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=183"
+      },
+      "es": {
+        "label": "Beato Gonzalo de Lagos, presbítero",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=183"
+      }
+    }
   },
   {
     "sourceOccurrenceId": "snl-pt-2026-11-06-0b6ca82418e6dc1911faebc5",
@@ -67,7 +247,37 @@
     "directoryEntry": 189,
     "designation": "Nuno de Santa Maria",
     "kind": "individual",
-    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=189"
+    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=189",
+    "canonicalEventId": "rc-pt:StNunoSantaMaria",
+    "category": "saint",
+    "decisionId": "pt-snl-189-2026-11-06",
+    "weekdayId": "rc:OrdWeekday31Friday",
+    "referenceHashes": [
+      "0ef22507d4446aaede8ea54e3e794830d2857328d6157dc4c73a957769357d26"
+    ],
+    "labels": {
+      "pt": {
+        "label": "S. Nuno de Santa Maria, religioso",
+        "source": "portugal-national-liturgy-secretariat",
+        "sourceLocale": "pt",
+        "translationStatus": "source",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=189"
+      },
+      "en": {
+        "label": "Saint Nuno of Saint Mary, Religious",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=189"
+      },
+      "es": {
+        "label": "San Nuño de Santa María, religioso",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=189"
+      }
+    }
   },
   {
     "sourceOccurrenceId": "snl-pt-2026-12-05-8f48ceca3194e29bef8f7248",
@@ -77,6 +287,36 @@
     "directoryEntry": 207,
     "designation": "Martinho de Dume, Frutuoso e Geraldo",
     "kind": "collective",
-    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=207"
+    "sourceUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=207",
+    "canonicalEventId": "rc-pt:StsFructuosusMartinDumeGerald",
+    "category": "saint",
+    "decisionId": "pt-snl-207-2026-12-05",
+    "weekdayId": "rc:AdventWeekday1Saturday",
+    "referenceHashes": [
+      "1f105f0c772b1e99164bac7f4601759cad40fe0573197f2c8a1785cbc89038a1"
+    ],
+    "labels": {
+      "pt": {
+        "label": "Santos Frutuoso, Martinho de Dume e Geraldo, bispos",
+        "source": "portugal-national-liturgy-secretariat",
+        "sourceLocale": "pt",
+        "translationStatus": "source",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=207"
+      },
+      "en": {
+        "label": "Saints Fructuosus, Martin of Dume and Gerald, Bishops",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=207"
+      },
+      "es": {
+        "label": "Santos Fructuoso, Martín de Dumio y Gerardo, obispos",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=207"
+      }
+    }
   }
 ]
