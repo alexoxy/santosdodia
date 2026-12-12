@@ -2,6 +2,14 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
+import { isPublishableLocalizedName } from '../lib/language-quality.ts';
+for (const name of ['Saint Jean de Brito, prêtre et martyr', 'Saints Fructueux, Martin de Dume et Gérald, évêques']) {
+  assert.equal(isPublishableLocalizedName(name, 'fr'), true);
+}
+for (const name of ['Saint John, Priest and Martyr', 'Saint Jean, prêtre and martyr', 'Saint Jean, obispo et martyr']) {
+  assert.equal(isPublishableLocalizedName(name, 'fr'), false);
+}
+
 function source(file){return fs.readFileSync(file,'utf8')}
 function objectBlock(text,marker){
  const start=text.indexOf(marker);assert.ok(start>=0,`Missing ${marker}`);

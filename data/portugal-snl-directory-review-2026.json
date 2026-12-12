@@ -36,6 +36,20 @@
         "sourceLocale": "pt",
         "translationStatus": "editorial",
         "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=11"
+      },
+      "fr": {
+        "label": "Bienheureux Gonçalo d’Amarante, prêtre",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=11"
+      },
+      "it": {
+        "label": "Beato Gonçalo di Amarante, sacerdote",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=11"
       }
     }
   },
@@ -72,6 +86,20 @@
       },
       "es": {
         "label": "San Juan de Brito, presbítero y mártir",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=27"
+      },
+      "fr": {
+        "label": "Saint Jean de Brito, prêtre et martyr",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=27"
+      },
+      "it": {
+        "label": "San Giovanni de Britto, sacerdote e martire",
         "source": "santosdia-reviewed-calendar-localization",
         "sourceLocale": "pt",
         "translationStatus": "editorial",
@@ -116,6 +144,20 @@
         "sourceLocale": "pt",
         "translationStatus": "editorial",
         "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=88"
+      },
+      "fr": {
+        "label": "Saint Ange gardien du Portugal",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=88"
+      },
+      "it": {
+        "label": "Santo Angelo custode del Portogallo",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=88"
       }
     }
   },
@@ -152,6 +194,20 @@
       },
       "es": {
         "label": "Beatos Ignacio de Azevedo, presbítero, y compañeros, mártires",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=110"
+      },
+      "fr": {
+        "label": "Bienheureux Ignace de Azevedo, prêtre, et ses compagnons, martyrs",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=110"
+      },
+      "it": {
+        "label": "Beati Ignazio de Azevedo, sacerdote, e compagni, martiri",
         "source": "santosdia-reviewed-calendar-localization",
         "sourceLocale": "pt",
         "translationStatus": "editorial",
@@ -196,6 +252,20 @@
         "sourceLocale": "pt",
         "translationStatus": "editorial",
         "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=147"
+      },
+      "fr": {
+        "label": "Sainte Béatrice de Silva, vierge",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=147"
+      },
+      "it": {
+        "label": "Santa Beatrice da Silva, vergine",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=147"
       }
     }
   },
@@ -232,6 +302,20 @@
       },
       "es": {
         "label": "Beato Gonzalo de Lagos, presbítero",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=183"
+      },
+      "fr": {
+        "label": "Bienheureux Gonçalo de Lagos, prêtre",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=183"
+      },
+      "it": {
+        "label": "Beato Gonçalo di Lagos, sacerdote",
         "source": "santosdia-reviewed-calendar-localization",
         "sourceLocale": "pt",
         "translationStatus": "editorial",
@@ -276,6 +360,20 @@
         "sourceLocale": "pt",
         "translationStatus": "editorial",
         "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=189"
+      },
+      "fr": {
+        "label": "Saint Nuno de Sainte-Marie, religieux",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=189"
+      },
+      "it": {
+        "label": "San Nuno di Santa Maria, religioso",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=189"
       }
     }
   },
@@ -312,6 +410,20 @@
       },
       "es": {
         "label": "Santos Fructuoso, Martín de Dumio y Gerardo, obispos",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=207"
+      },
+      "fr": {
+        "label": "Saints Fructueux, Martin de Dume et Gérald, évêques",
+        "source": "santosdia-reviewed-calendar-localization",
+        "sourceLocale": "pt",
+        "translationStatus": "editorial",
+        "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=207"
+      },
+      "it": {
+        "label": "Santi Fruttuoso, Martino di Dume e Geraldo, vescovi",
         "source": "santosdia-reviewed-calendar-localization",
         "sourceLocale": "pt",
         "translationStatus": "editorial",

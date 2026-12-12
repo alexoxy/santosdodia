@@ -31,6 +31,12 @@ try {
   assert.equal(new Set(directory.map(row => row.canonicalEventId)).size, 8);
   for (const entry of directory) {
     const day = full.get(entry.dateISO);
+    const projected = entry.rank === 'memorial' ? day.labels : day.alternatives[0].labels;
+    for (const locale of ['en', 'es', 'fr', 'it']) {
+      assert.deepEqual(projected[locale], entry.labels[locale]);
+      assert.equal(projected[locale].translationStatus, 'editorial');
+      assert.equal(projected[locale].directoryUrl, entry.sourceUrl);
+    }
     const missing = missingAgenda.get(entry.dateISO);
     assert.equal(missing.primary, null);
     assert.deepEqual(missing.alternatives, []);

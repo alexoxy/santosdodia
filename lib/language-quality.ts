@@ -1,3 +1,4 @@
+import { vocabularyForLanguageCheck } from './linguistic/french-liturgical-vocabulary.mjs';
 import type { Locale } from './i18n';
 
 const CYRILLIC=/\p{Script=Cyrillic}/u;
@@ -36,7 +37,8 @@ export function validateNameLanguage(value:string,locale:Locale):LanguageQuality
   if(!LATIN.test(text))reasons.push('missing-latin-script');
   if(CYRILLIC.test(text)||GREEK.test(text)||ARMENIAN.test(text)||ARABIC.test(text)||SYRIAC.test(text)||ETHIOPIC.test(text))reasons.push('foreign-script');
  }
- for(const pattern of FOREIGN_MARKERS[locale]??[])if(pattern.test(text)){reasons.push('foreign-liturgical-vocabulary');break}
+ const vocabulary=vocabularyForLanguageCheck(text,locale);
+ for(const pattern of FOREIGN_MARKERS[locale]??[])if(pattern.test(vocabulary)){reasons.push('foreign-liturgical-vocabulary');break}
  return{ok:reasons.length===0,reasons};
 }
 
