@@ -17,6 +17,17 @@ function build(ics) {
 try {
   const full = build(agenda);
   assert.equal(decisions.length,77);
+  const memorialDates = ['01-10', '02-04', '06-10', '07-17', '08-17', '10-27', '11-06', '12-05']
+    .map(monthDay => '2026-' + monthDay);
+  const missingAgenda = build('');
+  for (const date of memorialDates) {
+    const day = full.get(date);
+    assert.equal(day.withheldReason, 'national-memorial-review');
+    assert.equal(day.primary, null);
+    assert.deepEqual(day.alternatives, []);
+    assert.deepEqual(day.labels, {});
+    assert.equal(missingAgenda.get(date).withheldReason, 'national-memorial-source-mismatch');
+  }
   const uids = new Set();
   for (const decision of decisions) {
     const row = full.get(decision.dateISO);

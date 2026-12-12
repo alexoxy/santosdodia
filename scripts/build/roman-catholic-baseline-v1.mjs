@@ -303,6 +303,7 @@ function holyWeekDay(row, sourceItems, reference) {
 }
 
 const weekdayDecisions = new Map(readData('portugal-weekday-collisions-2026').map(row => [row.dateISO, row]));
+const memorialReviews = new Map(readData('portugal-snl-directory-review-2026').map(row => [row.dateISO, row]));
 const properDays = new Map(readData('portugal-proper-principal-2026').map(row => [row.dateISO, row]));
 const properOptions = new Map(readData('portugal-proper-options-2026').map(row => [row.dateISO, row]));
 const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
@@ -329,6 +330,16 @@ const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
       return { dateISO, primary: null, secondaryCount: 0, alternatives: [], labels: {}, withheldReason: 'proper-source-mismatch' };
     }
     return approvedPrincipalDay(dateISO, proper);
+  }
+  // The general weekday alone cannot represent an unresolved national memorial or choice.
+  const memorial = memorialReviews.get(dateISO);
+  if (memorial && !options) {
+    const matchesAgenda = sourceItems.length === 1 && sourceItems[0].recordHash === memorial.sourceRecordHash
+      && sourceItems[0].rank === memorial.rank;
+    return {
+      dateISO, primary: null, secondaryCount: 0, alternatives: [], labels: {},
+      withheldReason: matchesAgenda ? 'national-memorial-review' : 'national-memorial-source-mismatch',
+    };
   }
   const weekday = weekdayDecisions.get(dateISO);
   if (weekday) {
