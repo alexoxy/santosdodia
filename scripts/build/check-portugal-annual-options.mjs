@@ -35,6 +35,8 @@ try {
     assert.equal(missingAgenda.get(date).withheldReason, 'national-memorial-source-mismatch');
   }
   for (const [date, expected] of [
+    ['2026-01-03', 'Sábado del tiempo de Navidad'],
+    ['2026-01-07', 'Miércoles después de la Epifanía'],
     ['2026-02-03', 'Martes de la 4.ª semana del tiempo ordinario'],
     ['2026-05-12', 'Martes de la 6.ª semana de Pascua'],
     ['2026-12-09', 'Miércoles de la 2.ª semana de Adviento'],
@@ -45,6 +47,11 @@ try {
     assert.deepEqual(day.labels.es.sourceRecordHashes, day.labels.pt.sourceRecordHashes);
     assert.equal(missingAgenda.get(date).labels.es, undefined);
   }
+  const siblings = full.get('2026-07-29');
+  assert.equal(siblings.primary.canonicalEventId, 'rc:StMartha');
+  assert.equal(siblings.primary.observanceId, 'observance:martha-mary-lazarus:roman-catholic');
+  assert.equal(siblings.primary.name, 'Saints Martha, Mary and Lazarus');
+  assert.equal(siblings.labels.es.label, 'Santos Marta, María y Lázaro');
   const uids = new Set();
   for (const decision of decisions) {
     const row = full.get(decision.dateISO);

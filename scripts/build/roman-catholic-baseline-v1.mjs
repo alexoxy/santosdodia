@@ -235,6 +235,7 @@ function approvedPrincipalDay(dateISO, approved) {
     canonicalRank: approved.rank,
   });
   return { dateISO, primary: {
+    ...(approved.observanceId ? { observanceId: approved.observanceId } : {}),
     id: approved.canonicalEventId.replace(/^rc:/, ''), canonicalEventId: approved.canonicalEventId,
     name: labels.en.label, grade: approved.rank, category: approved.category,
   }, secondaryCount: 0, alternatives: [], labels, decisionId: approved.decisionId };
@@ -278,13 +279,21 @@ const localizedById = Object.fromEntries(['en', 'fr', 'it'].map((locale) => [loc
 // Applied only after the archived national choice and every reference hash match.
 function spanishWeekdayLabel(dateISO, primary, sourceLabel) {
   const match = /^rc:(Ord|Easter|Advent)Weekday([1-9][0-9]?)(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)$/.exec(primary.canonicalEventId);
-  if (!match || primary.grade !== 'weekday') return null;
-  const [, season, week, weekday] = match;
-  const names = { Monday: 'Lunes', Tuesday: 'Martes', Wednesday: 'Miércoles', Thursday: 'Jueves', Friday: 'Viernes', Saturday: 'Sábado' };
-  const seasons = { Ord: 'del tiempo ordinario', Easter: 'de Pascua', Advent: 'de Adviento' };
+  if (primary.grade !== 'weekday') return null;
   const civilWeekday = new Intl.DateTimeFormat('en', { weekday: 'long', timeZone: 'UTC' }).format(new Date(dateISO + 'T12:00:00Z'));
-  if (weekday !== civilWeekday) return null;
-  return { label: names[weekday] + ' de la ' + week + '.ª semana ' + seasons[season],
+  let label;
+  if (match) {
+    const [, season, week, weekday] = match;
+    if (weekday !== civilWeekday) return null;
+    const names = { Monday: 'Lunes', Tuesday: 'Martes', Wednesday: 'Miércoles', Thursday: 'Jueves', Friday: 'Viernes', Saturday: 'Sábado' };
+    const seasons = { Ord: 'del tiempo ordinario', Easter: 'de Pascua', Advent: 'de Adviento' };
+    label = names[weekday] + ' de la ' + week + '.ª semana ' + seasons[season];
+  } else if (primary.id === 'ChristmasWeekdayJan3' && sourceLabel.label === 'Sábado do Tempo do Natal' && civilWeekday === 'Saturday') {
+    label = 'Sábado del tiempo de Navidad';
+  } else if (primary.id === 'DayAfterEpiphanyJan7' && sourceLabel.label === 'Quarta-feira depois da Epifania' && civilWeekday === 'Wednesday') {
+    label = 'Miércoles después de la Epifanía';
+  } else return null;
+  return { label,
     source: 'santosdia-reviewed-calendar-localization', sourceLocale: 'pt', translationStatus: 'editorial',
     sourceEventId: primary.id, sourceRecordHashes: sourceLabel.sourceRecordHashes, sourceUrl: sourceLabel.sourceUrl };
 }
@@ -318,7 +327,7 @@ function holyWeekDay(row, sourceItems, reference) {
 
 const weekdayDecisions = new Map(readData('portugal-weekday-collisions-2026').map(row => [row.dateISO, row]));
 const memorialReviews = new Map(readData('portugal-snl-directory-review-2026').map(row => [row.dateISO, row]));
-const properDays = new Map(readData('portugal-proper-principal-2026').map(row => [row.dateISO, row]));
+const properDays = new Map([...readData('portugal-proper-principal-2026'), ...readData('portugal-bethany-memorial')].map(row => [row.dateISO, row]));
 const properOptions = new Map(readData('portugal-proper-options-2026').map(row => [row.dateISO, row]));
 const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
   if (holyWeekPhases.has(dateISO)) return holyWeekDay(holyWeekPhases.get(dateISO), portugueseByDate.get(dateISO) ?? [], primary);
@@ -385,6 +394,11 @@ const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
         sourceUid: item.sourceUid, sourceRecordHash: item.recordHash, occurrenceId: weekday.sourceOccurrenceId, url: label.sourceUrl});
     }
   }
+  if (weekday && weekday.sourceEventId !== primary.canonicalEventId && sourceItems[0].dayLabel) {
+    const [item] = sourceItems;
+    labels.pt = { label: item.dayLabel, source: 'portugal-national-liturgy-secretariat',
+      sourceUid: item.sourceUid, sourceRecordHashes: [item.recordHash], sourceUrl: 'https://www.liturgia.pt/agenda/agenda.ics' };
+  }
   const primaryLabel = primary && reviewedPortugueseLabel(primary, sourceItems, bindings);
   if (primaryLabel) labels.pt = primaryLabel;
   const alternatives = secondary.map(event => ({
@@ -426,7 +440,7 @@ const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
   }
   const spanishPrimary = primary && archivedSpanishLabel(dateISO, primary.canonicalEventId);
   if (spanishPrimary) labels.es = spanishPrimary;
-  else if (options && labels.pt?.sourceRecordHashes) {
+  else if ((options || weekday) && labels.pt?.sourceRecordHashes) {
     const weekdayLabel = spanishWeekdayLabel(dateISO, primary, labels.pt);
     if (weekdayLabel) labels.es = weekdayLabel;
   }

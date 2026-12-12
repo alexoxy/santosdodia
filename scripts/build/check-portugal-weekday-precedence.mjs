@@ -24,7 +24,8 @@ try {
     assert.equal(row.primary.canonicalEventId, decision.primaryId);
     assert.equal(row.primary.grade, 'weekday');
     if (decision.dateISO === '2026-09-12') {
-      assert.equal(row.labels.pt, undefined);
+      assert.equal(row.labels.pt.label, 'Sábado da semana XXIII');
+      assert.equal(row.labels.es.label, 'Sábado de la 23.ª semana del tiempo ordinario');
       assert.equal(row.alternatives.length, 1);
       const [mary] = row.alternatives;
       assert.equal(mary.canonicalEventId, 'rc:HolyNameMary');

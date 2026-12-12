@@ -37,7 +37,18 @@ try {
     assert.deepEqual(tested.filter(row => row.dateISO !== record.dateISO), baseline.filter(row => row.dateISO !== record.dateISO));
   }
   assert.ok(build(archive, 2027).every(day => !records.some(row => row.decisionId === day.decisionId)));
-  console.log('Both approved national observances, five languages, isolated source failures and year isolation passed.');
+  for (const year of [2026, 2027]) {
+    const date = year + '-07-29';
+    const day = build(archive, year).find(row => row.dateISO === date);
+    assert.equal(day.primary.observanceId, 'observance:martha-mary-lazarus:roman-catholic');
+    assert.equal(day.primary.canonicalEventId, 'rc:StMartha');
+    assert.equal(day.labels.es.label, 'Santos Marta, María y Lázaro');
+    assert.equal(day.labels.pt.label, 'Santos Marta, Maria e Lázaro');
+    const changed = archive.replace('UID:' + day.labels.pt.sourceUid, 'UID:changed-' + day.labels.pt.sourceUid);
+    assert.notEqual(changed, archive);
+    assert.equal(build(changed, year).find(row => row.dateISO === date).withheldReason, 'proper-source-mismatch');
+  }
+  console.log('Reviewed national and collective observances, source drift and year isolation passed.');
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });
 }
