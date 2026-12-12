@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 import memorials from '../../data/portugal-snl-directory-review-2026.json' with { type: 'json' };
 
+import bethany from '../../data/portugal-bethany-memorial.json' with { type: 'json' };
+
 const PUBLIC_LOCALES = ['en','pt','es','fr','it'];
 
 function argument(name, fallback = null) { const index = process.argv.indexOf(name); return index >= 0 ? process.argv[index + 1] : fallback; }
@@ -25,7 +27,7 @@ function sourceUrl(sourceId) {
 function occurrenceId(item) { return `rc-pt-v2-${item.dateISO}-${hash(item.sourceOccurrenceId).slice(0, 16)}`; }
 
 // A cached overlay may predate the correction in the annual builder.
-function validateNationalMemorials(occurrences) {
+function validateNationalMemorials(occurrences, withheld = false) {
   for (const binding of memorials) {
     let matches = 0;
     for (const row of occurrences) {
@@ -48,6 +50,11 @@ function validateNationalMemorials(occurrences) {
       matches += 1;
       for (const locale of ['en', 'es', 'fr', 'it']) {
         const label = row.labels?.[locale];
+        const proposal = binding.labels[locale];
+        if (withheld && label?.translationStatus === 'editorial' &&
+            label.source === proposal.source && label.label === proposal.label &&
+            label.sourceLocale === proposal.sourceLocale && label.directoryUrl === binding.sourceUrl && !label.sourceEventId) continue;
+        if (withheld) throw new Error('Unverified change to editorial label for ' + binding.canonicalEventId);
         const reviewed = label?.source === 'santosdia-reviewed-calendar-localization' &&
           label.translationStatus === 'reviewed' && label.sourceLocale === 'pt';
         const authoritative = label?.source === 'holy-see-calendar-authority' &&
@@ -62,7 +69,85 @@ function validateNationalMemorials(occurrences) {
   }
 }
 
+// A review snapshot keeps original attribution and cannot enter the publishable SQL path.
+function buildWithheldReview(report, generatedAt) {
+  const rows = report?.occurrences;
+  if (report?.schema !== 'portugal-2026-editorial-review' || report.year !== 2026 ||
+      report.jurisdiction !== 'pt' || report.productionWriteAllowed !== false ||
+      report.stagingReady !== false || report.reviewStatus !== 'pending' ||
+      !Array.isArray(rows) || rows.length !== 392) throw new Error('Invalid withheld Portugal review package.');
+  validateNationalMemorials(rows, true);
+  const collective = bethany.find(row => row.dateISO === '2026-07-29');
+  const group = rows.find(row => row.sourceOccurrenceId === collective.sourceOccurrenceId);
+  if (group?.observanceId !== collective.observanceId || group.canonicalEventId !== collective.canonicalEventId ||
+      group.dateISO !== collective.dateISO || group.source?.sourceRecordHash !== collective.sourceRecordHash ||
+      group.decisionId !== collective.decisionId || group.rank !== collective.rank ||
+      !PUBLIC_LOCALES.every(locale => group.labels?.[locale]?.label === collective.labels[locale].label &&
+        group.labels[locale].translationStatus === collective.labels[locale].translationStatus &&
+        group.labels[locale].source === collective.labels[locale].source &&
+        group.labels[locale].sourceUrl === collective.labels[locale].sourceUrl)) throw new Error('Missing collective Bethany review.');
+  const weekdays = rows.filter(row => row.source?.type === 'derived-rule');
+  const optional = memorials.filter(row => row.rank === 'optional-memorial');
+  if (weekdays.length !== optional.length) throw new Error('Unexpected number of derived weekdays.');
+  for (const binding of optional) {
+    const row = weekdays.find(day => day.dateISO === binding.dateISO);
+    const pt = row?.labels?.pt;
+    const memorial = rows.find(item => item.sourceOccurrenceId === binding.sourceOccurrenceId);
+    if (row?.canonicalEventId !== binding.weekdayId || row.rank !== 'weekday' ||
+        row.sourceOccurrenceId !== 'santosdia-rule-pt-' + row.dateISO + '-' + binding.weekdayId ||
+        row.decisionId !== 'pt-options-' + row.dateISO ||
+        row.source.agendaRecordHash !== binding.sourceRecordHash ||
+        pt?.sourceUid !== binding.weekdaySource.uid || pt.sourceUid !== memorial.sourceUid ||
+        pt.label !== binding.weekdaySource.summary || pt.source !== 'portugal-national-liturgy-secretariat' ||
+        pt.sourceUrl !== sourceUrl(pt.source) || pt.sourceRecordHashes?.length !== 1 ||
+        pt.sourceRecordHashes[0] !== binding.sourceRecordHash ||
+        row.source.precedenceSourceIds?.length !== 2 ||
+        !['snl-portugal-precedence-table', 'holy-see-girm-choice-of-mass-355'].every(id => row.source.precedenceSourceIds?.includes(id))) {
+      throw new Error('Invalid derived weekday for ' + binding.dateISO);
+    }
+  }
+  const packageId = hash(report);
+  const days = new Set(), ids = new Set(), pairs = new Set();
+  const statements = [
+    'CREATE TABLE IF NOT EXISTS portugal_review_occurrences (package_id TEXT NOT NULL, source_id TEXT NOT NULL, date_iso TEXT NOT NULL, canonical_id TEXT NOT NULL, occurrence_json TEXT NOT NULL, PRIMARY KEY(package_id,source_id), UNIQUE(package_id,date_iso,canonical_id));',
+    'CREATE TABLE IF NOT EXISTS portugal_review_labels (package_id TEXT NOT NULL, source_id TEXT NOT NULL, locale TEXT NOT NULL, label_json TEXT NOT NULL, PRIMARY KEY(package_id,source_id,locale), FOREIGN KEY(package_id,source_id) REFERENCES portugal_review_occurrences(package_id,source_id));',
+  ];
+  let editorialLabels = 0;
+  for (const row of rows) {
+    const { dateISO, canonicalEventId, sourceOccurrenceId, labels, ...facts } = row;
+    const parsedDate = new Date(dateISO + 'T00:00:00Z');
+    const pair = dateISO + '|' + canonicalEventId;
+    if (!/^2026-\d{2}-\d{2}$/u.test(dateISO) || !Number.isFinite(parsedDate.getTime()) ||
+        parsedDate.toISOString().slice(0, 10) !== dateISO || row.publicationAllowed !== false ||
+        !text(canonicalEventId) || !text(sourceOccurrenceId) || ids.has(sourceOccurrenceId) || pairs.has(pair)) {
+      throw new Error('Invalid review identity or date: ' + pair);
+    }
+    if (row.source?.type !== 'derived-rule' && (row.source?.id !== 'portugal-national-liturgy-secretariat' ||
+        row.source.occurrenceAssertion !== true || !/^[a-f0-9]{64}$/u.test(row.source.sourceRecordHash))) {
+      throw new Error('Missing SNL occurrence assertion: ' + pair);
+    }
+    days.add(dateISO); ids.add(sourceOccurrenceId); pairs.add(pair);
+    statements.push('INSERT INTO portugal_review_occurrences VALUES (' +
+      [packageId,sourceOccurrenceId,dateISO,canonicalEventId,JSON.stringify(facts)].map(sql).join(',') + ') ON CONFLICT(package_id,source_id) DO NOTHING;');
+    for (const locale of PUBLIC_LOCALES) {
+      const label = labels?.[locale];
+      if (!text(label?.label) || !text(label.source) ||
+          (!['source','editorial','reviewed'].includes(label.translationStatus) &&
+           !(row.source?.type === 'derived-rule' && label.translationStatus == null))) throw new Error('Missing review label: ' + pair + '/' + locale);
+      if (label.translationStatus === 'editorial') editorialLabels++;
+      statements.push('INSERT INTO portugal_review_labels VALUES (' +
+        [packageId,sourceOccurrenceId,locale,JSON.stringify(label)].map(sql).join(',') + ') ON CONFLICT(package_id,source_id,locale) DO NOTHING;');
+    }
+  }
+  if (days.size !== 365) throw new Error('Incomplete review calendar.');
+  return { sql: statements.join('\n') + '\n', manifest: { release: 'portugal-2026-editorial-review', generatedAt,
+    publicationStatus: 'withheld', expectedOccurrences: rows.length, expectedDays: days.size,
+    expectedLabels: rows.length * PUBLIC_LOCALES.length, editorialLabels, derivedWeekdays: weekdays.length,
+    reportDigest: packageId, safety: { stagingOnly: true, productionApproved: false } } };
+}
+
 export function buildPortugalD1ReleaseV2({ report, dropboxManifestPath, publicationStatus = 'publishable', generatedAt = new Date().toISOString() }) {
+  if (publicationStatus === 'withheld') return buildWithheldReview(report, generatedAt);
   if (publicationStatus !== 'publishable') throw new Error('Portugal v2 D1 package is staging-only until a separate production approval gate exists.');
   if (!text(dropboxManifestPath).startsWith('/Santos do Dia/02_Dados_Eclesiasticos/')) throw new Error('Dropbox manifest path is outside the canonical ecclesiastical root.');
   if (report?.build !== 'roman-catholic-pt-overlay-v2' || report?.productReadiness?.stagingReady !== true || report?.productionWriteAllowed !== false || report?.productReadiness?.productionApproved !== false) throw new Error('Input is not a staging-ready Portugal overlay v2 build with production still gated.');
@@ -135,7 +220,7 @@ export function buildPortugalD1ReleaseV2({ report, dropboxManifestPath, publicat
 
 function main() {
   const inputPath = argument('--input'); const sqlPath = argument('--sql'); const manifestPath = argument('--manifest'); const dropboxManifestPath = argument('--dropbox-manifest-path'); const publicationStatus = argument('--publication-status','publishable');
-  if (!inputPath || !sqlPath || !manifestPath || !dropboxManifestPath) throw new Error('Usage: --input <build.json> --sql <release.sql> --manifest <manifest.json> --dropbox-manifest-path <path> [--publication-status publishable]');
+  if (!inputPath || !sqlPath || !manifestPath || !dropboxManifestPath) throw new Error('Usage: --input <build.json> --sql <release.sql> --manifest <manifest.json> --dropbox-manifest-path <path> [--publication-status publishable|withheld]');
   const report = JSON.parse(fs.readFileSync(path.resolve(inputPath),'utf8')); const result = buildPortugalD1ReleaseV2({ report, dropboxManifestPath, publicationStatus });
   fs.mkdirSync(path.dirname(path.resolve(sqlPath)), { recursive:true }); fs.mkdirSync(path.dirname(path.resolve(manifestPath)), { recursive:true }); fs.writeFileSync(path.resolve(sqlPath), result.sql, 'utf8'); fs.writeFileSync(path.resolve(manifestPath), `${JSON.stringify(result.manifest,null,2)}\n`, 'utf8');
   console.log(JSON.stringify({ release:result.manifest.release, runId:result.manifest.runId, occurrences:result.manifest.expectedOccurrences, days:result.manifest.expectedDays, labels:result.manifest.expectedLabels, calendarAssertions:result.manifest.expectedCalendarAssertions, labelAssertions:result.manifest.expectedLabelAssertions, publicationStatus }, null, 2));

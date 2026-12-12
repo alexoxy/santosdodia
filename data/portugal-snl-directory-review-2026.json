@@ -51,6 +51,10 @@
         "translationStatus": "editorial",
         "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=11"
       }
+    },
+    "weekdaySource": {
+      "uid": "AAAAABD6+pzHFelMq9n+QQGTAhDEHXUA",
+      "summary": "Sábado depois da Epifania"
     }
   },
   {
@@ -213,6 +217,10 @@
         "translationStatus": "editorial",
         "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=110"
       }
+    },
+    "weekdaySource": {
+      "uid": "AAAAABD6+pzHFelMq9n+QQGTAhBENXUA",
+      "summary": "Sexta-feira da semana XV"
     }
   },
   {
@@ -321,6 +329,10 @@
         "translationStatus": "editorial",
         "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=183"
       }
+    },
+    "weekdaySource": {
+      "uid": "AAAAABD6+pzHFelMq9n+QQGTAhAEQnUA",
+      "summary": "Terça-feira da semana XXX"
     }
   },
   {

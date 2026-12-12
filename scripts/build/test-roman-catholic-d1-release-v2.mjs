@@ -116,3 +116,28 @@ assert.throws(()=>buildPortugalD1ReleaseV2({report:unsafe,dropboxManifestPath:pa
 assert.throws(()=>buildPortugalD1ReleaseV2({report,dropboxManifestPath:path,publicationStatus:'published'}),/staging-only until a separate production approval gate exists/u);
 
 console.log('Portugal v2 D1 package preserves 389 observances, five labels each, SNL-only Portugal date assertions and cannot generate a published release.');
+
+// Exercise the archived review input without adding a copy of the release data to Git.
+if (process.argv.includes('--review-input')) {
+  const { readFileSync } = await import('node:fs');
+  const review = JSON.parse(readFileSync(process.argv[process.argv.indexOf('--review-input') + 1], 'utf8'));
+  const buildReview = input => buildPortugalD1ReleaseV2({ report: input, publicationStatus: 'withheld' });
+  const held = buildReview(review);
+  assert.equal(held.manifest.expectedOccurrences, 392);
+  assert.equal(held.manifest.editorialLabels, 36);
+  assert.equal(held.manifest.expectedLabels, 1960);
+  assert.doesNotMatch(held.sql, /\b(?:UPDATE|DELETE|DROP)\b|INSERT INTO calendar_/u);
+  assert.throws(() => generate(review), /staging-ready/u);
+  for (const binding of memorials.filter(item => item.weekdaySource)) {
+    const changed = structuredClone(review);
+    const weekday = changed.occurrences.find(item => item.canonicalEventId === binding.weekdayId && item.dateISO === binding.dateISO);
+    weekday.labels.pt.label = binding.labels.pt.label;
+    assert.throws(() => buildReview(changed), /Invalid derived weekday/u);
+  }
+  const upgraded = structuredClone(review);
+  upgraded.occurrences.find(row => row.canonicalEventId === memorials[0].canonicalEventId).labels.fr.translationStatus = 'reviewed';
+  assert.throws(() => buildReview(upgraded), /Unverified change/u);
+  const individual = structuredClone(review);
+  delete individual.occurrences.find(row => row.dateISO === '2026-07-29').observanceId;
+  assert.throws(() => buildReview(individual), /Bethany/u);
+}
