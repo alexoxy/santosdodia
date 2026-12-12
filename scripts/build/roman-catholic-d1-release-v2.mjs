@@ -5,6 +5,8 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
+import memorials from '../../data/portugal-snl-directory-review-2026.json' with { type: 'json' };
+
 const PUBLIC_LOCALES = ['en','pt','es','fr','it'];
 
 function argument(name, fallback = null) { const index = process.argv.indexOf(name); return index >= 0 ? process.argv[index + 1] : fallback; }
@@ -22,6 +24,41 @@ function sourceUrl(sourceId) {
 }
 function occurrenceId(item) { return `rc-pt-v2-${item.dateISO}-${hash(item.sourceOccurrenceId).slice(0, 16)}`; }
 
+// A cached overlay may predate the correction in the annual builder.
+function validateNationalMemorials(occurrences) {
+  for (const binding of memorials) {
+    for (const row of occurrences) {
+      const knownSource = row.sourceOccurrenceId === binding.sourceOccurrenceId ||
+        row.source?.sourceRecordHash === binding.sourceRecordHash;
+      const sameDay = row.dateISO === binding.dateISO;
+      const sameEvent = row.canonicalEventId === binding.canonicalEventId;
+      const inheritedWeekday = sameDay && row.canonicalEventId === binding.weekdayId &&
+        row.rank !== 'weekday';
+      if (!knownSource && !(sameDay && sameEvent) && !inheritedWeekday) continue;
+      if (!sameDay || !sameEvent || row.rank !== binding.rank || row.category !== binding.category ||
+          row.sourceOccurrenceId !== binding.sourceOccurrenceId ||
+          row.source?.sourceRecordHash !== binding.sourceRecordHash ||
+          row.source?.id !== 'portugal-national-liturgy-secretariat' ||
+          row.labels?.pt?.label !== binding.labels.pt.label ||
+          row.labels.pt.source !== binding.labels.pt.source ||
+          row.decisionId !== binding.decisionId || row.generalRomanBinding != null) {
+        throw new Error('Invalid national memorial binding for ' + binding.dateISO + ': ' + binding.canonicalEventId);
+      }
+      for (const locale of ['en', 'es', 'fr', 'it']) {
+        const label = row.labels?.[locale];
+        const reviewed = label?.source === 'santosdia-reviewed-calendar-localization' &&
+          label.translationStatus === 'reviewed' && label.sourceLocale === 'pt';
+        const authoritative = label?.source === 'holy-see-calendar-authority' &&
+          label.translationStatus === 'source' && label.sourceEventId === binding.canonicalEventId &&
+          Boolean(text(label.sourceUrl));
+        if ((!reviewed && !authoritative) || (label.sourceEventId && label.sourceEventId !== binding.canonicalEventId)) {
+          throw new Error('Missing reviewed national memorial label for ' + binding.canonicalEventId + ' in ' + locale);
+        }
+      }
+    }
+  }
+}
+
 export function buildPortugalD1ReleaseV2({ report, dropboxManifestPath, publicationStatus = 'publishable', generatedAt = new Date().toISOString() }) {
   if (publicationStatus !== 'publishable') throw new Error('Portugal v2 D1 package is staging-only until a separate production approval gate exists.');
   if (!text(dropboxManifestPath).startsWith('/Santos do Dia/02_Dados_Eclesiasticos/')) throw new Error('Dropbox manifest path is outside the canonical ecclesiastical root.');
@@ -31,6 +68,7 @@ export function buildPortugalD1ReleaseV2({ report, dropboxManifestPath, publicat
   for (const locale of PUBLIC_LOCALES) if (report?.localeCompleteness?.[locale]?.completeness !== 1) throw new Error(`Locale ${locale} is incomplete.`);
   const occurrences = Array.isArray(report.occurrences) ? report.occurrences : [];
   if (occurrences.length !== 389) throw new Error(`Expected 389 occurrence rows, found ${occurrences.length}.`);
+  validateNationalMemorials(occurrences);
   const pairSet = new Set(occurrences.map((item) => `${text(item.dateISO)}|${text(item.canonicalEventId)}`));
   if (pairSet.size !== occurrences.length) throw new Error('Portugal v2 contains duplicate date/canonical-event pairs.');
   if (new Set(occurrences.map((item) => text(item.dateISO))).size !== 365) throw new Error('Portugal v2 does not cover 365 unique days.');

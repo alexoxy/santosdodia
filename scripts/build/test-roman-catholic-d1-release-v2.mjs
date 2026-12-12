@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import assert from 'node:assert/strict';
+import memorials from '../../data/portugal-snl-directory-review-2026.json' with { type: 'json' };
 import { buildPortugalD1ReleaseV2 } from './roman-catholic-d1-release-v2.mjs';
 
 function dates2026() {
@@ -60,6 +61,34 @@ assert.equal((result.sql.match(/INSERT INTO calendar_occurrence_assertions \(/gu
 assert.equal((result.sql.match(/calendar_occurrence_assertions[^\n]*litcal-api/gu)??[]).length,0);
 assert.equal((result.sql.match(/calendar_occurrence_assertions[^\n]*romcal-general-roman-es/gu)??[]).length,0);
 assert.equal(new Set(occurrences.map((item)=>`${item.dateISO}|${item.canonicalEventId}`)).size,389);
+
+const corrected = structuredClone(report);
+for (const binding of memorials) {
+  const row = corrected.occurrences.find(item => item.dateISO === binding.dateISO);
+  Object.assign(row, {
+    sourceOccurrenceId: binding.sourceOccurrenceId, canonicalEventId: binding.canonicalEventId,
+    category: binding.category, rank: binding.rank, decisionId: binding.decisionId,
+    source: { id: 'portugal-national-liturgy-secretariat', sourceRecordHash: binding.sourceRecordHash, occurrenceAssertion: true },
+    labels: { pt: binding.labels.pt },
+  });
+  for (const locale of ['en', 'fr', 'es', 'it']) {
+    row.labels[locale] = { label: locale + ' fixture ' + binding.canonicalEventId,
+      source: 'santosdia-reviewed-calendar-localization', translationStatus: 'reviewed', sourceLocale: 'pt' };
+  }
+}
+const generate = input => buildPortugalD1ReleaseV2({ report: input, dropboxManifestPath: path });
+assert.equal(generate(corrected).manifest.expectedOccurrences, 389);
+for (const binding of memorials) {
+  const stale = structuredClone(corrected);
+  const row = stale.occurrences.find(item => item.sourceOccurrenceId === binding.sourceOccurrenceId);
+  row.canonicalEventId = binding.weekdayId;
+  assert.throws(() => generate(stale), /Invalid national memorial binding/u);
+  row.canonicalEventId = binding.canonicalEventId;
+  row.labels.fr = { ...row.labels.fr, source: 'litcal-api', sourceEventId: binding.weekdayId };
+  assert.throws(() => generate(stale), /Missing reviewed national memorial label/u);
+  row.source.sourceRecordHash = 'changed-source';
+  assert.throws(() => generate(stale), /Invalid national memorial binding/u);
+}
 
 const otherYear = { ...report, year: 2027 };
 assert.throws(
