@@ -141,5 +141,25 @@ for (const dateISO of ['2026-07-29', '2027-07-29']) {
   }
 }
 
+for (const dateISO of ['2026-02-02', '2027-02-02']) {
+  const shared = { ...curated[0], dateISO, id: 'presentation-lord', traditions: ['roman-catholic', 'anglican'] };
+  const feast = record({ dateISO, canonicalEventId: 'rc:Presentation', rankCode: 'feast', category: 'feast' });
+  const merge = (rows, filters) => mergePublicCalendarObservances([shared], rows, 'pt', filters).items;
+  const catholic = { country: 'PT', tradition: 'roman-catholic' };
+  const scoped = merge([feast], catholic);
+  if (scoped.length !== 1 || scoped[0].id !== feast.canonicalEventId) throw new Error('Duplicate Portuguese Presentation.');
+  const all = merge([feast], { country: 'PT' });
+  if (all.length !== 2 || all.find(row => row.id === shared.id)?.traditions.join(',') !== 'anglican') {
+    throw new Error('The Presentation lost or duplicated a tradition.');
+  }
+  for (const patch of [{ publicationStatus: 'withheld' }, { labels: {} }, { jurisdictionId: 'it' },
+    { rankCode: 'memorial' }, { nativeCalendarSystem: 'julian' }, { canonicalEventId: 'rc:PresentationMary' }]) {
+    const items = merge([{ ...feast, ...patch }], catholic);
+    if (!items.some(row => row.id === shared.id && row.traditions.includes('roman-catholic'))) {
+      throw new Error('A non-equivalent or unavailable source removed the curated Presentation.');
+    }
+  }
+}
+
 await import('./test-calendar-public-surface-contract.mjs');
 console.log('D1 public calendar adapter safeguards passed.');

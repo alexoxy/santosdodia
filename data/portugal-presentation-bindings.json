@@ -1,0 +1,24 @@
+[
+  {
+    "dateISO": "2026-02-02",
+    "eventId": "rc:Presentation",
+    "curatedId": "presentation-lord",
+    "occurrenceId": "snl-pt-2026-02-02-a343789c470d6abc938bd6ab",
+    "sourceRecordHash": "cfb5baf7698eff2a4053709ba808e72e8917684c6babeef86edf5c699289c1eb",
+    "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhCkIHUA",
+    "label": "Apresentação do Senhor",
+    "rank": "feast",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics"
+  },
+  {
+    "dateISO": "2027-02-02",
+    "eventId": "rc:Presentation",
+    "curatedId": "presentation-lord",
+    "occurrenceId": "snl-pt-2027-02-02-752b1230df472d1fe21c8332",
+    "sourceRecordHash": "b4ff8ab63e429aa1a4a0368cb873f8a7d83ce5964326106dfb3c777754e0e9c1",
+    "sourceUid": "diretorio-2027-v4-32@liturgia.pt",
+    "label": "Apresentação do Senhor",
+    "rank": "feast",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics"
+  }
+]

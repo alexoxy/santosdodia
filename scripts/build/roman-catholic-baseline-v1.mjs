@@ -198,7 +198,7 @@ for (const bridge of readData('canonical-occurrence-legacy-bridges').bridges) {
       sourceRank: occurrence.sourceRankCode, url: proof.url });
   }
 }
-reviewed.push(...readData('portugal-snl-temporal-labels').records);
+reviewed.push(...readData('portugal-snl-temporal-labels').records, ...readData('portugal-presentation-bindings'));
 const portugueseByDate = new Map();
 for (const event of portugal.events) {
   const items = portugueseByDate.get(event.dateISO) ?? [];

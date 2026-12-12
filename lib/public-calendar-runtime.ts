@@ -82,7 +82,7 @@ export async function mergePublishedCalendarRange(
     d1Records = d1Records.filter((item) => item.category === filters.category);
   }
 
-  const merged = mergePublicCalendarObservances(applyCuratedTransfers(curated, filters), d1Records, options.locale);
+  const merged = mergePublicCalendarObservances(applyCuratedTransfers(curated, filters), d1Records, options.locale, filters);
   const withCalculated = options.includeCalculatedTemporale === false
     ? { items: merged.items, calculated: 0 }
     : addCalculatedRomanTemporaleFallback(merged.items, {

@@ -2,12 +2,14 @@ import type {
   CalendarSystem,
   Category,
   Observance,
+  ObservanceFilters,
   Tradition,
   ValidationStatus,
 } from '../data/observances';
 import type { Locale, LocalizedText } from './i18n';
 import type { CalendarOccurrenceRecord } from './calendar-d1-read-model';
 import { normalizeDisplayLabel, normalizeDisplaySentence } from './linguistic/normalize-display-label.mjs';
+import presentationBindings from '../data/portugal-presentation-bindings.json' with { type: 'json' };
 import bethanyMemorial from '../data/portugal-bethany-memorial.json' with { type: 'json' };
 import canonicalObservances from '../data/canonical-observance-anchors.json' with { type: 'json' };
 import canonicalOccurrences from '../data/canonical-occurrence-anchors.json' with { type: 'json' };
@@ -256,6 +258,7 @@ export function mergePublicCalendarObservances(
   curated: Observance[],
   d1Records: CalendarOccurrenceRecord[],
   locale: Locale,
+  filters: ObservanceFilters = {},
 ): { items: Observance[]; acceptedD1: number; withheldD1: number } {
   const merged = new Map<string, Observance>();
   const curatedCanonicalKeys = new Map<string, string>();
@@ -277,6 +280,22 @@ export function mergePublicCalendarObservances(
       continue;
     }
     acceptedD1 += 1;
+    // A published Portuguese occurrence replaces only the Roman Catholic membership.
+    // The curated UID still represents the Anglican and Byzantine observances.
+    if (filters.country?.toUpperCase() === 'PT' && record.churchId === 'roman-catholic' &&
+        record.jurisdictionId === 'pt' && record.nativeCalendarSystem === 'gregorian' &&
+        record.canonicalEventId === 'rc:Presentation') {
+      const binding = presentationBindings.find(row => row.dateISO === item.dateISO && row.rank === record.rankCode);
+      const shared = binding && curated.find(row => row.id === binding.curatedId &&
+        row.dateISO === item.dateISO && row.traditions.includes('roman-catholic'));
+      if (shared) {
+        const key = observanceKey(shared);
+        const traditions = shared.traditions.filter(tradition => tradition !== 'roman-catholic');
+        if (filters.tradition === 'roman-catholic' || traditions.length === 0) merged.delete(key);
+        else merged.set(key, { ...shared, traditions });
+      }
+    }
+
     const canonicalIdentity = canonicalObservanceIdentity(item);
     const equivalentKey = canonicalIdentity
       ? curatedCanonicalKeys.get(`${item.dateISO}|${canonicalIdentity}`)
