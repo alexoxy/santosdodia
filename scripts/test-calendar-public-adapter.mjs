@@ -141,22 +141,31 @@ for (const dateISO of ['2026-07-29', '2027-07-29']) {
   }
 }
 
-for (const dateISO of ['2026-02-02', '2027-02-02']) {
-  const shared = { ...curated[0], dateISO, id: 'presentation-lord', traditions: ['roman-catholic', 'anglican'] };
-  const feast = record({ dateISO, canonicalEventId: 'rc:Presentation', rankCode: 'feast', category: 'feast' });
-  const merge = (rows, filters) => mergePublicCalendarObservances([shared], rows, 'pt', filters).items;
-  const catholic = { country: 'PT', tradition: 'roman-catholic' };
-  const scoped = merge([feast], catholic);
-  if (scoped.length !== 1 || scoped[0].id !== feast.canonicalEventId) throw new Error('Duplicate Portuguese Presentation.');
-  const all = merge([feast], { country: 'PT' });
-  if (all.length !== 2 || all.find(row => row.id === shared.id)?.traditions.join(',') !== 'anglican') {
-    throw new Error('The Presentation lost or duplicated a tradition.');
-  }
-  for (const patch of [{ publicationStatus: 'withheld' }, { labels: {} }, { jurisdictionId: 'it' },
-    { rankCode: 'memorial' }, { nativeCalendarSystem: 'julian' }, { canonicalEventId: 'rc:PresentationMary' }]) {
-    const items = merge([{ ...feast, ...patch }], catholic);
-    if (!items.some(row => row.id === shared.id && row.traditions.includes('roman-catholic'))) {
-      throw new Error('A non-equivalent or unavailable source removed the curated Presentation.');
+for (const year of [2026, 2027]) {
+  for (const [monthDay, id, canonicalEventId, rankCode] of [
+    ['02-02', 'presentation-lord', 'rc:Presentation', 'feast'],
+    [year === 2027 ? '04-05' : '03-25', 'annunciation', 'rc:Annunciation', 'solemnity'],
+    ['08-06', 'transfiguration', 'rc:Transfiguration', 'feast'],
+    ['09-14', 'exaltation-cross', 'rc:ExaltationCross', 'feast'],
+    ['11-01', 'all-saints', 'rc:AllSaints', 'solemnity'],
+  ]) {
+    const dateISO = year + '-' + monthDay;
+    const shared = { ...curated[0], dateISO, id, traditions: ['roman-catholic', 'anglican'] };
+    const feast = record({ dateISO, canonicalEventId, rankCode, category: 'feast' });
+    const merge = (rows, filters) => mergePublicCalendarObservances([shared], rows, 'pt', filters).items;
+    const catholic = { country: 'PT', tradition: 'roman-catholic' };
+    const scoped = merge([feast], catholic);
+    if (scoped.length !== 1 || scoped[0].id !== feast.canonicalEventId) throw new Error('Duplicate Portuguese observance.');
+    const all = merge([feast], { country: 'PT' });
+    if (all.length !== 2 || all.find(row => row.id === shared.id)?.traditions.join(',') !== 'anglican') {
+      throw new Error('The shared observance lost or duplicated a tradition.');
+    }
+    for (const patch of [{ publicationStatus: 'withheld' }, { labels: {} }, { jurisdictionId: 'it' },
+      { rankCode: 'memorial' }, { nativeCalendarSystem: 'julian' }, { canonicalEventId: 'rc:PresentationMary' }]) {
+      const items = merge([{ ...feast, ...patch }], catholic);
+      if (!items.some(row => row.id === shared.id && row.traditions.includes('roman-catholic'))) {
+        throw new Error('A non-equivalent or unavailable source removed the curated observance.');
+      }
     }
   }
 }

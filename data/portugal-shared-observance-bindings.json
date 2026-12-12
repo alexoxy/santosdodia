@@ -1,0 +1,91 @@
+[
+  {
+    "dateISO": "2026-03-25",
+    "eventId": "rc:Annunciation",
+    "curatedId": "annunciation",
+    "occurrenceId": "snl-pt-2026-03-25-89d9bb9656dc5f442b1d6619",
+    "sourceRecordHash": "7b188de10bec392003891dc12e4e98bafb1a7bf2ee743069cabe83db152a1033",
+    "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhAEJ3UA",
+    "label": "ANUNCIAÇÃO DO SENHOR",
+    "rank": "solemnity",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics"
+  },
+  {
+    "dateISO": "2026-08-06",
+    "eventId": "rc:Transfiguration",
+    "curatedId": "transfiguration",
+    "occurrenceId": "snl-pt-2026-08-06-f69291d5807e65e270ff2a27",
+    "sourceRecordHash": "7c652d61dba9c84cc98559920f3dbbb45bc3d71ca4b78afe56e97398bae0d31c",
+    "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhDEN3UA",
+    "label": "Transfiguração do Senhor",
+    "rank": "feast",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics"
+  },
+  {
+    "dateISO": "2026-09-14",
+    "eventId": "rc:ExaltationCross",
+    "curatedId": "exaltation-cross",
+    "occurrenceId": "snl-pt-2026-09-14-99dbaa767e0548fa4bc2df9f",
+    "sourceRecordHash": "aae259c2bb078b933a5962aca6fcfd46d8b5be4e99dc1dd65cac1172c09bfe2a",
+    "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhCkPHUA",
+    "label": "Exaltação da Santa Cruz",
+    "rank": "feast",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics"
+  },
+  {
+    "dateISO": "2026-11-01",
+    "eventId": "rc:AllSaints",
+    "curatedId": "all-saints",
+    "occurrenceId": "snl-pt-2026-11-01-dacdede7d7ea3b167c3d6f45",
+    "sourceRecordHash": "8c8dcc7dd2124b84746455233554acf9181cc9b28d3c54722b470b1b31d06b94",
+    "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhCkQnUA",
+    "label": "TODOS OS SANTOS",
+    "rank": "solemnity",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics"
+  },
+  {
+    "dateISO": "2027-04-05",
+    "eventId": "rc:Annunciation",
+    "curatedId": "annunciation",
+    "occurrenceId": "snl-pt-2027-04-05-d3632e378b9ef2af4e9b2d94",
+    "sourceRecordHash": "feebc5781928c6e676cd8945540378262f1efca46bcc88f7477b0ee323142ba0",
+    "sourceUid": "diretorio-2027-v4-95@liturgia.pt",
+    "label": "ANUNCIAÇÃO DO SENHOR",
+    "rank": "solemnity",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics",
+    "originalDateISO": "2027-03-25"
+  },
+  {
+    "dateISO": "2027-08-06",
+    "eventId": "rc:Transfiguration",
+    "curatedId": "transfiguration",
+    "occurrenceId": "snl-pt-2027-08-06-3f40743c34481113ee3c1d0f",
+    "sourceRecordHash": "d4ff520fb1d077e00d0e92e70d1ce075a05c26053ed60fab4b97c089d4add287",
+    "sourceUid": "diretorio-2027-v4-222@liturgia.pt",
+    "label": "Transfiguração do Senhor",
+    "rank": "feast",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics"
+  },
+  {
+    "dateISO": "2027-09-14",
+    "eventId": "rc:ExaltationCross",
+    "curatedId": "exaltation-cross",
+    "occurrenceId": "snl-pt-2027-09-14-a6541c769f85cd006585c192",
+    "sourceRecordHash": "966a32fa40863337cd0ebbba9a61aa658001713364f5d6a1b0bef1111f874c0f",
+    "sourceUid": "diretorio-2027-v4-262@liturgia.pt",
+    "label": "Exaltação da Santa Cruz",
+    "rank": "feast",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics"
+  },
+  {
+    "dateISO": "2027-11-01",
+    "eventId": "rc:AllSaints",
+    "curatedId": "all-saints",
+    "occurrenceId": "snl-pt-2027-11-01-0b2de426f93ec5661d9db5a4",
+    "sourceRecordHash": "515c9250c5277e2668e16de6bba405d76543ee674253f9587e700e10fb57c51a",
+    "sourceUid": "diretorio-2027-v4-310@liturgia.pt",
+    "label": "TODOS OS SANTOS",
+    "rank": "solemnity",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics"
+  }
+]

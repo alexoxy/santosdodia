@@ -10,6 +10,7 @@ import type { Locale, LocalizedText } from './i18n';
 import type { CalendarOccurrenceRecord } from './calendar-d1-read-model';
 import { normalizeDisplayLabel, normalizeDisplaySentence } from './linguistic/normalize-display-label.mjs';
 import presentationBindings from '../data/portugal-presentation-bindings.json' with { type: 'json' };
+import sharedBindings from '../data/portugal-shared-observance-bindings.json' with { type: 'json' };
 import bethanyMemorial from '../data/portugal-bethany-memorial.json' with { type: 'json' };
 import canonicalObservances from '../data/canonical-observance-anchors.json' with { type: 'json' };
 import canonicalOccurrences from '../data/canonical-occurrence-anchors.json' with { type: 'json' };
@@ -91,6 +92,8 @@ function reviewedCalendarLabel(canonicalEventId: string, locale: Locale): string
   }
   return undefined;
 }
+
+const portugalBindings = [...presentationBindings, ...sharedBindings];
 
 export function isRubricalPublicLabel(value: string, locale: Locale): boolean {
   if (locale !== 'pt') return false;
@@ -283,9 +286,9 @@ export function mergePublicCalendarObservances(
     // A published Portuguese occurrence replaces only the Roman Catholic membership.
     // The curated UID still represents the Anglican and Byzantine observances.
     if (filters.country?.toUpperCase() === 'PT' && record.churchId === 'roman-catholic' &&
-        record.jurisdictionId === 'pt' && record.nativeCalendarSystem === 'gregorian' &&
-        record.canonicalEventId === 'rc:Presentation') {
-      const binding = presentationBindings.find(row => row.dateISO === item.dateISO && row.rank === record.rankCode);
+        record.jurisdictionId === 'pt' && record.nativeCalendarSystem === 'gregorian') {
+      const binding = portugalBindings.find(row => row.eventId === record.canonicalEventId &&
+        row.dateISO === item.dateISO && row.rank === record.rankCode);
       const shared = binding && curated.find(row => row.id === binding.curatedId &&
         row.dateISO === item.dateISO && row.traditions.includes('roman-catholic'));
       if (shared) {
