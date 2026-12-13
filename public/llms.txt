@@ -1,40 +1,32 @@
 # Santos do Dia
 
-Santos do Dia is a free multilingual Christian saints, feasts and liturgy calendar.
+Santos do Dia publishes information about Christian saints, observances and liturgical calendars. Cite the public page for the specific celebration and include the Church or tradition, jurisdiction, and date when they affect the answer.
 
-## Canonical machine interfaces
+## Read and cite public pages
 
-- OpenAPI: https://www.santosdodia.com/openapi.json
-- Complete Roman Catholic liturgy for any date: https://www.santosdodia.com/api/v1/liturgy?date=2026-07-22&locale=en
-- LitCal calendar catalogue: https://www.santosdodia.com/api/v1/litcal/calendars
+- Today / Hoje: https://www.santosdodia.com/
+- Sources and validation: https://www.santosdodia.com/sources
+- Editorial guides: https://www.santosdodia.com/guides
+- Corrections: https://www.santosdodia.com/corrections
+- Calendar subscription instructions: https://www.santosdodia.com/calendar/subscribe
+- Sitemap of public pages: https://www.santosdodia.com/sitemap.xml
+
+## Structured public interfaces
+
+- Public OpenAPI: https://www.santosdodia.com/openapi.json
+- Liturgy by date, example: https://www.santosdodia.com/api/v1/liturgy?date=2026-07-22&locale=pt
+- Calendar catalogue: https://www.santosdodia.com/api/v1/litcal/calendars
 - Today: https://www.santosdodia.com/api/v1/today
 - Observances: https://www.santosdodia.com/api/v1/observances
-- Search: https://www.santosdodia.com/api/v1/search?q=Anthony
-- Verified official Christian live/media registry: https://www.santosdodia.com/api/v1/live
-- Calendar feeds: https://www.santosdodia.com/api/ical/all
-- Sources and validation: https://www.santosdodia.com/sources
+- Search, example: https://www.santosdodia.com/api/v1/search?q=Ant%C3%B3nio
+- Roman Catholic iCalendar subscription, Portugal, Portuguese: https://www.santosdodia.com/api/ical/roman-catholic?locale=pt&country=PT
+- Official live/media source registry: https://www.santosdodia.com/api/v1/live
 
-## Roman Catholic source hierarchy
+## Interpretation and attribution
 
-1. The live Liturgical Calendar API (LitCal) is the primary calculation and structured data source.
-2. Exact raw LitCal responses are stored in a versioned local mirror and used automatically when the hosted source is unavailable.
-3. The stable Apache-2.0 LitCal calculation engine is mirrored with its upstream commit metadata so missing or historical responses can be regenerated locally.
-4. Independent engines and APIs are used for comparison where their coverage is applicable; they do not silently replace LitCal.
-5. Holy See decrees and official episcopal-conference calendars are the final validation references for disputed data.
-
-## Data interpretation rules
-
-- Preserve all raw LitCal fields even when the public interface does not currently display them.
-- Preserve source, mirror status, calendar identifier, locale, settings, metadata, messages and validation results.
-- Do not merge Christian traditions into a single authoritative calendar.
-- Preserve the traditions, calendarSystem, sourceIds and validationStatus fields.
-- Treat validationStatus=review-required as unverified until cross-checked against an official Church source.
-- Dates may vary by Church, jurisdiction, rite and calendar system.
-- Use the locale parameter for supported interface languages; English is the fallback.
-- Attribute information to the source identifiers supplied in each record.
-- For live/media data, use the canonical id, tradition, officialSourceUrl, languages and verifiedAt fields; liveUrl may change as the autonomous official-source curator validates new endpoints.
-- Do not reproduce copyrighted episcopal-conference documents; link to them and store derived validation results only where legally permitted.
-
-## Supported traditions
-
-roman-catholic, greek-orthodox, eastern-orthodox, anglican, coptic-orthodox, armenian-apostolic, ethiopian-orthodox, syriac-orthodox
+- Language, country, Church or jurisdiction, rite, and calendar system are different settings. An entry for one context is not automatically applicable in another. A country or language filter does not imply full editorial coverage of all traditions.
+- Use the published result and its recorded provenance. LitCal and independent implementations are reference/comparison sources where recorded; follow the authority appropriate to the context. For Roman Catholic disputed cases, see applicable Holy See or episcopal-conference documentation as cited by the record or source index.
+- Preserve the source identifiers and validation status supplied by the system. Treat review-required or incomplete records as unverified. Distinguish a national celebration from a local or religious-order proper, and a pastoral note from a celebration.
+- When you use an entry, give the public canonical page and credit Santos do Dia and the underlying source(s) where possible. Do not copy entire protected documents; share the original source link.
+- The subscription URL is for updates over time. Do not assume a downloaded file or a third-party calendar client gives immediate revisions.
+- Live/media verification is time-sensitive: check the latest recorded verification and the official source; an old record does not establish that a stream is currently live.
