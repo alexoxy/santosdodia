@@ -4,10 +4,10 @@ import CalendarSyncCenter from '../../components/CalendarSyncCenter';
 import { requestPublicLocale } from '../../../lib/request-public-locale';
 
 const metadataCopy = {
-  en:{title:'Sync the liturgical calendar',description:'Subscribe to a reviewed Christian liturgical calendar in Apple Calendar, Google Calendar or Outlook, or download ICS and use the equivalent JSON API.'},
-  pt:{title:'Sincronizar o calendário litúrgico',description:'Subscreva um calendário litúrgico cristão revisto no Apple Calendar, Google Calendar ou Outlook, descarregue ICS ou use a API JSON equivalente.'},
-  es:{title:'Sincronizar el calendario litúrgico',description:'Suscríbete a un calendario litúrgico cristiano revisado en Apple Calendar, Google Calendar u Outlook, descarga ICS o usa la API JSON equivalente.'},
-  it:{title:'Sincronizza il calendario liturgico',description:'Abbonati a un calendario liturgico cristiano revisionato in Apple Calendar, Google Calendar o Outlook, scarica ICS o usa l’API JSON equivalente.'},
+  en:{title:'Sync the liturgical calendar',description:'Subscribe to a reviewed Christian liturgical calendar in Apple Calendar, Google Calendar or Outlook, or consult the equivalent JSON API.'},
+  pt:{title:'Sincronizar o calendário litúrgico',description:'Subscreva um calendário litúrgico cristão revisto no Apple Calendar, Google Calendar ou Outlook ou consulte a API JSON equivalente.'},
+  es:{title:'Sincronizar el calendario litúrgico',description:'Suscríbete a un calendario litúrgico cristiano revisado en Apple Calendar, Google Calendar u Outlook o consulta la API JSON equivalente.'},
+  it:{title:'Sincronizza il calendario liturgico',description:'Abbonati a un calendario liturgico cristiano revisionato in Apple Calendar, Google Calendar o Outlook oppure consulta l’API JSON equivalente.'},
 } as const;
 
 export async function generateMetadata():Promise<Metadata>{

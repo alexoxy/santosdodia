@@ -9,6 +9,7 @@ import {
 import { validationStatusLabel } from "../../lib/claim-evidence";
 import {
   defaultReadyCalendarCountry,
+  isPublicCalendarSubscriptionReady,
   PUBLIC_CALENDAR_RUNTIME_VERSION,
 } from "../../lib/calendar-publication-readiness";
 import { getFeatureCopy } from "../../lib/feature-copy";
@@ -25,7 +26,6 @@ import {
 import { getPublicObservancesForDate } from "../../lib/public-observances";
 import type { TodayEditorial } from "../../lib/public-today";
 import { getExistingProfileId, isRuntimePersonProfileEligible } from "../../lib/runtime-profile-link";
-import AddToCalendar from "./AddToCalendar";
 import CandleButton from "./CandleButton";
 import TraditionTag from "./TraditionTag";
 import { useLanguage, type ChurchPreference } from "./LanguageProvider";
@@ -264,17 +264,13 @@ export default function DayView({
           </Link>
         </aside>
       ) : null}
-      <section className="subscription-strip">
-        <div>
-          <span className="eyebrow">ICS · Google · Apple · Outlook</span>
-          <h2>{copy.addCalendar}</h2>
-        </div>
-        <AddToCalendar
-          feedPath={`/api/ical/${church === "all" ? "all" : church}?locale=${locale}${calendarCountry ? `&country=${calendarCountry}` : ""}`}
-          title={`${copy.observancesOn} ${label}`}
-          dateISO={dateISO}
-        />
-      </section>
+      {calendarCountry && isPublicCalendarSubscriptionReady(church, calendarCountry) && (
+        <section className="subscription-strip">
+          <Link className="btn btn-primary" href={`/calendar/subscribe?tradition=${encodeURIComponent(church)}&country=${encodeURIComponent(calendarCountry)}`}>
+            {locale === "pt" ? "Subscrever calendário · atualiza-se automaticamente" : copy.addCalendar}
+          </Link>
+        </section>
+      )}
     </div>
   );
 }
