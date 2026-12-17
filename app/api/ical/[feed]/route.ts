@@ -8,6 +8,7 @@ import { displayObservanceName, displayPatronages } from "../../../../lib/locale
 import { getPublicAllObservances } from "../../../../lib/public-observances";
 import { mergePublishedCalendarRange } from "../../../../lib/public-calendar-runtime";
 import { rollingCivilYearWindowForUtcInstant } from "../../../../lib/knowledge/rolling-materialization";
+import { calendarEventUid } from "../../../../lib/calendar-public-adapter";
 import { SITE_ORIGIN } from "../../../../lib/site";
 
 const escapeIcs=(value:string|undefined)=>String(value??"").replaceAll("\\","\\\\").replaceAll("\n","\\n").replaceAll(",","\\,").replaceAll(";","\\;");
@@ -45,7 +46,7 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
   const eventPath = profile
     ? `/saint/${encodeURIComponent(profile.id)}?date=${item.dateISO}`
     : `/day/${item.dateISO}`;
-  lines.push("BEGIN:VEVENT",`UID:${item.id}-${item.dateISO}@santosdodia.com`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${compact(item.dateISO)}`,`DTEND;VALUE=DATE:${nextDate(item.dateISO)}`,`SUMMARY:${escapeIcs(name)}`,`DESCRIPTION:${escapeIcs(description)}`,`CATEGORIES:${escapeIcs(copy[item.category])},${escapeIcs(traditions)}`,`URL:${SITE_ORIGIN}${eventPath}`,"TRANSP:TRANSPARENT","END:VEVENT");
+  lines.push("BEGIN:VEVENT",`UID:${calendarEventUid(item)}`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${compact(item.dateISO)}`,`DTEND;VALUE=DATE:${nextDate(item.dateISO)}`,`SUMMARY:${escapeIcs(name)}`,`DESCRIPTION:${escapeIcs(description)}`,`CATEGORIES:${escapeIcs(copy[item.category])},${escapeIcs(traditions)}`,`URL:${SITE_ORIGIN}${eventPath}`,"TRANSP:TRANSPARENT","END:VEVENT");
  }
  lines.push("END:VCALENDAR");
  return new Response(`${lines.join("\r\n")}\r\n`,{headers:{"Content-Type":"text/calendar; charset=utf-8","Content-Disposition":`inline; filename="santos-do-dia-${feed}.ics"`,"Cache-Control":"public, s-maxage=21600, stale-while-revalidate=86400","Access-Control-Allow-Origin":"*"}});

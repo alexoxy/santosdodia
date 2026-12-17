@@ -5,6 +5,7 @@ import { validationStatusLabel } from "../../../../../lib/claim-evidence";
 import { normalizeLocale, ui } from "../../../../../lib/i18n";
 import { displayObservanceName, displayPatronages } from "../../../../../lib/locale-display";
 import { getPublishedPersonObservanceById } from "../../../../../lib/public-observance-profile";
+import { calendarEventUid } from "../../../../../lib/calendar-public-adapter";
 import { SITE_ORIGIN } from "../../../../../lib/site";
 
 const escapeIcs = (value: string | undefined) =>
@@ -88,7 +89,7 @@ export async function GET(
       .join("\n");
     lines.push(
       "BEGIN:VEVENT",
-      `UID:${item.id}-${item.dateISO}@santosdodia.com`,
+      `UID:${calendarEventUid(item)}`,
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${compact(item.dateISO)}`,
       `DTEND;VALUE=DATE:${nextDate(item.dateISO)}`,

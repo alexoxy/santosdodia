@@ -218,6 +218,22 @@ const canonicalObservanceIds = new Set(
   canonicalObservances.observances.map((item) => item.id),
 );
 
+const publishedUidAnchors = new Map<string, (typeof canonicalBridges.bridges)[number]>(
+  canonicalBridges.bridges.flatMap(bridge => bridge.publishedRowId
+    ? [[`d1:${bridge.publishedRowId}`, bridge] as const]
+    : []),
+);
+
+export function calendarEventUid(item: Observance): string {
+  for (const source of item.sourceIds) {
+    const anchor = publishedUidAnchors.get(source);
+    if (anchor && anchor.legacyObservanceId === item.id) {
+      return `${item.id}-${anchor.dateISO}@santosdodia.com`;
+    }
+  }
+  return `${item.id}-${item.dateISO}@santosdodia.com`;
+}
+
 function canonicalObservanceIdentity(item: Observance): string | null {
   if (!item.traditions.includes('roman-catholic')) return null;
 
