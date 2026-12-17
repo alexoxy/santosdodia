@@ -6,6 +6,7 @@ import { biographyUi,getSaintBiography,getSaintBiographyRecord } from '../../dat
 import { ADSENSE_SIDEBAR_SLOT, ADSENSE_TOP_SLOT } from '../../lib/adsense';
 import { claimEvidenceFor,claimEvidenceReviewedAt,claimEvidenceUi,claimTypeLabel,unresolvedPatronages,validationStatusLabel } from '../../lib/claim-evidence';
 import { localizedSummary,fallbackLanguageLabel } from '../../lib/content-locale';
+import { defaultReadyCalendarCountry, isPublicCalendarSubscriptionReady } from '../../lib/calendar-publication-readiness';
 import { yearInTimeZone } from '../../lib/date-context';
 import { isSaintBiographyIndexable } from '../../lib/editorial-profile-quality';
 import { displayCalendarSystem,displayObservanceName,displayPatronages } from '../../lib/locale-display';
@@ -34,7 +35,7 @@ const editorialOrigin:Record<Locale,string>={
 };
 
 export default function SaintProfile({id,runtimeItem,calendarObservanceId}:{id:string;runtimeItem?:Observance;calendarObservanceId?:string}){
- const{locale,copy,timeZone,country}=useLanguage();const feature=getFeatureCopy(locale);const retention=getRetentionCopy(locale);const year=yearInTimeZone(timeZone);const curatedItem=getObservanceById(id,year,locale);const item=curatedItem??runtimeItem;
+ const{locale,copy,timeZone,country,calendarRegion,church}=useLanguage();const feature=getFeatureCopy(locale);const retention=getRetentionCopy(locale);const year=yearInTimeZone(timeZone);const curatedItem=getObservanceById(id,year,locale);const item=curatedItem??runtimeItem;
  if(!item)return <section className="message-card"><span className="eyebrow">404</span><h1>{feature.noMatch}</h1><Link className="btn btn-primary" href="/explore">{feature.navFind}</Link></section>;
  const biographyRecord=getSaintBiographyRecord(id),biography=getSaintBiography(id,locale),editorialReady=Boolean(biographyRecord&&isSaintBiographyIndexable(biographyRecord,locale));
  const original = !biography && biographyRecord?.paragraphs.pt?.length ? getSaintBiography(id, 'pt') : undefined;
@@ -42,6 +43,10 @@ export default function SaintProfile({id,runtimeItem,calendarObservanceId}:{id:s
  const dateLabel=new Intl.DateTimeFormat(locale,{month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(`${item.dateISO}T00:00:00Z`));
  const evidenceDate=new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeZone:'UTC'}).format(new Date(`${claimEvidenceReviewedAt}T00:00:00Z`));
  const biographyDate=biography?new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeZone:'UTC'}).format(new Date(`${biography.verifiedAt}T00:00:00Z`)):'';
+ const region = calendarRegion ?? country ?? defaultReadyCalendarCountry(church);
+ const contextSubscription = region && item.traditions.some(tradition => tradition === church) && isPublicCalendarSubscriptionReady(church, region)
+   ? `/calendar/subscribe?tradition=${encodeURIComponent(church)}&country=${encodeURIComponent(region)}`
+   : undefined;
  const feedId=calendarObservanceId??item.id;
  return <div className="page-stack saint-profile-page">
   <section className="page-hero saint-profile-hero"><div><span className="eyebrow">{feature.profileIntro}</span><h1>{name}</h1><p>{dateLabel} · {item.traditions.map(value=>traditionLabel(copy,value)).join(' · ')}</p><span className={`scope-label scope-${scope.kind}`}>{scope.label}</span></div><div className="saint-monogram" aria-hidden="true">✦</div></section>
@@ -64,6 +69,11 @@ export default function SaintProfile({id,runtimeItem,calendarObservanceId}:{id:s
    </article>
    <aside className="saint-profile-actions">
     <div className="profile-action-card profile-save-card"><SaveSaintButton id={id} dateISO={item.dateISO} locale={locale}/><p>{retention.saveHint}</p></div>
+    {contextSubscription && <div className="profile-action-card">
+      <Link className="btn btn-primary" href={contextSubscription}>
+        {locale === 'pt' ? 'Subscrever calendário · atualiza-se automaticamente' : copy.addCalendar}
+      </Link>
+    </div>}
     <div className="profile-action-card"><h2>{biography?feature.annualCalendar:copy.addCalendar}</h2><AddToCalendar feedPath={`/api/ical/saint/${encodeURIComponent(feedId)}?locale=${locale}`} title={name}/></div>
     <div className="profile-action-card candle-profile"><CandleButton observanceId={item.id} dateISO={item.dateISO}/><p>{feature.freeCandle}</p></div>
     {editorialReady?<div className="ad-sidebar-rail"><AdSlot slot={ADSENSE_SIDEBAR_SLOT} placement="sidebar"/></div>:null}
