@@ -1,4 +1,6 @@
 import type { NextRequest } from "next/server";
+import { getCanonicalPersonAnchor, getCanonicalPeopleForObservance } from "../../../../../data/canonical-person-profiles";
+import { rollingCivilYearWindowForUtcInstant } from "../../../../../lib/knowledge/rolling-materialization";
 import { getObservanceById } from "../../../../../data/discovery";
 import { traditionLabel } from "../../../../../data/observances";
 import { validationStatusLabel } from "../../../../../lib/claim-evidence";
@@ -39,15 +41,19 @@ export async function GET(
       request.headers.get("accept-language"),
   );
   const copy = ui[locale];
-  const currentYear = new Date().getUTCFullYear();
+  const person = getCanonicalPersonAnchor(id);
+  const primaryId = person?.primaryObservanceId;
+  const uniquePrimary = primaryId && getCanonicalPeopleForObservance(primaryId).length === 1;
   const items = (
     await Promise.all(
-      Array.from({ length: 7 }, async (_, index) => {
-        const year = currentYear + index;
-        return (
-          getObservanceById(id, year, locale) ??
-          (await getPublishedPersonObservanceById(id, year, locale))
+      rollingCivilYearWindowForUtcInstant().map(async (year) => {
+        const direct = getObservanceById(id, year, locale) ??
+          await getPublishedPersonObservanceById(id, year, locale);
+        if (direct || !uniquePrimary) return direct;
+        const event = await getPublishedPersonObservanceById(
+          primaryId, year, locale,
         );
+        return person && event?.category !== person.category ? null : event;
       }),
     )
   ).filter((item): item is NonNullable<typeof item> => Boolean(item));
@@ -87,6 +93,9 @@ export async function GET(
     ]
       .filter(Boolean)
       .join("\n");
+    const people = getCanonicalPeopleForObservance(item.id);
+    const profileId = people.length === 1 && people[0].category === item.category
+      ? people[0].id : item.id;
     lines.push(
       "BEGIN:VEVENT",
       `UID:${calendarEventUid(item)}`,
@@ -95,7 +104,7 @@ export async function GET(
       `DTEND;VALUE=DATE:${nextDate(item.dateISO)}`,
       `SUMMARY:${escapeIcs(localized)}`,
       `DESCRIPTION:${escapeIcs(description)}`,
-      `URL:${SITE_ORIGIN}/saint/${encodeURIComponent(item.id)}?date=${encodeURIComponent(item.dateISO)}`,
+      `URL:${SITE_ORIGIN}/saint/${encodeURIComponent(profileId)}?date=${encodeURIComponent(item.dateISO)}`,
       "TRANSP:TRANSPARENT",
       "END:VEVENT",
     );
