@@ -83,7 +83,8 @@
     {
       "occurrenceId": "occurrence:2026-12-08:immaculate-conception-mary:roman-catholic:pt",
       "legacyObservanceId": "rc:ImmaculateConception",
-      "dateISO": "2026-12-08"
+      "dateISO": "2026-12-08",
+      "publishedRowId": "rc-pt-v2-2026-12-08-75e4c6cb98b73285"
     },
     {
       "occurrenceId": "occurrence:2026-05-14:matthias-apostle:roman-catholic:pt",
@@ -113,7 +114,8 @@
     {
       "occurrenceId": "occurrence:2026-12-26:stephen-protomartyr:roman-catholic:pt",
       "legacyObservanceId": "rc:StStephenProtomartyr",
-      "dateISO": "2026-12-26"
+      "dateISO": "2026-12-26",
+      "publishedRowId": "rc-pt-v2-2026-12-26-dd0770576bbd0750"
     },
     {
       "occurrenceId": "occurrence:2026-02-14:cyril-methodius:roman-catholic:pt",
@@ -168,7 +170,8 @@
     {
       "occurrenceId": "occurrence:2026-12-03:francis-xavier:roman-catholic:pt",
       "legacyObservanceId": "rc:StFrancisXavier",
-      "dateISO": "2026-12-03"
+      "dateISO": "2026-12-03",
+      "publishedRowId": "rc-pt-v2-2026-12-03-4b80ee1d466dd0a6"
     },
     {
       "occurrenceId": "occurrence:2026-12-14:john-cross:roman-catholic:pt",
@@ -179,7 +182,8 @@
     {
       "occurrenceId": "occurrence:2026-12-07:ambrose-milan:roman-catholic:pt",
       "legacyObservanceId": "rc:StAmbrose",
-      "dateISO": "2026-12-07"
+      "dateISO": "2026-12-07",
+      "publishedRowId": "rc-pt-v2-2026-12-07-fd83a1f1f10bfe3e"
     },
     {
       "occurrenceId": "occurrence:2026-09-03:gregory-great:roman-catholic:pt",
@@ -319,7 +323,8 @@
     {
       "occurrenceId": "occurrence:2026-12-04:john-damascene:roman-catholic:pt",
       "legacyObservanceId": "rc:StJohnDamascene",
-      "dateISO": "2026-12-04"
+      "dateISO": "2026-12-04",
+      "publishedRowId": "rc-pt-v2-2026-12-04-db0e28e1f09437dd"
     },
     {
       "occurrenceId": "occurrence:2026-01-20:fabian-pope:roman-catholic:pt",
@@ -729,7 +734,8 @@
     {
       "occurrenceId": "occurrence:2026-12-09:juan-diego-cuauhtlatoatzin:roman-catholic:pt",
       "legacyObservanceId": "rc:JuanDiego",
-      "dateISO": "2026-12-09"
+      "dateISO": "2026-12-09",
+      "publishedRowId": "rc-pt-v2-2026-12-09-f9e6e9ba8f009955"
     }
   ]
 }
