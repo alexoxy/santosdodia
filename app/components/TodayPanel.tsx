@@ -8,6 +8,7 @@ import {
 import { dateISOInTimeZone } from "../../lib/date-context";
 import {
   defaultReadyCalendarCountry,
+  isPublicCalendarSubscriptionReady,
   PUBLIC_CALENDAR_RUNTIME_VERSION,
 } from "../../lib/calendar-publication-readiness";
 import type { Locale } from "../../lib/i18n";
@@ -268,12 +269,11 @@ export default function TodayPanel({ initialToday }: { initialToday: PublicToday
           <a className="btn btn-primary" href="/calendar">
             {copy.viewCalendar}
           </a>
-          <a
-            className="btn btn-secondary"
-            href={`/api/ical/${church === "all" ? "all" : church}?locale=${locale}${calendarCountry ? `&country=${calendarCountry}` : ""}`}
-          >
-            {copy.downloadIcs}
-          </a>
+          {calendarCountry && isPublicCalendarSubscriptionReady(church, calendarCountry) && (
+            <a className="btn btn-secondary" href={`/calendar/subscribe?tradition=${encodeURIComponent(church)}&country=${encodeURIComponent(calendarCountry)}`}>
+              {locale === "pt" ? "Subscrever calendário · atualiza-se automaticamente" : copy.addCalendar}
+            </a>
+          )}
         </div>
       </div>
     </section>
