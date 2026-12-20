@@ -98,6 +98,8 @@ export default function TodayPanel({ initialToday }: { initialToday: PublicToday
   );
   const [loading, setLoading] = useState(false);
 
+  const requestContextKey = `${dateISO}|${locale}|${timeZone}|${church}|${calendarCountry ?? ""}`;
+
   useEffect(() => {
     if (!contextReady) return;
     const controller = new AbortController(),
@@ -109,7 +111,6 @@ export default function TodayPanel({ initialToday }: { initialToday: PublicToday
       });
     if (church !== "all") params.set("tradition", church);
     if (calendarCountry) params.set("country", calendarCountry);
-    const requestContextKey = `${dateISO}|${locale}|${timeZone}|${church}|${calendarCountry ?? ""}`;
     if (requestContextKey !== activeContextKey) {
       setItems(fallback);
       setEditorial(null);
@@ -141,7 +142,7 @@ export default function TodayPanel({ initialToday }: { initialToday: PublicToday
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [dateISO, locale, timeZone, church, calendarCountry, fallback, contextReady, activeContextKey]);
+  }, [dateISO, locale, timeZone, church, calendarCountry, fallback, contextReady, activeContextKey, requestContextKey]);
 
   const weekday = useMemo(
     () => formatWeekday(dateISO, locale, "standalone"),
@@ -154,7 +155,7 @@ export default function TodayPanel({ initialToday }: { initialToday: PublicToday
   const year = Number(dateISO.slice(0, 4));
   const editorialCopy = editorialUi[locale] ?? editorialUi.en!;
 
-  if (!contextReady) {
+  if (!contextReady || activeContextKey !== requestContextKey) {
     return (
       <section className="today-panel today-panel-loading" aria-live="polite">
         <div className="today-context-loading">{copy.loading}</div>
