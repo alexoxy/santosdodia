@@ -153,7 +153,8 @@ export default async function SaintPage({ params, searchParams }: { params: Prom
   let nationalSource: string | undefined;
   if (binding && [YEAR, YEAR + 1].includes(Number(binding.dateISO.slice(0, 4)))) {
     const published = await mergePublishedCalendarRange([], {
-      fromDate: binding.dateISO, toDate: binding.dateISO, locale,
+      // Check the national designation in the language of its source.
+      fromDate: binding.dateISO, toDate: binding.dateISO, locale: "pt",
       filters: { tradition: "roman-catholic", country: "PT" }, includeCalculatedTemporale: false,
     });
     if (published.items.some(row => row.dateISO === binding.dateISO && row.id === binding.eventId
