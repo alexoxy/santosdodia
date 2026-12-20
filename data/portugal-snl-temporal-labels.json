@@ -129,6 +129,17 @@
       "url": "https://www.liturgia.pt/agenda/agenda.ics",
       "sourceRecordHash": "894542622efc38f14ba57577aa1a8f9e5f4c0fff66c33860f2f42a4b7e62cd0d",
       "sourceUid": "diretorio-2027-v4-330@liturgia.pt"
+    },
+    {
+      "dateISO": "2027-12-14",
+      "eventId": "rc:StJohnCross",
+      "occurrenceId": "diretorio-2027-v4-354@liturgia.pt",
+      "label": "S. João da Cruz, presbítero e doutor da Igreja",
+      "rank": "memorial",
+      "sourceRank": "MO",
+      "url": "https://www.liturgia.pt/agenda/agenda.ics",
+      "sourceRecordHash": "ce1fc90572c01df2a4ccf7f1fd0f3be54c87f16f503ed1e4723149826b8c7197",
+      "sourceUid": "diretorio-2027-v4-354@liturgia.pt"
     }
   ]
 }
