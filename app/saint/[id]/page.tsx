@@ -146,6 +146,6 @@ export default async function SaintPage({ params, searchParams }: { params: Prom
   const calendarObservanceId = getCanonicalPersonAnchor(id)?.primaryObservanceId;
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(jsonLd) }} />
-    <SaintProfile id={id} runtimeItem={curated ? undefined : item} calendarObservanceId={calendarObservanceId} />
+    <SaintProfile id={id} sourceDate={date} runtimeItem={curated ? undefined : item} calendarObservanceId={calendarObservanceId} />
   </>;
 }
