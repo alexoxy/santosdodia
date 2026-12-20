@@ -104,3 +104,7 @@
   .pilgrimage-actions{display:grid;grid-template-columns:1fr}
   .pilgrimage-actions .btn{width:100%}
 }
+.home-product-description {
+  margin: 0;
+  color: inherit;
+}
