@@ -12,6 +12,13 @@ import { getRetentionCopy } from "../../lib/product-retention-i18n";
 import type { PublicTodayPayload } from "../../lib/public-today";
 import { useLanguage } from "./LanguageProvider";
 
+const productDescription: Partial<Record<Locale, string>> = {
+  en: "Saints, feast days and Christian calendars to subscribe to.",
+  pt: "Santos, festas e calendários cristãos para subscrever.",
+  es: "Santos, fiestas y calendarios cristianos para suscribirse.",
+  it: "Santi, feste e calendari cristiani a cui iscriversi.",
+};
+
 const trustCopy: Partial<Record<Locale,{title:string;body:string;detail:string;link:string}>> = {
   en: { title:"One date, many Christian calendars", body:"Santos do Dia does not treat Christianity as one universal calendar. Dates are kept with their Church, rite, jurisdiction and calendar system so differences remain visible instead of being silently merged.", detail:"Official and high-authority sources are prioritised, names are normalised linguistically, and the same reviewed data powers the website, search, API and ICS feeds.", link:"How the project works" },
   pt: { title:"Uma data, vários calendários cristãos", body:"O Santos do Dia não trata o cristianismo como um único calendário universal. Cada data conserva a Igreja, rito, jurisdição e sistema de calendário, para que as diferenças fiquem visíveis em vez de serem fundidas silenciosamente.", detail:"As fontes oficiais e de elevada autoridade têm prioridade, os nomes são normalizados linguisticamente e os mesmos dados revistos alimentam o site, a pesquisa, a API e os feeds ICS.", link:"Como funciona o projeto" },
@@ -83,6 +90,7 @@ export default function HomeExperience({ initialToday }: { initialToday: PublicT
 
   return (
     <div className="page-stack home-page product-home">
+      <p className="home-product-description">{productDescription[locale] ?? productDescription.en}</p>
       <TodayPanel initialToday={initialToday} />
       <AdSlot slot={ADSENSE_TOP_SLOT} placement="top" />
 
