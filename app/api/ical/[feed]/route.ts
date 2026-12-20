@@ -1,3 +1,4 @@
+import { romanRankLabel } from "../../../../lib/litcal-localization";
 import type { NextRequest } from "next/server";
 import { availableFeeds, parseCategory, parseTradition, traditionLabel, type Tradition } from "../../../../data/observances";
 import { getCanonicalPeopleForObservance } from "../../../../data/canonical-person-profiles";
@@ -40,7 +41,9 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
  for(const item of items){
   const name=displayObservanceName(item.names,locale,item.name);if(!name)continue;
   const traditions=item.traditions.map(value=>traditionLabel(copy,value)).join(", "),patronages=displayPatronages(item.patronages,locale),summary=localizedSummary(item,locale)?.text;
-  const description=[traditions,summary,patronages.length?`${copy.patronage}: ${patronages.join(", ")}`:undefined,`${copy.validation}: ${validationStatusLabel(item.validationStatus,locale)}`,`${copy.navSources}: ${item.sourceIds.join(", ")}`].filter(Boolean).join("\n");
+  const rank = item.traditions.length === 1 && item.traditions[0] === "roman-catholic"
+    ? romanRankLabel(item.rankCode, locale) : undefined;
+  const description=[traditions,rank,summary,patronages.length?`${copy.patronage}: ${patronages.join(", ")}`:undefined,`${copy.validation}: ${validationStatusLabel(item.validationStatus,locale)}`,`${copy.navSources}: ${item.sourceIds.join(", ")}`].filter(Boolean).join("\n");
   const people = getCanonicalPeopleForObservance(item.id);
   const profile = people.length === 1 && people[0].category === item.category ? people[0] : undefined;
   const eventPath = profile

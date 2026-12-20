@@ -1,4 +1,5 @@
 "use client";
+import { romanRankLabel } from "../../lib/litcal-localization";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -206,7 +207,8 @@ export default function DayView({
                       {item.traditions.map((value) => (
                         <TraditionTag key={value} tradition={value} />
                       ))}
-                      <span>{copy[item.category]}</span>
+                      <span>{(item.traditions.length === 1 && item.traditions[0] === "roman-catholic"
+                        ? romanRankLabel(item.rankCode, locale) : undefined) ?? copy[item.category]}</span>
                       <span>
                         {displayCalendarSystem(item.calendarSystem, locale)}
                       </span>

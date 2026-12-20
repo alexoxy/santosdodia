@@ -30,7 +30,7 @@ export type ObservanceDefinition={
  sourceIds:string[];translationStatus:'editorial'|'assisted'|'official-name'|'source';
  validationStatus:ValidationStatus;lastVerified?:string;externalId?:string
 };
-export type Observance=ObservanceDefinition&{dateISO:string;name:string;summary?:string;observanceId?:string};
+export type Observance=ObservanceDefinition&{dateISO:string;name:string;summary?:string;observanceId?:string;rankCode?:string};
 export type ObservanceFilters={tradition?:Tradition;category?:Category;country?:string;patronage?:string};
 
 export const SOURCE_CATALOG:SourceRecord[]=[

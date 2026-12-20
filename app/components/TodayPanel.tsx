@@ -1,4 +1,5 @@
 "use client";
+import { romanRankLabel } from "../../lib/litcal-localization";
 import { useEffect, useMemo, useState } from "react";
 import {
   traditionClass,
@@ -245,7 +246,8 @@ export default function TodayPanel({ initialToday }: { initialToday: PublicToday
                           compact
                         />
                       ))}
-                      <span>{copy[item.category]}</span>
+                      <span>{(item.traditions.length === 1 && item.traditions[0] === "roman-catholic"
+                        ? romanRankLabel(item.rankCode, locale) : undefined) ?? copy[item.category]}</span>
                     </div>
                     <span className={`scope-label scope-${scope.kind}`}>
                       {scope.label}

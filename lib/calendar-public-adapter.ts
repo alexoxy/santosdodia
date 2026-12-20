@@ -189,6 +189,7 @@ export function calendarOccurrenceToObservance(
     : undefined;
   return {
     ...(reviewed ? { observanceId: reviewed.observanceId } : {}),
+    rankCode: record.rankCode,
     id: record.canonicalEventId,
     month,
     day,
