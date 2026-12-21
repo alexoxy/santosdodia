@@ -17,6 +17,7 @@ export type TodayEditorial =
       kind: 'date';
       eyebrow: string;
       title: string;
+      linkLabel?: string;
       lead: string;
       context: string;
       href: string;
@@ -88,6 +89,20 @@ export async function buildPublicToday(options: {
   const annual = getAnnualDateEditorial(options.date.slice(5), options.locale);
   let editorial: TodayEditorial | null = null;
   if (
+    options.date === '2026-12-24' && options.locale === 'pt' &&
+    filters.country === 'PT' && filters.tradition === 'roman-catholic' &&
+    data.some((item) => item.id === 'rc:AdventWeekdayDec24')
+  ) {
+    editorial = {
+      kind: 'date',
+      eyebrow: 'Calendário católico em Portugal',
+      title: '24 de dezembro, do Advento à vigília de Natal',
+      lead: 'Na manhã de 24 de dezembro, a liturgia portuguesa conserva a féria do Advento.',
+      context: 'À tarde celebra-se a Missa da Vigília do Natal. O Diretório distingue estes dois momentos do mesmo dia civil.',
+      href: 'https://mail.liturgia.pt/liturgiadiaria/dia.php?data=2026-12-24',
+      linkLabel: 'Consultar o Diretório do Secretariado Nacional de Liturgia',
+    };
+  } else if (
     annual &&
     annual.observanceIds.some((id) => runtime.items.some((item) => item.id === id))
   ) {

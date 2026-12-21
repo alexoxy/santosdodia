@@ -200,7 +200,7 @@ export default function TodayPanel({ initialToday }: { initialToday: PublicToday
             <p>{editorial.lead}</p>
             <p>{editorial.context}</p>
             <a className="text-link" href={editorial.href}>
-              {editorialCopy.openDate} →
+              {editorial.linkLabel ?? editorialCopy.openDate} →
             </a>
           </aside>
         ) : editorial?.kind === "profile" ? (

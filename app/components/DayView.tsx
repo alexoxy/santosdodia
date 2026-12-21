@@ -253,7 +253,7 @@ export default function DayView({
           <p>{editorial.lead}</p>
           <p>{editorial.context}</p>
           <Link className="text-link" href={editorial.href}>
-            {annual.annualLink} →
+            {editorial.linkLabel ?? annual.annualLink} →
           </Link>
         </aside>
       ) : mode === "dated" && editorial?.kind === "profile" ? (
