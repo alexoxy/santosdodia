@@ -85,7 +85,7 @@ export default function CalendarSyncCenter(){
     try { await navigator.clipboard.writeText(value); setCopied(kind); window.setTimeout(()=>setCopied(null),1600); } catch { setCopied(null); }
   }
 
-  return <div className="page-stack">
+  return <div className="page-stack calendar-subscription">
     <section className="page-hero compact-hero">
       <div><span className="eyebrow">{text.eyebrow}</span><h1>{text.title}</h1><p>{text.intro}</p></div>
       <div className="hero-symbol" aria-hidden="true">↻</div>

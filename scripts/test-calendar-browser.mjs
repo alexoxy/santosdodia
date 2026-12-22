@@ -39,7 +39,12 @@ try {
    assert.equal(url.searchParams.get('locale'), 'pt');
    assert.equal(url.searchParams.get('country'), 'PT');
    assert.equal(url.searchParams.has('year'), false);
-   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+   const layout = await page.evaluate(() => ({
+     viewport: window.innerWidth,
+     content: document.documentElement.scrollWidth,
+     overflow: [...document.querySelectorAll('main *')].filter(el => el.getBoundingClientRect().right > window.innerWidth + 1).slice(0, 8).map(el => el.tagName + '.' + el.className)
+   }));
+   assert.ok(layout.content <= layout.viewport, JSON.stringify(layout));
    checks.push(`Today opens the permanent Portuguese subscription at ${width}px`);
  }
  const report={commit:process.env.GITHUB_SHA??'local',scope:'Chromium against local production build; not deployed production',passed:true,checks};fs.mkdirSync(root+'/staging/calendar-browser',{recursive:true});fs.writeFileSync(root+'/staging/calendar-browser/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
