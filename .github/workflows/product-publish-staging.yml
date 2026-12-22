@@ -2,6 +2,7 @@ name: Product publish staging
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - main
     paths:
@@ -9,6 +10,9 @@ on:
       - 'scripts/build/test-roman-catholic-**'
       - 'scripts/dropbox/upload-exact-file.mjs'
       - 'lib/calendar-public-adapter.ts'
+      - 'scripts/calendar/fetch-portugal-snl-agenda.mjs'
+      - 'scripts/calendar/replay-approved-portugal-snl.mjs'
+      - 'scripts/calendar/test-portugal-source-recovery.mjs'
       - '.github/workflows/product-publish-staging.yml'
   push:
     branches:
@@ -18,6 +22,9 @@ on:
       - 'scripts/build/test-roman-catholic-**'
       - 'scripts/dropbox/upload-exact-file.mjs'
       - 'lib/calendar-public-adapter.ts'
+      - 'scripts/calendar/fetch-portugal-snl-agenda.mjs'
+      - 'scripts/calendar/replay-approved-portugal-snl.mjs'
+      - 'scripts/calendar/test-portugal-source-recovery.mjs'
       - '.github/workflows/product-publish-staging.yml'
   workflow_dispatch:
 
@@ -32,7 +39,10 @@ env:
   YEAR: '2026'
 
 jobs:
+  # Drafts are validated by Product BUILD and Quality. No release artifact
+  # is issued until the full source-backed job succeeds.
   build-and-validate-release:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -50,11 +60,8 @@ jobs:
 
       - name: Acquire official Portugal liturgical agenda
         run: |
-          mkdir -p reports/product-release
-          curl --fail --location --retry 2 --retry-delay 2 \
-            --user-agent 'SantosDia-ProductRelease/1.0 (+https://www.santosdodia.com)' \
-            --output reports/product-release/portugal-2026.ics \
-            https://www.liturgia.pt/agenda/agenda.ics
+          node scripts/calendar/fetch-portugal-snl-agenda.mjs --output-dir reports/product-release/source
+          cp reports/product-release/source/agenda.ics reports/product-release/portugal-2026.ics
 
       - name: Generate pinned Spanish General Roman labels
         run: |

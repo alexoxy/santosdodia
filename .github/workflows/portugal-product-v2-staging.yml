@@ -2,6 +2,7 @@ name: Portugal product v2 staging
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - main
     paths:
@@ -37,8 +38,27 @@ env:
   ROMCAL_SOURCE_COMMIT: 878e05a56909e3adf58a85d3b6f0e9ddba3e8c5b
 
 jobs:
+  draft-v2-contract:
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - name: Validate Portugal v2 builders offline (not a release)
+        run: |
+          node scripts/calendar/test-portugal-source-recovery.mjs
+          node scripts/build/test-roman-catholic-pt-overlay-v2.mjs
+          node scripts/build/test-roman-catholic-d1-release-v2.mjs
+          node scripts/build/test-finalize-portugal-v2-policy-upsert.mjs
+          node scripts/calendar/test-portugal-overlay-approval.mjs
+          node scripts/calendar/test-portugal-effective-calendar-preview.mjs
+          echo "Draft contract checks only. Full source and release validation runs when the PR is ready for review." >> "$GITHUB_STEP_SUMMARY"
+
   build-and-validate-v2:
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ (github.event_name != 'pull_request' || !github.event.pull_request.draft) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != 'pull_request')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -214,7 +234,7 @@ jobs:
             reports/portugal-v2/romcal-bilingual-2026.json
 
   archive-v2-evidence:
-    if: ${{ github.event_name != 'pull_request' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != 'pull_request') }}
     needs: build-and-validate-v2
     runs-on: ubuntu-latest
     timeout-minutes: 10
