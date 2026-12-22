@@ -14,3 +14,28 @@ This is a candidate cutover, not an instruction to change the live Worker immedi
 - WORKERS_CI_BRANCH: must be main. No preview secrets or public source refs, build logs or archived unapproved artifacts. Keep explicit D1/calendar release gates separate.
 
 Test locally using node --test scripts/editorial/test-approved-edition.mjs. Test-only fictional packages, not real author drafts, may be used for OpenNext/Miniflare browser rehearsals. No actual source data are included in this repository. Do not promote private previews, even if a local rehearsal is green. This first adapter bounds an edition to 100 records; for a larger catalogue, use an immutable, hash-verified archive package and verify Cloudflare Free asset limits rather than increasing fetch fan-out.
+
+## Candidate schema v2: explicit multilingual static editions
+The legacy schema v1 remains valid and Portuguese-only. The optional schema v2
+uses the same exact approved bytes and snapshot guard, accepts PT-PT, EN, ES and
+IT only (current launched locales), and requires separately reviewed entries.
+Each translation binds `masterSha256` to the exact approved Portuguese master,
+the same canonical person/observance and `calendarContext` (tradition and country;
+null means global). Each locale has its own static route, canonical URL, source
+heading and editorial label; reciprocal alternate links only point at included
+approved variants. The new quality gate checks five paragraphs, 220–300 words,
+two source hostnames, equivalent source URLs and length relative to the master.
+These are structural checks, not a substitute for factual or linguistic review.
+
+All expected locale directories and assets are hashed in one release receipt;
+the build aborts on collision, missing assets or invalid language context.
+Private previews have noindex and no sitemap and cannot pass the production
+receipt check. The calendar subscription guide receives explicit locale and
+jurisdiction without deriving one from the other. Legacy URLs are retained;
+any future canonical migration must separately validate redirects and indexing.
+
+Schema v2 is not a request to change production build commands or publish real
+content. Before large batches, bind each approved member of a private
+content-addressed archive to a reviewed revision/package digest and verify the
+whole package, so per-file network fan-out does not grow with the editorial
+catalogue.

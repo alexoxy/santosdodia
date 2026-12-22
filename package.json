@@ -85,7 +85,7 @@
     "sources:freshness": "node scripts/audit-source-freshness.mjs",
     "sources:orchestrator-plan": "node scripts/osint/plan-global-source-cycle.mjs",
     "sources:orchestrator-probe": "node scripts/osint/probe-source-policy-window.mjs",
-    "publication:boundary-test": "node scripts/test-publication-boundaries.mjs && node --test scripts/editorial/test-approved-edition.mjs",
+    "publication:boundary-test": "node scripts/test-publication-boundaries.mjs && node --test scripts/editorial/test-approved-edition.mjs scripts/editorial/test-multilingual-edition.mjs",
     "litcal:sync": "node scripts/sync-litcal-mirror.mjs",
     "litcal:source": "bash scripts/mirror-litcal-source.sh",
     "temporal:test": "node scripts/test-temporal-core.mjs && node scripts/test-calendar-preferences.mjs",
