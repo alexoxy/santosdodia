@@ -1,4 +1,5 @@
 "use client";
+import { approvedStaticProfileHref } from "../../lib/static-editorial-profile";
 import { useEffect, useMemo, useState } from "react";
 import {
   traditionClass,
@@ -7,9 +8,11 @@ import {
 import { dateISOInTimeZone } from "../../lib/date-context";
 import {
   defaultReadyCalendarCountry,
+  isPublicCalendarSubscriptionReady,
   PUBLIC_CALENDAR_RUNTIME_VERSION,
 } from "../../lib/calendar-publication-readiness";
 import type { Locale } from "../../lib/i18n";
+import { getFeatureCopy } from "../../lib/feature-copy";
 import {
   formatMonthYear,
   formatWeekday,
@@ -220,9 +223,9 @@ export default function TodayPanel({ initialToday }: { initialToday: PublicToday
                 profileId =
                   existingProfileId ??
                   (isRuntimePersonProfileEligible(item) ? item.id : null),
-                detailHref = profileId
+                detailHref = approvedStaticProfileHref(item.id, profileId, locale) ?? (profileId
                   ? `/saint/${encodeURIComponent(profileId)}?date=${encodeURIComponent(dateISO)}`
-                  : `/day/${dateISO}#observance-${encodeURIComponent(item.id)}`;
+                  : `/day/${dateISO}#observance-${encodeURIComponent(item.id)}`);
               return name ? (
                 <article
                   className="observance-row"
@@ -266,12 +269,11 @@ export default function TodayPanel({ initialToday }: { initialToday: PublicToday
           <a className="btn btn-primary" href="/calendar">
             {copy.viewCalendar}
           </a>
-          <a
-            className="btn btn-secondary"
-            href={`/api/ical/${church === "all" ? "all" : church}?locale=${locale}${calendarCountry ? `&country=${calendarCountry}` : ""}`}
-          >
-            {copy.downloadIcs}
-          </a>
+          {calendarCountry && isPublicCalendarSubscriptionReady(church, calendarCountry) ? (
+            <a className="btn btn-secondary" href={`/calendar/subscribe?tradition=${encodeURIComponent(church)}&country=${encodeURIComponent(calendarCountry)}`}>
+              {getFeatureCopy(locale).subscribe}
+            </a>
+          ) : null}
         </div>
       </div>
     </section>

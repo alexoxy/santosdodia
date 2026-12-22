@@ -6,6 +6,7 @@ import { SAINT_BIOGRAPHIES } from "../data/saint-biography-registry";
 import { getIndexedEditorialProfileObservances } from "../lib/editorial-profile-observances";
 import { isSaintBiographyReadyForLaunchedLocales } from "../lib/editorial-profile-quality";
 import { SITE_ORIGIN } from "../lib/site";
+import { approvedStaticSitemapPaths } from "../lib/static-editorial-profile";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
@@ -54,5 +55,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [...new Map([...staticRoutes, ...annualDays, ...saints, ...guides].map(item => [item.url, item])).values()];
+  const approvedStatic: MetadataRoute.Sitemap = approvedStaticSitemapPaths().map(path => ({url:`${SITE_ORIGIN}${path}`,changeFrequency:"monthly",priority:0.82}));
+  return [...new Map([...staticRoutes, ...annualDays, ...saints, ...guides, ...approvedStatic].map(item => [item.url, item])).values()];
 }
