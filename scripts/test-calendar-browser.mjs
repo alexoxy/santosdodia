@@ -1,39 +1,72 @@
 import { pathToFileURL } from 'node:url';
 const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE_PATH).href);
-import workerRuntime from './cloudflare/test-bundled-worker-runtime.cjs';
-import { portableD1Statements } from './sql-statement-list.mjs';
+import { execFileSync, spawn } from 'node:child_process';
+import os from 'node:os';
+import path from 'node:path';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const root=process.cwd();
 // Seed the isolated Worker from the reviewed national record. Public visibility
 // here exercises the production read filter in the disposable test database.
-await workerRuntime.withLocalWorker(async (miniflare) => {
- const db = await miniflare.getD1Database('CALENDAR_DB');
+const state = fs.mkdtempSync(path.join(os.tmpdir(), 'santosdia-browser-'));
+const wrangler = path.join(root, 'node_modules/.bin/wrangler');
+const config = path.join(state, 'wrangler.json');
+fs.writeFileSync(config, JSON.stringify({
+  name: 'santosdia-browser', main: path.join(root, '.open-next/worker.js'),
+  compatibility_date: '2026-08-02', compatibility_flags: ['nodejs_compat', 'global_fetch_strictly_public'],
+  assets: { directory: path.join(root, '.open-next/assets'), binding: 'ASSETS' },
+  services: [{ binding: 'WORKER_SELF_REFERENCE', service: 'santosdia-browser' }],
+  d1_databases: [{ binding: 'CALENDAR_DB', database_name: 'browser-fixture', database_id: '00000000-0000-0000-0000-000000000001' }]
+}));
+const local = ['--local', '--config', config, '--persist-to', state];
+function importSql(file) {
+  execFileSync(wrangler, ['d1', 'execute', 'CALENDAR_DB', ...local, '--file', file, '--yes'], {stdio:'inherit'});
+}
+let browser, server;
+const checks=[];
+try {
  for (const migration of ['0001_ecclesiastical_directory.sql', '0002_multichurch_calendar.sql']) {
-   const sql = fs.readFileSync('db/migrations/' + migration, 'utf8').replace(/^\s*--.*$/gm, '');
-   await db.batch(portableD1Statements(sql).map(statement => db.prepare(statement)));
+   importSql(path.join(root, 'db/migrations', migration));
  }
  const review = JSON.parse(fs.readFileSync('data/migrations/roman-catholic-pt-2026-v2.sanctorale-review-batch-4.json', 'utf8'));
  const { person, source } = review.candidates.find(row => row.person.id === 'john-cross');
  assert.equal(source.sourceRecordHash, '6cebe927be476892b26fa01978ab3d05b0ae30f865d39e0fbfe518e573a5b3e7');
  assert.equal(source.dateISO, '2026-12-14');
  const event = source.canonicalEventId, occurrence = source.sourceOccurrenceId, stamp = review.verifiedAt;
- await db.batch([
-   db.prepare("INSERT INTO churches(id,family,canonical_name,first_seen_at,last_verified_at) VALUES ('roman-catholic','catholic','Roman Catholic Church',?,?)").bind(stamp,stamp),
-   db.prepare("INSERT INTO jurisdictions(id,church_id,level,canonical_name,country_code,first_seen_at,last_verified_at) VALUES ('pt','roman-catholic','national','Portugal','PT',?,?)").bind(stamp,stamp),
-   db.prepare("INSERT INTO calendar_import_runs(id,created_at,retrieved_at,dropbox_manifest_path,manifest_sha256,status) VALUES ('browser-fixture',?,?,'/Santos do Dia/02_Dados_Eclesiasticos/test/browser-fixture',?,'validated')").bind(stamp,stamp,review.reviewDigestSha256),
-   db.prepare("INSERT INTO calendar_observances(id,church_id,canonical_key,category,created_at,updated_at) VALUES (?,'roman-catholic',?,?,?,?)").bind(event,event,person.category,stamp,stamp),
-   db.prepare("INSERT INTO calendar_occurrences(id,import_run_id,church_id,jurisdiction_id,canonical_event_id,date_iso,native_calendar_system,rank_code,validation_status,publication_status,created_at,updated_at) VALUES (?,'browser-fixture','roman-catholic','pt',?,?,'gregorian',?,'verified','published',?,?)").bind(occurrence,event,source.dateISO,source.legacyRank,stamp,stamp),
-   db.prepare("INSERT INTO calendar_occurrence_labels(occurrence_id,locale,name,translation_status) VALUES (?,'pt',?,'source')").bind(occurrence,source.sourceLabelPt),
-   db.prepare("INSERT INTO calendar_occurrence_labels(occurrence_id,locale,name,translation_status) VALUES (?,'en',?,'reviewed')").bind(occurrence,person.names.en)
- ]);
- let browser;
- const checks=[];
- try {
+ function statement(sql, values) {
+   let index = 0;
+   const line = sql.replace(/\?/g, () => "'" + values[index++].replaceAll("'", "''") + "'");
+   assert.equal(index, values.length);
+   return line + ';';
+ }
+ const seed = path.join(state, 'fixture.sql');
+ fs.writeFileSync(seed, [
+   statement("INSERT INTO churches(id,family,canonical_name,first_seen_at,last_verified_at) VALUES ('roman-catholic','catholic','Roman Catholic Church',?,?)", [stamp,stamp]),
+   statement("INSERT INTO jurisdictions(id,church_id,level,canonical_name,country_code,first_seen_at,last_verified_at) VALUES ('pt','roman-catholic','national','Portugal','PT',?,?)", [stamp,stamp]),
+   statement("INSERT INTO calendar_import_runs(id,created_at,retrieved_at,dropbox_manifest_path,manifest_sha256,status) VALUES ('browser-fixture',?,?,'/Santos do Dia/02_Dados_Eclesiasticos/test/browser-fixture',?,'validated')", [stamp,stamp,review.reviewDigestSha256]),
+   statement("INSERT INTO calendar_observances(id,church_id,canonical_key,category,created_at,updated_at) VALUES (?,'roman-catholic',?,?,?,?)", [event,event,person.category,stamp,stamp]),
+   statement("INSERT INTO calendar_occurrences(id,import_run_id,church_id,jurisdiction_id,canonical_event_id,date_iso,native_calendar_system,rank_code,validation_status,publication_status,created_at,updated_at) VALUES (?,'browser-fixture','roman-catholic','pt',?,?,'gregorian',?,'verified','published',?,?)", [occurrence,event,source.dateISO,source.legacyRank,stamp,stamp]),
+   statement("INSERT INTO calendar_occurrence_labels(occurrence_id,locale,name,translation_status) VALUES (?,'pt',?,'source')", [occurrence,source.sourceLabelPt]),
+   statement("INSERT INTO calendar_occurrence_labels(occurrence_id,locale,name,translation_status) VALUES (?,'en',?,'reviewed')", [occurrence,person.names.en]),
+ ].join('\n'));
+ importSql(seed);
+ server = spawn(wrangler, ['dev', ...local, '--ip','127.0.0.1','--port','3108'], {stdio:'inherit'});
+ const base = 'http://127.0.0.1:3108';
+ let healthy = false;
+ for (let attempt=0; attempt<80; attempt++) {
+   if (server.exitCode !== null) throw new Error('Local Worker exited before startup');
+   try { healthy = (await fetch(base + '/api/v1/system/status')).ok; } catch {}
+   if (healthy) break;
+   await new Promise(resolve => setTimeout(resolve,250));
+ }
+ assert.ok(healthy, 'Local Worker did not start');
  browser=await chromium.launch({headless:true});
  const context=await browser.newContext({locale:'en-GB',timezoneId:'America/New_York',extraHTTPHeaders:{'cf-ipcountry':'PT'}});
  await context.addCookies([{name:'sdd-timezone',value:'Europe%2FLisbon',url:'http://127.0.0.1:3108'}]);
- const page=await context.newPage();await page.goto('http://127.0.0.1:3108/calendar');
+ const page=await context.newPage();
+ page.on('pageerror', err => console.error(err.message));
+ page.on('response', response => { if(response.url().startsWith(base) && response.status() >= 400) console.error(response.status(), new URL(response.url()).pathname); });
+ assert.equal((await page.goto(base + '/calendar')).status(), 200);
  const region=page.locator('.filter-panel select').nth(2);
  await region.waitFor();await page.waitForFunction(()=>document.querySelectorAll('.filter-panel select')[2]?.value==='PT');assert.equal(await region.inputValue(),'PT');checks.push('location PT overrides browser en-GB');
  await region.selectOption('GLOBAL');await page.locator('.language-picker select').selectOption('pt');assert.equal(await region.inputValue(),'GLOBAL');checks.push('language change preserves GLOBAL');
@@ -78,7 +111,6 @@ await workerRuntime.withLocalWorker(async (miniflare) => {
    assert.ok(layout.content <= layout.viewport, JSON.stringify(layout));
    checks.push(`Today opens the permanent Portuguese subscription at ${width}px`);
  }
- const base = 'http://127.0.0.1:3108';
  const today = await (await fetch(base + '/api/v1/today?date=2026-12-14&locale=pt&tradition=roman-catholic&country=PT&timezone=Europe%2FLisbon')).json();
  assert.equal(today.editorial?.href, '/saint/john-cross?date=2026-12-14');
  assert.ok(today.data.some(row => row.id === event));
@@ -89,5 +121,12 @@ await workerRuntime.withLocalWorker(async (miniflare) => {
  assert.ok(dayEvents[0].includes('/saint/john-cross?date=2026-12-14'));
  checks.push('Same local Worker and D1 input: Today API and permanent PT feed link to the dated profile');
  const report={commit:process.env.GITHUB_SHA??'local',scope:'Chromium against local production build; not deployed production',passed:true,checks};fs.mkdirSync(root+'/staging/calendar-browser',{recursive:true});fs.writeFileSync(root+'/staging/calendar-browser/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
-} finally {await browser?.close();}
-}, {host: '127.0.0.1', port: 3108});
+ } finally {
+   await browser?.close();
+   if (server && server.exitCode === null && server.signalCode === null) {
+     const stopped = new Promise(resolve => server.once('exit', resolve));
+     server.kill('SIGTERM');
+     await stopped;
+   }
+   fs.rmSync(state, { recursive:true, force:true });
+ }
