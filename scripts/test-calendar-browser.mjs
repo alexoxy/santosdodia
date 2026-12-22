@@ -26,10 +26,19 @@ try {
  await page.goto('http://127.0.0.1:3108/calendar');await region.waitFor();assert.equal(await region.inputValue(),'BR');checks.push('return to calendar preserves BR');
  await region.selectOption('PT');
  await page.locator('.church-picker select').selectOption('roman-catholic');
+ await page.clock.setFixedTime(new Date('2026-12-14T12:00:00Z'));
  for (const width of [390, 1280]) {
    await page.setViewportSize({width, height: 844});
    await page.goto('http://127.0.0.1:3108/');
-   const subscribe = page.locator('.today-actions a[href*="/calendar/subscribe"]');
+   const profile = page.locator('.today-panel a[href="/saint/john-cross?date=2026-12-14"]').first();
+   await profile.click();
+   assert.match(await page.locator('main').innerText(), /João da Cruz/);
+   assert.match(await page.locator('main').innerText(), /Portugal/);
+   const authority = page.locator('main a[href*="liturgia.pt"][href*="2026-12-14"]').first();
+   await authority.waitFor({state: 'visible'});
+   await page.locator('main a[href*="vatican.va"][href*="20110216"]').first().waitFor({state: 'visible'});
+   checks.push(`Today opens the sourced John of the Cross profile for 14 December in Portugal at ${width}px`);
+   const subscribe = page.locator('main a[href*="/calendar/subscribe"][href*="country=PT"]').first();
    await subscribe.click();
    const address = page.locator('.machine-url code').first();
    await page.waitForFunction(() => document.querySelector('.machine-url code')?.textContent?.includes('country=PT'));
