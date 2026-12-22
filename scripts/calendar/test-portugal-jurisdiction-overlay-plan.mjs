@@ -106,3 +106,19 @@ for (const patch of [{ sourceRecordHash: 'changed' }, { jurisdictionId: 'BR' },
   { churchId: 'different' }, { sourceId: 'other' }, { dateISO: '2027-01-10' },
   { sourceFacts: {} }]) assert.equal(reviewWith(patch).directoryEvidence, undefined);
 assert.equal(reviewWith({}, { sourceRank: 'memorial' }).directoryEvidence, undefined);
+
+const bishops = {
+  id: 'snl-pt-2026-12-05-8f48ceca3194e29bef8f7248',
+  dateISO: '2026-12-05',
+  sourceRecordHash: 'd6d8e9b6530b5e1d4341041e513253b780338c56097df5a30c4d313874ee7fd9',
+  sourceFacts: { primaryObservance: { rank: 'memorial' } },
+};
+const national = { dateISO: bishops.dateISO, sourceRank: 'memorial' };
+const joint = reviewWith(bishops, national);
+assert.equal(joint.directoryEvidence.directoryEntry, 207);
+assert.deepEqual(joint.directoryEvidence.subjectEvidence.members.map(member => member.wikidataId),
+  ['Q705395', 'Q450361', 'Q2581925']);
+assert.equal(joint.blocksPortugalPublication, true);
+assert.equal(joint.candidate, null);
+assert.equal(reviewWith({ ...bishops, jurisdictionId: 'Braga' }, national).directoryEvidence, undefined);
+assert.equal(reviewWith({ ...bishops, dateISO: '2027-12-05' }, { ...national, dateISO: '2027-12-05' }).directoryEvidence, undefined);

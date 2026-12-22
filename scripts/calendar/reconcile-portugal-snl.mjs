@@ -242,8 +242,10 @@ export function loadGeneralRomanReference(mirrorRoot, years) {
   return [...byId.values()].sort((a,b)=>a.dateISO.localeCompare(b.dateISO)||a.id.localeCompare(b.id));
 }
 
-// Portuguese memorials with reviewed national occurrence anchors and legacy bridges.
+// Reviewed Portuguese memorial titles paired with their General Roman observance.
 const portugueseMemorialIds = new Map([
+  ['Santos Basílio Magno e Gregório de Nazianzo, bispos e doutores da Igreja', 'StsBasilGreg'],
+  ['Santos Carlos Lwanga e companheiros, mártires', 'StsCharlesLwanga'],
   ['S. Afonso Maria de Ligório, bispo e doutor da Igreja', 'StAlphonsusMariaDeLiguori'],
   ['S. Carlos Borromeu, bispo', 'StCharlesBorromeo'],
   ['S. Inês, virgem e mártir', 'StAgnes'],

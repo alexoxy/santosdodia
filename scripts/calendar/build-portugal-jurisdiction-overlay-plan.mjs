@@ -25,7 +25,8 @@ function reviewedDirectoryEntry(item, source) {
       item.dateISO !== entry.dateISO || item.sourceRank !== entry.rank ||
       source.sourceFacts?.primaryObservance?.rank !== entry.rank) return null;
   const { directoryEntry, designation, kind, sourceUrl, sourceRecordHash } = entry;
-  return { directoryEntry, designation, kind, sourceUrl, sourceRecordHash };
+  return { directoryEntry, designation, kind, sourceUrl, sourceRecordHash,
+    ...(entry.subjectEvidence ? { subjectEvidence: entry.subjectEvidence } : {}) };
 }
 
 function sourceMeta(item, normalizedById) {

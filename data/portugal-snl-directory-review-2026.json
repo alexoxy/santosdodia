@@ -441,6 +441,23 @@
         "translationStatus": "editorial",
         "directoryUrl": "https://www.liturgia.pt/santos/santo_v.php?cod_santo=207"
       }
+    },
+    "subjectEvidence": {
+      "sourceUrl": "https://diocese-braga.pt/noticia/2018-06-18-roteiro-dos-quatro-santos-arcebispos-realca-importancia-do-patrimonio-18698",
+      "members": [
+        {
+          "name": "Frutuoso de Braga",
+          "wikidataId": "Q705395"
+        },
+        {
+          "name": "Martinho de Dume",
+          "wikidataId": "Q450361"
+        },
+        {
+          "name": "Geraldo de Braga",
+          "wikidataId": "Q2581925"
+        }
+      ]
     }
   }
 ]
