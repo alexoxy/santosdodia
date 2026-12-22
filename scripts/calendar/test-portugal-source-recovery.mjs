@@ -25,3 +25,12 @@ assert.throws(()=>verifyReviewedSnlSnapshot({bytes:Buffer.concat([bytes,Buffer.f
 assert.throws(()=>verifyReviewedSnlSnapshot({bytes,manifest,approval:{...approval,approved:false}}),/Unapproved/);
 assert.throws(()=>verifyReviewedSnlSnapshot({bytes,manifest:{...manifest,productionMutation:true},approval}),/manifest mismatch/);
 console.log('SNL source recovery: four permanent HTTP statuses, transient retry, malformed content and exact historical approval checks passed.');
+
+const { verifyPackage } = await import('./restore-archived-portugal-snl.mjs');
+const archiveFixture = Buffer.from('synthetic archive bytes');
+const pinFixture = { bytes: archiveFixture.length, sha256: createHash('sha256').update(archiveFixture).digest('hex') };
+assert.doesNotThrow(() => verifyPackage(archiveFixture, pinFixture));
+const changed = Buffer.from(archiveFixture); changed[0] ^= 1;
+assert.throws(() => verifyPackage(changed, pinFixture), /do not match/);
+assert.throws(() => verifyPackage(archiveFixture.subarray(0, -1), pinFixture), /do not match/);
+console.log('Pinned archive integrity checks passed.');

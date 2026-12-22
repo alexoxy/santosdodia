@@ -9,7 +9,8 @@ on:
     branches:
       - main
     paths:
-      - 'scripts/calendar/fetch-portugal-snl-agenda.mjs'
+      - 'scripts/calendar/restore-archived-portugal-snl.mjs'
+      - 'scripts/calendar/replay-approved-portugal-snl.mjs'
       - 'scripts/calendar/normalize-portugal-snl-agenda.mjs'
       - 'scripts/calendar/reconcile-portugal-snl.mjs'
       - 'scripts/calendar/general-roman-authority-corrections.mjs'
@@ -26,14 +27,8 @@ on:
       - 'scripts/calendar/test-portugal-overlay-review-plan.mjs'
       - 'scripts/calendar/test-portugal-overlay-approval.mjs'
       - 'scripts/calendar/test-portugal-effective-calendar-preview.mjs'
-      - 'scripts/calendar/test-observance-editorial.mjs'
       - 'data/releases/roman-catholic-pt-2026.overlay-review.json'
       - 'data/releases/roman-catholic-pt-2026.overlay-approval.json'
-      - 'data/observance-editorial.ts'
-      - 'lib/observance-editorial.ts'
-      - 'lib/public-observances.ts'
-      - 'lib/calendar-public-adapter.ts'
-      - 'app/components/DayView.tsx'
       - '.github/workflows/portugal-snl-calendar.yml'
       - 'config/automation-registry.json'
 
@@ -46,7 +41,7 @@ concurrency:
 
 jobs:
   stage:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ ((github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != 'pull_request') }}
     environment: dropbox-archive
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -77,8 +72,12 @@ jobs:
           node scripts/calendar/test-observance-editorial.mjs
           npm run automation:audit
 
-      - name: Fetch official SNL subscription feed
-        run: node scripts/calendar/fetch-portugal-snl-agenda.mjs --output-dir staging/portugal-snl
+      - name: Restore exact approved SNL source from Dropbox
+        env:
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        run: node scripts/calendar/restore-archived-portugal-snl.mjs staging/portugal-snl
 
       - name: Normalize Portugal jurisdiction layer
         run: node scripts/calendar/normalize-portugal-snl-agenda.mjs --input-dir staging/portugal-snl --output staging/portugal-snl/normalized-package.json
@@ -165,14 +164,6 @@ jobs:
           if(decisionRows.length!==approvedYearBlockingDeltas||decisionRows.some(item=>item.reviewStatus!=='approved')) throw new Error('A decision-backed Portugal source row is not explicitly approved.');
           if(effective.items.some(item=>item.publicationAllowed!==false)) throw new Error('An effective Portugal preview row crossed the separate D1 production gate.');
           NODE
-
-      - name: Upload diagnostic artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: portugal-snl-calendar-${{ github.run_id }}
-          path: staging/portugal-snl/
-          if-no-files-found: error
-          retention-days: 14
 
       - name: Archive immutable Portugal calendar package in Dropbox
         env:
