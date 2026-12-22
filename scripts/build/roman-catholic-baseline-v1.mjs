@@ -248,7 +248,7 @@ function reviewedPortugueseLabel(event, sourceItems, bindings) {
     if (candidates.length === 1 && candidates[0].eventId === event.canonicalEventId) {
       const row = candidates[0];
       if (row.sourceRecordHash && (sourceItems.length !== 1 || row.sourceRecordHash !== item.recordHash || row.sourceUid !== item.sourceUid)) continue;
-      matches.push({ label: row.label, liturgicalDayLabel: item.dayLabel, source: 'portugal-national-liturgy-secretariat',
+      matches.push({ label: row.displayLabel ?? row.label, liturgicalDayLabel: item.dayLabel, source: 'portugal-national-liturgy-secretariat',
         sourceRank: row.sourceRank, canonicalRank: row.rank, sourceOccurrenceId: row.occurrenceId, sourceUid: item.sourceUid, sourceRecordHash: item.recordHash, sourceUrl: row.url });
     }
   }

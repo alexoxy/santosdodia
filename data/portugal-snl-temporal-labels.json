@@ -140,6 +140,48 @@
       "url": "https://www.liturgia.pt/agenda/agenda.ics",
       "sourceRecordHash": "ce1fc90572c01df2a4ccf7f1fd0f3be54c87f16f503ed1e4723149826b8c7197",
       "sourceUid": "diretorio-2027-v4-354@liturgia.pt"
+    },
+    {
+      "dateISO": "2026-12-28",
+      "eventId": "rc:HolyInnocents",
+      "occurrenceId": "snl-pt-2026-12-28-cc8c9c88008713c79ab09557",
+      "label": "Santos Inocentes, mártires",
+      "rank": "feast",
+      "url": "https://www.liturgia.pt/agenda/agenda.ics",
+      "sourceRecordHash": "4e01033e771adeeb2d36c69279bcdf88d7f0d94edd7f1e79b5fd53721035d4fc",
+      "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhDESXUA"
+    },
+    {
+      "dateISO": "2026-12-30",
+      "eventId": "rc:ChristmasWeekdayDec30",
+      "occurrenceId": "snl-pt-2026-12-30-a8b266eedadf42cb7731e0c6",
+      "label": "Quarta-FEIRA, 6.º dia dentro da Oitava do Natal",
+      "rank": null,
+      "url": "https://www.liturgia.pt/agenda/agenda.ics",
+      "sourceRecordHash": "8b78c527e0da989555ee942dd2d61458f6561681d8cfc9fc099fd5fa36e56656",
+      "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhAESnUA",
+      "displayLabel": "Quarta-feira, 6.º dia dentro da Oitava do Natal"
+    },
+    {
+      "dateISO": "2027-01-01",
+      "eventId": "rc:MaryMotherOfGod",
+      "occurrenceId": "snl-pt-2027-01-01-7faaf1f2ac6cc26bc248c104",
+      "label": "Sexta-feira: Oitava do Natal do Senhor SANTA MARIA, MÃE DE DEUS",
+      "rank": "solemnity",
+      "url": "https://www.liturgia.pt/agenda/agenda.ics",
+      "sourceRecordHash": "5428fd350b3b2a460f37fcd14bb5159bb3e11f429b8e03cf3b311e227823331a",
+      "sourceUid": "diretorio-2027-v4-0@liturgia.pt",
+      "displayLabel": "Santa Maria, Mãe de Deus"
+    },
+    {
+      "dateISO": "2027-01-02",
+      "eventId": "rc:StsBasilGreg",
+      "occurrenceId": "snl-pt-2027-01-02-606e3fffc95aa8c5e6f937a9",
+      "label": "Santos Basílio Magno e Gregório de Nazianzo, bispos e doutores da Igreja",
+      "rank": "memorial",
+      "url": "https://www.liturgia.pt/agenda/agenda.ics",
+      "sourceRecordHash": "35a0e2cb4c22ac80db22f54019ef18140f09574ce8823ce3441f614e383cd873",
+      "sourceUid": "diretorio-2027-v4-1@liturgia.pt"
     }
   ]
 }
