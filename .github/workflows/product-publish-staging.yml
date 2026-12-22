@@ -1,28 +1,19 @@
 name: Product publish staging
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    branches:
-      - main
-    paths:
-      - 'scripts/build/roman-catholic-**'
-      - 'scripts/build/test-roman-catholic-**'
-      - 'scripts/dropbox/upload-exact-file.mjs'
-      - 'lib/calendar-public-adapter.ts'
-      - 'scripts/calendar/fetch-portugal-snl-agenda.mjs'
-      - 'scripts/calendar/replay-approved-portugal-snl.mjs'
-      - 'scripts/calendar/test-portugal-source-recovery.mjs'
-      - '.github/workflows/product-publish-staging.yml'
   push:
     branches:
       - main
     paths:
-      - 'scripts/build/roman-catholic-**'
-      - 'scripts/build/test-roman-catholic-**'
+      - 'scripts/build/roman-catholic-baseline-v1.mjs'
+      - 'scripts/build/roman-catholic-reconciliation-ledger.mjs'
+      - 'scripts/build/roman-catholic-d1-release.mjs'
+      - 'scripts/build/test-roman-catholic-product-samples.mjs'
+      - 'scripts/build/test-roman-catholic-reconciliation-ledger.mjs'
+      - 'scripts/build/test-roman-catholic-d1-release.mjs'
       - 'scripts/dropbox/upload-exact-file.mjs'
-      - 'lib/calendar-public-adapter.ts'
-      - 'scripts/calendar/fetch-portugal-snl-agenda.mjs'
+      - 'data/litcal-mirror/calendars/general/**'
+      - 'scripts/calendar/restore-archived-portugal-snl.mjs'
       - 'scripts/calendar/replay-approved-portugal-snl.mjs'
       - 'scripts/calendar/test-portugal-source-recovery.mjs'
       - '.github/workflows/product-publish-staging.yml'
@@ -39,10 +30,10 @@ env:
   YEAR: '2026'
 
 jobs:
-  # Drafts are validated by Product BUILD and Quality. No release artifact
-  # is issued until the full source-backed job succeeds.
+  # Full source-backed validation only on trusted main. PRs run Product BUILD/Quality contracts.
   build-and-validate-release:
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    environment: dropbox-archive
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -58,9 +49,13 @@ jobs:
       - name: Install repository dependencies
         run: npm ci --include=optional
 
-      - name: Acquire official Portugal liturgical agenda
+      - name: Restore exact approved Portugal source from private Dropbox
+        env:
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
         run: |
-          node scripts/calendar/fetch-portugal-snl-agenda.mjs --output-dir reports/product-release/source
+          node scripts/calendar/restore-archived-portugal-snl.mjs reports/product-release/source
           cp reports/product-release/source/agenda.ics reports/product-release/portugal-2026.ics
 
       - name: Generate pinned Spanish General Roman labels
@@ -108,6 +103,31 @@ jobs:
             --input reports/product-release/build.json \
             --output reports/product-release/reconciliation-ledger.json
 
+      - name: Enforce product BUILD coverage gate
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const report = JSON.parse(fs.readFileSync('reports/product-release/build.json', 'utf8'));
+          if (report.calendarCoverage.falseEmptyCount !== 0) {
+            throw new Error(`Roman calendar has ${report.calendarCoverage.falseEmptyCount} empty day(s).`);
+          }
+          for (const locale of ['en', 'pt', 'es', 'fr', 'it']) {
+            const coverage = report.dailyLocaleCompleteness[locale];
+            if (coverage?.completeness !== 1) {
+              throw new Error(`${locale} public daily coverage is ${coverage?.localizedDays}/${coverage?.expectedDays}.`);
+            }
+          }
+          if (!report.portugalOfficial.available || report.portugalOfficial.coverageRatio !== 1) {
+            throw new Error(`Portugal official agenda coverage is ${report.portugalOfficial.coverageRatio}.`);
+          }
+          if (!report.productReadiness.launchReady) {
+            throw new Error(`Product BUILD is not launch-ready: ${report.productReadiness.blockers.join(' | ')}`);
+          }
+          console.log(`Calendar: ${report.calendarCoverage.coveredDays}/${report.calendarCoverage.expectedDays} days.`);
+          console.log('Public daily locale coverage: EN/PT/ES/FR/IT = 365/365.');
+          console.log(`Portugal official agenda: ${report.portugalOfficial.uniqueDates}/${report.calendarCoverage.expectedDays} days.`);
+          NODE
+
       - name: Create canonical Dropbox manifest bytes
         run: |
           node --input-type=module <<'NODE'
@@ -118,7 +138,7 @@ jobs:
 
       - name: Build D1 release package
         env:
-          DROPBOX_MANIFEST_PATH: /Santos do Dia/02_Dados_Eclesiasticos/06_Publicacao/roman-catholic/2026/${{ github.sha }}/manifest.json
+          DROPBOX_MANIFEST_PATH: /Santos do Dia/02_Dados_Eclesiasticos/06_Publicacao/roman-catholic/2026/${{ github.sha }}/run-${{ github.run_id }}-${{ github.run_attempt }}/manifest.json
         run: |
           node scripts/build/roman-catholic-d1-release.mjs \
             --input reports/product-release/build.json \
@@ -155,53 +175,29 @@ jobs:
           fs.writeFileSync('reports/product-release/validation.json', JSON.stringify(receipt, null, 2) + '\n');
           NODE
 
-      - name: Upload validated release artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: roman-catholic-product-release-${{ github.sha }}
-          retention-days: 14
-          if-no-files-found: error
-          path: |
-            reports/product-release/build.json
-            reports/product-release/manifest.json
-            reports/product-release/reconciliation-ledger.json
-            reports/product-release/release.json
-            reports/product-release/validation.json
-            reports/product-release/release.sql
+      - name: Bind validation receipt to pinned input and exact files
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import { createHash } from 'node:crypto';
+          const root='reports/product-release';
+          const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+          const validation=JSON.parse(fs.readFileSync(root+'/validation.json','utf8'));
+          const replay=JSON.parse(fs.readFileSync(root+'/source/replay-receipt.json','utf8'));
+          if (replay.freshAcquisition!==false || replay.productionApproved!==false || validation.productionApproved!==false) throw new Error('Invalid archive replay or release boundary.');
+          const fileSha256=Object.fromEntries(['manifest.json', 'reconciliation-ledger.json', 'release.json', 'release.sql', 'romcal-es-2026.json'].map(name=>[name,sha(fs.readFileSync(root+'/'+name))]));
+          Object.assign(validation,{archiveSha256:replay.archiveSha256,sourceSha256:replay.sha256,fileSha256,sourceRevision:process.env.GITHUB_SHA,stagingWorkflowRunId:Number(process.env.GITHUB_RUN_ID),stagingWorkflowAttempt:Number(process.env.GITHUB_RUN_ATTEMPT)});
+          fs.writeFileSync(root+'/validation.json',JSON.stringify(validation,null,2)+'\n');
+          NODE
 
-  archive-release-evidence:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: build-and-validate-release
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment: dropbox-archive
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Use Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          cache: npm
-
-      - name: Install locked dependencies
-        run: npm ci --include=optional
-
-      - name: Download validated release
-        uses: actions/download-artifact@v8
-        with:
-          name: roman-catholic-product-release-${{ github.sha }}
-          path: reports/product-release
-
-      - name: Archive canonical release evidence
+      - name: Archive validated package privately (receipt last)
         env:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
-          BASE: /Santos do Dia/02_Dados_Eclesiasticos/06_Publicacao/roman-catholic/2026/${{ github.sha }}
+          BASE: /Santos do Dia/02_Dados_Eclesiasticos/06_Publicacao/roman-catholic/2026/${{ github.sha }}/run-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
-          node scripts/dropbox/upload-exact-file.mjs --source reports/product-release/manifest.json --path "$BASE/manifest.json"
-          node scripts/dropbox/upload-exact-file.mjs --source reports/product-release/validation.json --path "$BASE/validation.json"
-          node scripts/dropbox/upload-exact-file.mjs --source reports/product-release/reconciliation-ledger.json --path "$BASE/reconciliation-ledger.json"
-          node scripts/dropbox/upload-exact-file.mjs --source reports/product-release/release.json --path "$BASE/release.json"
+          for f in manifest.json reconciliation-ledger.json release.json release.sql romcal-es-2026.json validation.json; do
+            node scripts/dropbox/upload-exact-file.mjs --immutable --source "reports/product-release/$f" --path "$BASE/$f"
+          done
+          echo "Source-backed staging validated and privately archived; no production authorization." >> "$GITHUB_STEP_SUMMARY"

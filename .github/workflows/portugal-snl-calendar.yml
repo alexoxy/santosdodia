@@ -1,14 +1,12 @@
 name: Portugal SNL calendar staging
 
 on:
-  workflow_run:
-    workflows: ['Prepare LitCal staging package']
-    types: [completed]
   workflow_dispatch:
   push:
     branches:
       - main
     paths:
+      - 'data/litcal-mirror/calendars/general/**'
       - 'scripts/calendar/restore-archived-portugal-snl.mjs'
       - 'scripts/calendar/replay-approved-portugal-snl.mjs'
       - 'scripts/calendar/normalize-portugal-snl-agenda.mjs'
@@ -41,7 +39,7 @@ concurrency:
 
 jobs:
   stage:
-    if: ${{ ((github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != 'pull_request') }}
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     environment: dropbox-archive
     runs-on: ubuntu-latest
     timeout-minutes: 20
