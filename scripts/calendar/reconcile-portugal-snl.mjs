@@ -244,6 +244,9 @@ export function loadGeneralRomanReference(mirrorRoot, years) {
 
 // Reviewed Portuguese memorial titles paired with their General Roman observance.
 const portugueseMemorialIds = new Map([
+  ['Santos Anjos da Guarda', 'GuardianAngels'],
+  ['Virgem santa Maria das Dores', 'OurLadyOfSorrows'],
+  ['Santa Maria, Mãe da Igreja', 'MaryMotherChurch'],
   ['Santos Basílio Magno e Gregório de Nazianzo, bispos e doutores da Igreja', 'StsBasilGreg'],
   ['Santos Carlos Lwanga e companheiros, mártires', 'StsCharlesLwanga'],
   ['S. Afonso Maria de Ligório, bispo e doutor da Igreja', 'StAlphonsusMariaDeLiguori'],
@@ -253,6 +256,12 @@ const portugueseMemorialIds = new Map([
   ['S. Josafat, bispo e mártir', 'StJosaphat'],
   ['S. Teresa do Menino Jesus, virgem e doutora da Igreja', 'StThereseChildJesus'],
   ['S. Tomás de Aquino, presbítero e doutor da Igreja', 'StThomasAquinas'],
+]);
+
+// These archived Pentecost Monday headings include the preceding seasonal rubric.
+const motherOfChurchHeadingHashes = new Set([
+  'baacaee222fdab6b37ead015dc4a2f61fca0c69a19cbef922488eaae2fc78f05',
+  '49b0e6ff0c8805c2ed36b5b9196b251a977b55a263fa53a3c28922dccd6b1814',
 ]);
 
 function candidateScore(snlEvent, candidate) {
@@ -269,7 +278,10 @@ function candidateScore(snlEvent, candidate) {
   if (structuralAlias > best.lexical) best = { sourceLabel:sourceLabels[0] ?? '', name:candidate.id, lexical:structuralAlias, basis:'same-date-structural-day-inheritance' };
   const distance = dateDistance(snlEvent.dateISO, candidate.dateISO); const sameDate = distance === 0;
   const sourceRank = snlRank(snlEvent); const ranksAgree = Boolean(sourceRank && candidate.rank && sourceRank === candidate.rank);
-  const sourceLabel = text(snlEvent.names?.pt?.value);
+  const heading = text(snlEvent.names?.pt?.value);
+  const marianTitle = 'Santa Maria, Mãe da Igreja';
+  const sourceLabel = motherOfChurchHeadingHashes.has(snlEvent.sourceRecordHash) && heading.endsWith(' ' + marianTitle)
+    ? marianTitle : heading;
   if (sameDate && sourceRank === 'memorial' && ranksAgree && portugueseMemorialIds.get(sourceLabel) === candidate.id) {
     best = { sourceLabel, name: candidate.id, lexical: 1, basis: 'reviewed-portuguese-memorial' };
   }

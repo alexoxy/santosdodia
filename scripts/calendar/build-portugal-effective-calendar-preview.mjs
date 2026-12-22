@@ -116,7 +116,9 @@ export function buildPortugalEffectiveCalendarPreview({ normalized, reconciliati
       pendingReviewRows += 1;
     }
 
-    const ptSourceLabel = clean(source.names?.pt?.value ?? item.sourceLabel);
+    const ptSourceLabel = clean(item.candidate?.matchingBasis === 'reviewed-portuguese-memorial'
+      && item.candidate.canonicalEventId === canonicalEventId
+      ? item.candidate.matchedSourceLabel : source.names?.pt?.value ?? item.sourceLabel);
     if (!ptSourceLabel) throw new Error(`${item.sourceOccurrenceId}: missing Portuguese SNL label.`);
     items.push({
       id: `effective-pt:${source.id}`,

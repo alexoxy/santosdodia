@@ -176,3 +176,10 @@ try {
 const unsafe=structuredClone(snlPackage); unsafe.run.publicationAllowed=true;
 assert.throws(()=>reconcilePortugalSnl({snlPackage:unsafe,generalRoman}),/staging-only/u);
 console.log('Portugal delta reduction and General Roman authority correction tests passed.');
+
+const marianTitle = 'Santa Maria, Mãe da Igreja';
+const monday = snl('pentecost-monday','2027-05-17','Segunda-feira da semana VII ' + marianTitle,'MO');
+monday.sourceRecordHash = 'baacaee222fdab6b37ead015dc4a2f61fca0c69a19cbef922488eaae2fc78f05';
+const mary = roman('MaryMotherChurch',monday.dateISO,'Mary, Mother of the Church','Memorial');
+assert.equal(agnesProposal(monday, mary).candidate.matchedSourceLabel, marianTitle);
+assert.notEqual(agnesProposal({...monday, sourceRecordHash:'changed'}, mary).candidate.matchingBasis, 'reviewed-portuguese-memorial');
