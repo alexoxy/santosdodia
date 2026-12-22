@@ -23,7 +23,8 @@ try {
   for (const row of records) {
     const day = baseline.daily.find(x => x.dateISO === row.dateISO);
     assert.equal(day.primary.canonicalEventId, row.eventId);
-    assert.equal(day.labels.pt.label, row.label);
+    if (row.displayLabel) assert.ok(row.label.toLocaleLowerCase('pt').endsWith(row.displayLabel.toLocaleLowerCase('pt')));
+    assert.equal(day.labels.pt.label, row.displayLabel ?? row.label);
     assert.equal(day.labels.pt.sourceRecordHash, row.sourceRecordHash);
     const matches = blocks.filter(b => b.split(/\r?\n/).includes('UID:' + row.sourceUid));
     assert.equal(matches.length, 1);
