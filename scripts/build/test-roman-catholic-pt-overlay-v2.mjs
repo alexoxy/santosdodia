@@ -90,6 +90,9 @@ const localizationReview = {
 };
 const mirrorPayload = (locale) => ({ events: mirrorBase.map((event) => ({ ...event, name: locale === 'fr' ? `FR ${event.name}` : locale === 'it' ? `IT ${event.name}` : event.name })) });
 const inputs = { effective, review, localizationReview, mirrorPayloads:{ en:mirrorPayload('en'), fr:mirrorPayload('fr'), it:mirrorPayload('it') }, romcalPayload:{ packageVersion:'test', pinnedSourceCommit:'test', english:romcalEnglish, spanish:romcalSpanish }, year:2026, sourceCommit:'fixture' };
+const stale = structuredClone(effective);
+stale.items.find(item => item.rank === 'weekday').rank = 'optional-memorial';
+assert.throws(() => buildPortugalOverlayV2({...inputs, effective:stale}), /inherited memorial has a weekday identity/);
 const result = buildPortugalOverlayV2(inputs);
 
 assert.equal(result.build, 'roman-catholic-pt-overlay-v2');

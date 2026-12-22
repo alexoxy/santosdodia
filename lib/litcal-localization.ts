@@ -14,6 +14,12 @@ const SEASONS:Record<string,Partial<Record<Locale,string>>>= {
 
 function canonical(value:string){return value.toLowerCase().trim().replace(/[_-]+/g,' ').replace(/\s+/g,' ')}
 function mapped(value:string|undefined,locale:Locale,table:Record<string,Partial<Record<Locale,string>>>){if(!value)return value;const key=canonical(value);return table[key]?.[locale]??(locale==='en'?value:undefined)}
+export function romanRankLabel(rank: string | undefined, locale: Locale): string | undefined {
+  if (!rank) return undefined;
+  const key = canonical(rank);
+  if (!Object.hasOwn(GRADES, key)) return undefined;
+  return locale === 'en' ? key : GRADES[key][locale];
+}
 function localizeArray(value:string|string[]|undefined,locale:Locale,table:Record<string,Partial<Record<Locale,string>>>):string|string[]|undefined{return Array.isArray(value)?value.map(item=>mapped(item,locale,table)).filter((item):item is string=>Boolean(item)):mapped(value,locale,table)}
 function names(name:string,locale:Locale):LocalizedText{return{en:name,[locale]:name} as LocalizedText}
 function localizeEvent(event:LitcalEvent,locale:Locale):LitcalEvent|undefined{

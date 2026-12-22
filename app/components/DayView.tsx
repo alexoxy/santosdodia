@@ -1,4 +1,5 @@
 "use client";
+import { romanRankLabel } from "../../lib/litcal-localization";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -9,6 +10,7 @@ import {
 import { validationStatusLabel } from "../../lib/claim-evidence";
 import {
   defaultReadyCalendarCountry,
+  isPublicCalendarSubscriptionReady,
   PUBLIC_CALENDAR_RUNTIME_VERSION,
 } from "../../lib/calendar-publication-readiness";
 import { getFeatureCopy } from "../../lib/feature-copy";
@@ -25,7 +27,6 @@ import {
 import { getPublicObservancesForDate } from "../../lib/public-observances";
 import type { TodayEditorial } from "../../lib/public-today";
 import { getExistingProfileId, isRuntimePersonProfileEligible } from "../../lib/runtime-profile-link";
-import AddToCalendar from "./AddToCalendar";
 import CandleButton from "./CandleButton";
 import TraditionTag from "./TraditionTag";
 import { useLanguage, type ChurchPreference } from "./LanguageProvider";
@@ -76,11 +77,12 @@ export default function DayView({
   initialTradition?: ChurchPreference;
   initialCountry?: string;
 }) {
-  const { locale, copy, church } = useLanguage();
+  const { locale, copy, church, country, calendarRegion, contextReady } = useLanguage();
   const feature = getFeatureCopy(locale);
   const valid = isValidDateISO(dateISO);
   const tradition = church === "all" ? undefined : church;
-  const calendarCountry = defaultReadyCalendarCountry(church);
+  const region = calendarRegion ?? country ?? defaultReadyCalendarCountry(church);
+  const calendarCountry = region === "GLOBAL" ? undefined : region;
   const fallback = useMemo(
     () => (valid ? getPublicObservancesForDate(dateISO, locale, {
       tradition,
@@ -88,13 +90,13 @@ export default function DayView({
     }) : []),
     [valid, dateISO, locale, tradition, calendarCountry],
   );
-  const initialContextKey = `${dateISO}|${initialLocale ?? locale}|${initialTradition ?? church}|${initialCountry ?? calendarCountry ?? ""}`;
+  const initialContextKey = `${dateISO}|${initialLocale ?? locale}|${initialTradition ?? church}|${(initialItems ? initialCountry : calendarCountry) ?? ""}`;
   const [items, setItems] = useState<Observance[]>(initialItems ?? fallback);
   const [editorial, setEditorial] = useState<TodayEditorial | null>(initialEditorial ?? null);
   const [activeContextKey, setActiveContextKey] = useState(initialContextKey);
   const [loading, setLoading] = useState(false);
   useEffect(() => {
-    if (!valid) return;
+    if (!valid || !contextReady) return;
     const controller = new AbortController();
     const params = new URLSearchParams({
       date: dateISO,
@@ -138,7 +140,7 @@ export default function DayView({
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [valid, dateISO, locale, church, tradition, calendarCountry, fallback, activeContextKey]);
+  }, [valid, contextReady, dateISO, locale, church, tradition, calendarCountry, fallback, activeContextKey]);
   if (!valid)
     return (
       <section className="message-card">
@@ -205,7 +207,8 @@ export default function DayView({
                       {item.traditions.map((value) => (
                         <TraditionTag key={value} tradition={value} />
                       ))}
-                      <span>{copy[item.category]}</span>
+                      <span>{(item.traditions.length === 1 && item.traditions[0] === "roman-catholic"
+                        ? romanRankLabel(item.rankCode, locale) : undefined) ?? copy[item.category]}</span>
                       <span>
                         {displayCalendarSystem(item.calendarSystem, locale)}
                       </span>
@@ -250,7 +253,7 @@ export default function DayView({
           <p>{editorial.lead}</p>
           <p>{editorial.context}</p>
           <Link className="text-link" href={editorial.href}>
-            {annual.annualLink} →
+            {editorial.linkLabel ?? annual.annualLink} →
           </Link>
         </aside>
       ) : mode === "dated" && editorial?.kind === "profile" ? (
@@ -263,17 +266,13 @@ export default function DayView({
           </Link>
         </aside>
       ) : null}
-      <section className="subscription-strip">
-        <div>
-          <span className="eyebrow">ICS · Google · Apple · Outlook</span>
-          <h2>{copy.addCalendar}</h2>
-        </div>
-        <AddToCalendar
-          feedPath={`/api/ical/${church === "all" ? "all" : church}?locale=${locale}${calendarCountry ? `&country=${calendarCountry}` : ""}`}
-          title={`${copy.observancesOn} ${label}`}
-          dateISO={dateISO}
-        />
-      </section>
+      {calendarCountry && isPublicCalendarSubscriptionReady(church, calendarCountry) && (
+        <section className="subscription-strip">
+          <Link className="btn btn-primary" href={`/calendar/subscribe?tradition=${encodeURIComponent(church)}&country=${encodeURIComponent(calendarCountry)}`}>
+            {locale === "pt" ? "Subscrever calendário · atualiza-se automaticamente" : copy.addCalendar}
+          </Link>
+        </section>
+      )}
     </div>
   );
 }

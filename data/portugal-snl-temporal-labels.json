@@ -1,0 +1,145 @@
+{
+  "records": [
+    {
+      "dateISO": "2026-04-03",
+      "eventId": "rc:GoodFri",
+      "occurrenceId": "occurrence:2026-04-03:good-friday:roman-catholic:pt",
+      "label": "SEXTA-FEIRA DA PAIXÃO DO SENHOR",
+      "rank": null,
+      "sourceRank": null,
+      "url": "https://www.liturgia.pt/liturgiadiaria/dia.php?data=2026-4-3"
+    },
+    {
+      "dateISO": "2027-01-10",
+      "eventId": "rc:BaptismLord",
+      "occurrenceId": "occurrence:2027-01-10:baptism-of-the-lord:roman-catholic:pt",
+      "label": "Domingo: Batismo do Senhor",
+      "rank": "feast",
+      "sourceRank": null,
+      "url": "https://www.liturgia.pt/agenda/agenda.ics",
+      "sourceRecordHash": "18a27664f85885a800d41cd9237c1ba3504645535be908af44d048e316e28a90",
+      "sourceUid": "diretorio-2027-v4-9@liturgia.pt"
+    },
+    {
+      "dateISO": "2027-02-10",
+      "eventId": "rc:AshWednesday",
+      "occurrenceId": "occurrence:2027-02-10:ash-wednesday:roman-catholic:pt",
+      "label": "QUARTA-FEIRA DE CINZAS",
+      "rank": null,
+      "sourceRank": null,
+      "url": "https://www.liturgia.pt/agenda/agenda.ics",
+      "sourceRecordHash": "3edda4d2a51128444ee1aa8c73fe3e6a940f6709b6e5e195e3240e7396272afb",
+      "sourceUid": "diretorio-2027-v4-40@liturgia.pt"
+    },
+    {
+      "dateISO": "2027-02-14",
+      "eventId": "rc:Lent1",
+      "occurrenceId": "occurrence:2027-02-14:first-sunday-of-lent:roman-catholic:pt",
+      "label": "DOMINGO I DA QUARESMA",
+      "rank": null,
+      "sourceRank": null,
+      "url": "https://www.liturgia.pt/agenda/agenda.ics",
+      "sourceRecordHash": "bba8defbccf0569ce3c4e9ab536c9f2603d3babc549357c127cba72721bd89f7",
+      "sourceUid": "diretorio-2027-v4-44@liturgia.pt"
+    },
+    {
+      "dateISO": "2027-03-21",
+      "eventId": "rc:PalmSun",
+      "occurrenceId": "occurrence:2027-03-21:palm-sunday:roman-catholic:pt",
+      "label": "DOMINGO DE RAMOS NA PAIXÃO DO SENHOR",
+      "rank": null,
+      "sourceRank": null,
+      "url": "https://www.liturgia.pt/agenda/agenda.ics",
+      "sourceRecordHash": "960484223714573d5bc6efcb94fcbc42761dcc6619071d6304a1ced3fba218ca",
+      "sourceUid": "diretorio-2027-v4-79@liturgia.pt"
+    },
+    {
+      "dateISO": "2027-03-26",
+      "eventId": "rc:GoodFri",
+      "occurrenceId": "occurrence:2027-03-26:good-friday:roman-catholic:pt",
+      "label": "SEXTA-FEIRA DA PAIXÃO DO SENHOR",
+      "rank": null,
+      "sourceRank": null,
+      "url": "https://www.liturgia.pt/agenda/agenda.ics",
+      "sourceRecordHash": "a28f62958978c57346ab437788d0454e86aa79bc16effa2593cad5b6da4ccdf0",
+      "sourceUid": "diretorio-2027-v4-85@liturgia.pt"
+    },
+    {
+      "dateISO": "2027-03-28",
+      "eventId": "rc:Easter",
+      "occurrenceId": "occurrence:2027-03-28:easter-sunday:roman-catholic:pt",
+      "label": "DOMINGO DE PÁSCOA",
+      "rank": null,
+      "sourceRank": null,
+      "url": "https://www.liturgia.pt/agenda/agenda.ics",
+      "sourceRecordHash": "04b073f69149c004dc411eb0efe3a328a4b7a63e3c0787816200691e0c1b5da3",
+      "sourceUid": "diretorio-2027-v4-87@liturgia.pt"
+    },
+    {
+      "dateISO": "2027-05-16",
+      "eventId": "rc:Pentecost",
+      "occurrenceId": "occurrence:2027-05-16:pentecost:roman-catholic:pt",
+      "label": "DOMINGO DE PENTECOSTES",
+      "rank": "solemnity",
+      "sourceRank": null,
+      "url": "https://www.liturgia.pt/agenda/agenda.ics",
+      "sourceRecordHash": "f4770ebf9a901c6a25ef5ec673b176e5d0c971cd12e667c052bbd38b18a446cb",
+      "sourceUid": "diretorio-2027-v4-138@liturgia.pt"
+    },
+    {
+      "dateISO": "2027-05-23",
+      "eventId": "rc:Trinity",
+      "occurrenceId": "occurrence:2027-05-23:trinity-sunday:roman-catholic:pt",
+      "label": "SANTÍSSIMA TRINDADE",
+      "rank": "solemnity",
+      "sourceRank": null,
+      "url": "https://www.liturgia.pt/agenda/agenda.ics",
+      "sourceRecordHash": "e14e784bbde2fd8a6ece1df7410f51f081e354208e2711b93df3a71d39d1b973",
+      "sourceUid": "diretorio-2027-v4-145@liturgia.pt"
+    },
+    {
+      "dateISO": "2027-05-27",
+      "eventId": "rc:CorpusChristi",
+      "occurrenceId": "occurrence:2027-05-27:corpus-christi:roman-catholic:pt",
+      "label": "SANTÍSSIMO CORPO E SANGUE DE CRISTO",
+      "rank": "solemnity",
+      "sourceRank": null,
+      "url": "https://www.liturgia.pt/agenda/agenda.ics",
+      "sourceRecordHash": "e8c2f5820ea07bb5fb0fc2bfb26b752ff401416b674a860dcda7508d65a73fb7",
+      "sourceUid": "diretorio-2027-v4-149@liturgia.pt"
+    },
+    {
+      "dateISO": "2027-06-04",
+      "eventId": "rc:SacredHeart",
+      "occurrenceId": "occurrence:2027-06-04:sacred-heart:roman-catholic:pt",
+      "label": "SAGRADO CORAÇÃO DE JESUS",
+      "rank": "solemnity",
+      "sourceRank": null,
+      "url": "https://www.liturgia.pt/agenda/agenda.ics",
+      "sourceRecordHash": "d87ec919f47289ef8912ebaa19d4d16fc92a973f1327aec92d440786099ebe60",
+      "sourceUid": "diretorio-2027-v4-157@liturgia.pt"
+    },
+    {
+      "dateISO": "2027-11-21",
+      "eventId": "rc:ChristKing",
+      "occurrenceId": "occurrence:2027-11-21:christ-the-king:roman-catholic:pt",
+      "label": "NOSSO SENHOR JESUS CRISTO, REI DO UNIVERSO",
+      "rank": "solemnity",
+      "sourceRank": null,
+      "url": "https://www.liturgia.pt/agenda/agenda.ics",
+      "sourceRecordHash": "894542622efc38f14ba57577aa1a8f9e5f4c0fff66c33860f2f42a4b7e62cd0d",
+      "sourceUid": "diretorio-2027-v4-330@liturgia.pt"
+    },
+    {
+      "dateISO": "2027-12-14",
+      "eventId": "rc:StJohnCross",
+      "occurrenceId": "diretorio-2027-v4-354@liturgia.pt",
+      "label": "S. João da Cruz, presbítero e doutor da Igreja",
+      "rank": "memorial",
+      "sourceRank": "MO",
+      "url": "https://www.liturgia.pt/agenda/agenda.ics",
+      "sourceRecordHash": "ce1fc90572c01df2a4ccf7f1fd0f3be54c87f16f503ed1e4723149826b8c7197",
+      "sourceUid": "diretorio-2027-v4-354@liturgia.pt"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "jurisdiction": "pt",
+  "sourceUrl": "https://www.liturgia.pt/agenda/agenda.ics",
+  "ruleUrl": "https://www.liturgia.pt/documentos/dias_lit.php",
+  "decisions": [
+    {
+      "dateISO": "2026-01-25",
+      "curatedId": "conversion-paul",
+      "eventId": "rc:OrdSunday3",
+      "rank": "feast",
+      "precedenceLevel": 6,
+      "sourceOccurrenceId": "snl-pt-2026-01-25-7b9ba81a63ab58bf65164daf",
+      "sourceRecordHash": "9f460e6b7227caff8e6ce3bfc6a2e3a8ad9696e7f09023669d5b5fa1113810f1",
+      "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhCkH3UA",
+      "sundayTitle": "DOMINGO III DO TEMPO COMUM"
+    },
+    {
+      "dateISO": "2026-07-26",
+      "curatedId": "anne-joachim",
+      "eventId": "rc:OrdSunday17",
+      "rank": "feast",
+      "precedenceLevel": 6,
+      "sourceOccurrenceId": "snl-pt-2026-07-26-3b9688ca2781849951c45160",
+      "sourceRecordHash": "de363a7b73d4f63b960b17013ac0d66108e8117c3ae29b63b2abcac47c2ba707",
+      "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhBkNnUA",
+      "sundayTitle": "DOMINGO XVII DO TEMPO COMUM"
+    },
+    {
+      "dateISO": "2026-10-04",
+      "curatedId": "francis-assisi",
+      "eventId": "rc:OrdSunday27",
+      "rank": "feast",
+      "precedenceLevel": 6,
+      "sourceOccurrenceId": "snl-pt-2026-10-04-f3998ffc4a0038ef20128e25",
+      "sourceRecordHash": "b2b1c59bc9f9ca90f9e521a9aa614f1cf3e7f1aa22ac6ec14efd373e32bef468",
+      "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhAkP3UA",
+      "sundayTitle": "DOMINGO XXVII DO TEMPO COMUM"
+    },
+    {
+      "dateISO": "2026-10-18",
+      "curatedId": "luke-evangelist",
+      "eventId": "rc:OrdSunday29",
+      "rank": "feast",
+      "precedenceLevel": 6,
+      "sourceOccurrenceId": "snl-pt-2026-10-18-f132bb4b924b6280b3c7726c",
+      "sourceRecordHash": "9903a80dbc2d590c241e35523ad08ec50024b665fe081b24243c746c1b061f48",
+      "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhDkQHUA",
+      "sundayTitle": "DOMINGO XXIX DO TEMPO COMUM"
+    },
+    {
+      "dateISO": "2026-12-06",
+      "curatedId": "nicholas",
+      "eventId": "rc:Advent2",
+      "rank": "solemnity",
+      "precedenceLevel": 2,
+      "sourceOccurrenceId": "snl-pt-2026-12-06-a872ac66065ab31dd440813e",
+      "sourceRecordHash": "7baba7b6211d91be1673d27d2f98e5d4670da8ce378455de25f8d0067740ea91",
+      "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhAER3UA",
+      "sundayTitle": "DOMINGO II DO ADVENTO"
+    }
+  ]
+}

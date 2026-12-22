@@ -23,6 +23,7 @@ function roman(id,dateISO,name,grade=null) {
 }
 
 const snlPackage={run:{publicationAllowed:false,promotionAllowed:false},events:[
+  snl('anthony-egypt','2026-01-17','S. Antão, abade','MO'),
   snl('peter-paul','2026-06-29','Santos Pedro e Paulo, apóstolos','SOLENIDADE'),
   snl('teresa-rank','2026-10-15','S. Teresa de Ávila','SOLENIDADE'),
   snl('immaculate','2026-12-09','Imaculada Conceição da Virgem Santa Maria','SOLENIDADE'),
@@ -46,6 +47,7 @@ const snlPackage={run:{publicationAllowed:false,promotionAllowed:false},events:[
   snl('elizabeth-hungary','2026-11-17','S. Isabel da Hungria','MO'),
 ]};
 const generalRoman=[
+  roman('StAnthonyEgypt','2026-01-17','Saint Anthony, Abbot','Memorial'),
   roman('StsPeterPaulApostles','2026-06-29','Saints Peter and Paul, Apostles','Solemnity'),
   roman('StTeresaAvila','2026-10-15','Saint Teresa of Avila','Feast'),
   roman('ImmaculateConception','2026-12-08','Immaculate Conception of the Blessed Virgin Mary','Solemnity'),
@@ -88,13 +90,31 @@ assert.equal(byId('peter-paul').candidate.canonicalEventId,'rc:StsPeterPaulApost
 assert.equal(byId('teresa-rank').disposition,'rank-delta-review');
 assert.equal(byId('immaculate').disposition,'transfer-candidate-review');
 assert.equal(byId('immaculate').candidate.dateDistanceDays,1);
-assert.equal(byId('proper').disposition,'structural-review');
+assert.equal(byId('proper').disposition,'portugal-proper-or-unmatched');
+assert.equal(byId('proper').candidate,null);
+const named = snl('named','2026-07-01','B. Exemplo Português','');
+named.sourceFacts.primaryObservance = {rank:'optional-memorial'};
+named.sourceFacts.dayLabel = 'Quarta-feira da semana XIII';
+const namedResult = reconcilePortugalSnl({snlPackage:{...snlPackage,events:[named]},generalRoman});
+assert.equal(namedResult.items[0].candidate,null);
+assert.equal(namedResult.items[0].disposition,'portugal-proper-or-unmatched');
 assert.equal(byId('ambiguous').disposition,'ambiguous-review');
 assert.equal(byId('juan-diego').disposition,'canonical-link-proposal');
 assert.equal(byId('juan-diego').candidate.generalRomanId,'JuanDiego');
 assert.equal(byId('saturday-mary').candidate.generalRomanId,'SatMemBVM3');
 assert.equal(byId('saturday-mary').candidate.matchingBasis,'reviewed-semantic-alias');
 assert.equal(byId('anthony-lisbon').candidate.generalRomanId,'StAnthonyPadua');
+assert.equal(byId('anthony-egypt').candidate.generalRomanId,'StAnthonyEgypt');
+assert.equal(byId('anthony-egypt').disposition,'canonical-link-proposal');
+
+const agnes = snl('agnes','2026-01-21','S. Inês, virgem e mártir','MO');
+const agnesRome = roman('StAgnes','2026-01-21','Saint Agnes, Virgin and Martyr','Memorial');
+function agnesProposal(event, reference) {
+  return reconcilePortugalSnl({snlPackage:{run:snlPackage.run,events:[event]},generalRoman:[reference]}).items[0];
+}
+assert.equal(agnesProposal(agnes, agnesRome).candidate.matchingBasis, 'reviewed-portuguese-memorial');
+assert.notEqual(agnesProposal({...agnes,dateISO:'2026-01-22'}, agnesRome).candidate?.matchingBasis, 'reviewed-portuguese-memorial');
+assert.notEqual(agnesProposal(agnes, {...agnesRome,rank:'feast'}).candidate?.matchingBasis, 'reviewed-portuguese-memorial');
 assert.equal(byId('anthony-lisbon').disposition,'rank-delta-review');
 assert.equal(byId('hilary').candidate.generalRomanId,'StHilaryPoitiers');
 
@@ -156,3 +176,10 @@ try {
 const unsafe=structuredClone(snlPackage); unsafe.run.publicationAllowed=true;
 assert.throws(()=>reconcilePortugalSnl({snlPackage:unsafe,generalRoman}),/staging-only/u);
 console.log('Portugal delta reduction and General Roman authority correction tests passed.');
+
+const marianTitle = 'Santa Maria, Mãe da Igreja';
+const monday = snl('pentecost-monday','2027-05-17','Segunda-feira da semana VII ' + marianTitle,'MO');
+monday.sourceRecordHash = 'baacaee222fdab6b37ead015dc4a2f61fca0c69a19cbef922488eaae2fc78f05';
+const mary = roman('MaryMotherChurch',monday.dateISO,'Mary, Mother of the Church','Memorial');
+assert.equal(agnesProposal(monday, mary).candidate.matchedSourceLabel, marianTitle);
+assert.notEqual(agnesProposal({...monday, sourceRecordHash:'changed'}, mary).candidate.matchingBasis, 'reviewed-portuguese-memorial');

@@ -1,0 +1,92 @@
+[
+  {
+    "canonicalEventId": "rc-pt:FiveWoundsLord",
+    "dateISO": "2026-02-07",
+    "decisionId": "pt-2026-five-wounds",
+    "labels": {
+      "pt": {
+        "label": "As Cinco Chagas do Senhor",
+        "source": "portugal-national-liturgy-secretariat",
+        "translationStatus": "source",
+        "sourceLocale": "pt"
+      },
+      "en": {
+        "label": "The Five Wounds of the Lord",
+        "source": "santosdia-reviewed-calendar-localization",
+        "translationStatus": "reviewed",
+        "sourceLocale": "pt"
+      },
+      "es": {
+        "label": "Las Cinco Llagas del Señor",
+        "source": "santosdia-reviewed-calendar-localization",
+        "translationStatus": "reviewed",
+        "sourceLocale": "pt"
+      },
+      "fr": {
+        "label": "Les Cinq Plaies du Seigneur",
+        "source": "santosdia-reviewed-calendar-localization",
+        "translationStatus": "reviewed",
+        "sourceLocale": "pt"
+      },
+      "it": {
+        "label": "Le Cinque Piaghe del Signore",
+        "source": "santosdia-reviewed-calendar-localization",
+        "translationStatus": "reviewed",
+        "sourceLocale": "pt"
+      }
+    },
+    "rank": "feast",
+    "category": "feast",
+    "sourceOccurrenceId": "snl-pt-2026-02-07-2a9293a5d084c74416c63b3d",
+    "sourceRecordHash": "8826d3fd33d5dfc3fbaa795a612615a07616508913085486b4ffdc5814fe70f6",
+    "referenceHashes": [
+      "7f100de4599a871b8056e2a203294fcb61dac97cc2ba4af0595220861b812f55",
+      "c7cfcc7eb925b8a41423a7eb82f733c21a402a715e7ba1dfc637d05b9a762c03"
+    ]
+  },
+  {
+    "canonicalEventId": "rc-pt:StBartholomewMartyrs",
+    "dateISO": "2026-07-18",
+    "decisionId": "pt-2026-bartholomew-martyrs",
+    "labels": {
+      "pt": {
+        "label": "São Bartolomeu dos Mártires, bispo",
+        "source": "portugal-national-liturgy-secretariat",
+        "translationStatus": "source",
+        "sourceLocale": "pt"
+      },
+      "en": {
+        "label": "Saint Bartholomew of the Martyrs, Bishop",
+        "source": "santosdia-reviewed-calendar-localization",
+        "translationStatus": "reviewed",
+        "sourceLocale": "pt"
+      },
+      "es": {
+        "label": "San Bartolomé de los Mártires, obispo",
+        "source": "santosdia-reviewed-calendar-localization",
+        "translationStatus": "reviewed",
+        "sourceLocale": "pt"
+      },
+      "fr": {
+        "label": "Saint Barthélemy des Martyrs, évêque",
+        "source": "santosdia-reviewed-calendar-localization",
+        "translationStatus": "reviewed",
+        "sourceLocale": "pt"
+      },
+      "it": {
+        "label": "San Bartolomeo dei Martiri, vescovo",
+        "source": "santosdia-reviewed-calendar-localization",
+        "translationStatus": "reviewed",
+        "sourceLocale": "pt"
+      }
+    },
+    "rank": "memorial",
+    "category": "saint",
+    "sourceOccurrenceId": "snl-pt-2026-07-18-ccacba590c9ed3518afb6ae0",
+    "sourceRecordHash": "b923dfdd33921435eacc244f3e5b8bc1e54e5b53bbb81a6d0dd47b88656e4382",
+    "referenceHashes": [
+      "58ab6749b11f9e1c50f5220731e20dddb0781d12b545d800accd1663afa5ff94",
+      "73deb5d588e8f031d9929117a4eb1538f5aa2f187d2d5e80ca7a9b37b6bcef83"
+    ]
+  }
+]

@@ -17,6 +17,7 @@ export type TodayEditorial =
       kind: 'date';
       eyebrow: string;
       title: string;
+      linkLabel?: string;
       lead: string;
       context: string;
       href: string;
@@ -48,6 +49,38 @@ export type PublicTodayPayload = {
     d1: PublicCalendarRuntimeMeta['d1'];
     generatedAt: string;
   };
+};
+
+const portugueseAdventNotes: Readonly<Record<string, {
+  observanceId: string;
+  title: string;
+  lead: string;
+  context: string;
+} | undefined>> = {
+  '2026-12-21': {
+    observanceId: 'rc:AdventWeekdayDec21',
+    title: 'O Advento e a memória de São Pedro Canísio',
+    lead: 'Em Portugal, a celebração principal é a féria da quarta semana do Advento.',
+    context: 'O Diretório permite também recordar São Pedro Canísio, presbítero e doutor da Igreja.',
+  },
+  '2026-12-22': {
+    observanceId: 'rc:AdventWeekdayDec22',
+    title: 'Uma data própria da Ordem dos Pregadores',
+    lead: 'A celebração nacional é a féria do Advento.',
+    context: 'A Ordem dos Pregadores assinala, no seu próprio âmbito, o aniversário da aprovação da Ordem em 1216.',
+  },
+  '2026-12-23': {
+    observanceId: 'rc:AdventWeekdayDec23',
+    title: 'O Advento e a memória de São João de Kenty',
+    lead: 'O Diretório português indica a féria do Advento como celebração principal.',
+    context: 'Permite também a memória de São João de Kenty, presbítero.',
+  },
+  '2026-12-24': {
+    observanceId: 'rc:AdventWeekdayDec24',
+    title: '24 de dezembro, do Advento à vigília de Natal',
+    lead: 'Na manhã de 24 de dezembro, a liturgia portuguesa conserva a féria do Advento.',
+    context: 'À tarde celebra-se a Missa da Vigília do Natal. O Diretório distingue estes dois momentos do mesmo dia civil.',
+  },
 };
 
 export async function buildPublicToday(options: {
@@ -86,8 +119,23 @@ export async function buildPublicToday(options: {
     .filter((item) => Boolean(item.name));
 
   const annual = getAnnualDateEditorial(options.date.slice(5), options.locale);
+  const note = portugueseAdventNotes[options.date];
   let editorial: TodayEditorial | null = null;
   if (
+    note && options.locale === 'pt' &&
+    filters.country === 'PT' && filters.tradition === 'roman-catholic' &&
+    data.some((item) => item.id === note.observanceId)
+  ) {
+    editorial = {
+      kind: 'date',
+      eyebrow: 'Calendário católico em Portugal',
+      title: note.title,
+      lead: note.lead,
+      context: note.context,
+      href: `https://mail.liturgia.pt/liturgiadiaria/dia.php?data=${options.date}`,
+      linkLabel: 'Consultar o Diretório do Secretariado Nacional de Liturgia',
+    };
+  } else if (
     annual &&
     annual.observanceIds.some((id) => runtime.items.some((item) => item.id === id))
   ) {

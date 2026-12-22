@@ -105,6 +105,8 @@ function romanNumeralToInt(value) {
 function reviewedSemanticAliasScore(sourceLabel, candidateId) {
   const source = ascii(sourceLabel);
   if (/santa maria no sabado/u.test(source) && /^SatMemBVM/u.test(candidateId)) return 1;
+  // SNL (17 January 2026) and Vatican News identify the Egyptian abbot.
+  if (source === 's. antao, abade' && candidateId === 'StAnthonyEgypt') return 1;
   if (/antonio de lisboa/u.test(source) && candidateId === 'StAnthonyPadua') return 1;
   if (/fatima/u.test(source) && candidateId === 'OurLadyOfFatima') return 0.98;
   if (/nascimento.*joao.*batista/u.test(source) && candidateId === 'NativityJohnBaptist') return 1;
@@ -171,7 +173,14 @@ function structuralDayScore(snlEvent, candidate) {
   if (candidate.rank !== 'weekday' || candidate.dateISO !== snlEvent.dateISO) return 0;
   return isStructuralDayLabel(snlEvent.names?.pt?.value ?? '') ? 1 : 0;
 }
+function isMemorial(rank) {
+  return rank === 'optional-memorial' || rank === 'memorial';
+}
+export function memorialCannotInheritWeekday(sourceRank, candidateRank) {
+  return isMemorial(sourceRank) && candidateRank === 'weekday';
+}
 function eventSourceLabels(event) {
+  if (isMemorial(snlRank(event))) return [text(event.names?.pt?.value)].filter(Boolean);
   return [...new Set([event.names?.pt?.value, event.sourceFacts?.dayLabel].map(text).filter(Boolean))];
 }
 function dateDistance(left, right) {
@@ -179,6 +188,7 @@ function dateDistance(left, right) {
   return Math.round(Math.abs(a - b) / 86_400_000);
 }
 function snlRank(event) {
+  if (event?.sourceFacts?.primaryObservance) return event.sourceFacts.primaryObservance.rank ?? null;
   const joined = `${text(event?.names?.pt?.value)}\n${text(event?.sourceFacts?.description)}`.toUpperCase();
   if (/SOLENIDADE/u.test(joined)) return 'solemnity';
   if (/\bFESTA\b/u.test(joined)) return 'feast';
@@ -232,6 +242,28 @@ export function loadGeneralRomanReference(mirrorRoot, years) {
   return [...byId.values()].sort((a,b)=>a.dateISO.localeCompare(b.dateISO)||a.id.localeCompare(b.id));
 }
 
+// Reviewed Portuguese memorial titles paired with their General Roman observance.
+const portugueseMemorialIds = new Map([
+  ['Santos Anjos da Guarda', 'GuardianAngels'],
+  ['Virgem santa Maria das Dores', 'OurLadyOfSorrows'],
+  ['Santa Maria, Mãe da Igreja', 'MaryMotherChurch'],
+  ['Santos Basílio Magno e Gregório de Nazianzo, bispos e doutores da Igreja', 'StsBasilGreg'],
+  ['Santos Carlos Lwanga e companheiros, mártires', 'StsCharlesLwanga'],
+  ['S. Afonso Maria de Ligório, bispo e doutor da Igreja', 'StAlphonsusMariaDeLiguori'],
+  ['S. Carlos Borromeu, bispo', 'StCharlesBorromeo'],
+  ['S. Inês, virgem e mártir', 'StAgnes'],
+  ['S. Leão Magno, papa e doutor da Igreja', 'StLeoGreat'],
+  ['S. Josafat, bispo e mártir', 'StJosaphat'],
+  ['S. Teresa do Menino Jesus, virgem e doutora da Igreja', 'StThereseChildJesus'],
+  ['S. Tomás de Aquino, presbítero e doutor da Igreja', 'StThomasAquinas'],
+]);
+
+// These archived Pentecost Monday headings include the preceding seasonal rubric.
+const motherOfChurchHeadingHashes = new Set([
+  'baacaee222fdab6b37ead015dc4a2f61fca0c69a19cbef922488eaae2fc78f05',
+  '49b0e6ff0c8805c2ed36b5b9196b251a977b55a263fa53a3c28922dccd6b1814',
+]);
+
 function candidateScore(snlEvent, candidate) {
   const sourceLabels = eventSourceLabels(snlEvent);
   const comparisons = sourceLabels.flatMap((sourceLabel) => [candidate.id, candidate.canonicalEventId, ...Object.values(candidate.names ?? {})]
@@ -246,6 +278,13 @@ function candidateScore(snlEvent, candidate) {
   if (structuralAlias > best.lexical) best = { sourceLabel:sourceLabels[0] ?? '', name:candidate.id, lexical:structuralAlias, basis:'same-date-structural-day-inheritance' };
   const distance = dateDistance(snlEvent.dateISO, candidate.dateISO); const sameDate = distance === 0;
   const sourceRank = snlRank(snlEvent); const ranksAgree = Boolean(sourceRank && candidate.rank && sourceRank === candidate.rank);
+  const heading = text(snlEvent.names?.pt?.value);
+  const marianTitle = 'Santa Maria, Mãe da Igreja';
+  const sourceLabel = motherOfChurchHeadingHashes.has(snlEvent.sourceRecordHash) && heading.endsWith(' ' + marianTitle)
+    ? marianTitle : heading;
+  if (sameDate && sourceRank === 'memorial' && ranksAgree && portugueseMemorialIds.get(sourceLabel) === candidate.id) {
+    best = { sourceLabel, name: candidate.id, lexical: 1, basis: 'reviewed-portuguese-memorial' };
+  }
   const score = Math.min(1, best.lexical * 0.78 + (sameDate ? 0.18 : Math.max(0, 0.12 - distance * 0.015)) + (ranksAgree ? 0.04 : 0));
   return {
     canonicalEventId:candidate.canonicalEventId, generalRomanId:candidate.id, generalRomanDateISO:candidate.dateISO,
@@ -260,13 +299,14 @@ export function reconcilePortugalSnl({ snlPackage, generalRoman }) {
   if (snlPackage?.run?.publicationAllowed !== false || snlPackage?.run?.promotionAllowed !== false) throw new Error('Portugal reconciliation requires a staging-only SNL package.');
   const sourceEvents = Array.isArray(snlPackage?.events) ? snlPackage.events : []; const output = [];
   for (const event of sourceEvents) {
-    const sameYear = generalRoman.filter((candidate)=>candidate.dateISO.slice(0,4)===event.dateISO.slice(0,4));
+    const sourceRank = snlRank(event);
+    const sameYear = generalRoman.filter(candidate => candidate.dateISO.slice(0,4) === event.dateISO.slice(0,4)
+      && !memorialCannotInheritWeekday(sourceRank, candidate.rank));
     const sameDate = sameYear.filter((candidate)=>candidate.dateISO===event.dateISO);
     const nearby = sameYear.filter((candidate)=>dateDistance(candidate.dateISO,event.dateISO)<=14);
     const sameDateScores = sameDate.map((candidate)=>candidateScore(event,candidate)).sort((a,b)=>b.score-a.score);
     const nearbyScores = nearby.map((candidate)=>candidateScore(event,candidate)).sort((a,b)=>b.lexicalScore-a.lexicalScore||a.dateDistanceDays-b.dateDistanceDays);
     const best=sameDateScores[0]??null, second=sameDateScores[1]??null;
-    const sourceRank=snlRank(event);
     const structuralSource=isStructuralDayLabel(event.names?.pt?.value ?? '');
     const transfer=nearbyScores.find((item)=>!item.sameDate&&item.lexicalScore>=0.78&&item.dateDistanceDays<=7);
     const strongSameDate=best && best.lexicalScore>=0.72 && (!second || best.score-second.score>=0.1);
@@ -310,7 +350,7 @@ export function reconcilePortugalSnl({ snlPackage, generalRoman }) {
         ? 'official-high-precedence-portugal-observance-differs-from-general-same-date-event'
         : 'general-high-precedence-event-is-absent-from-portugal-date';
       candidate=highSameDate[0] ?? best;
-    } else if (sameDate.length===1) {
+    } else if (sameDate.length===1 && !isMemorial(sourceRank)) {
       disposition='structural-review';
       reason='single-general-roman-event-on-date-without-semantic-proof';
       candidate=sameDateScores[0];

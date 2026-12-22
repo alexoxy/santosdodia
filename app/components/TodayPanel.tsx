@@ -1,4 +1,5 @@
 "use client";
+import { romanRankLabel } from "../../lib/litcal-localization";
 import { useEffect, useMemo, useState } from "react";
 import {
   traditionClass,
@@ -7,6 +8,7 @@ import {
 import { dateISOInTimeZone } from "../../lib/date-context";
 import {
   defaultReadyCalendarCountry,
+  isPublicCalendarSubscriptionReady,
   PUBLIC_CALENDAR_RUNTIME_VERSION,
 } from "../../lib/calendar-publication-readiness";
 import type { Locale } from "../../lib/i18n";
@@ -96,6 +98,8 @@ export default function TodayPanel({ initialToday }: { initialToday: PublicToday
   );
   const [loading, setLoading] = useState(false);
 
+  const requestContextKey = `${dateISO}|${locale}|${timeZone}|${church}|${calendarCountry ?? ""}`;
+
   useEffect(() => {
     if (!contextReady) return;
     const controller = new AbortController(),
@@ -107,7 +111,6 @@ export default function TodayPanel({ initialToday }: { initialToday: PublicToday
       });
     if (church !== "all") params.set("tradition", church);
     if (calendarCountry) params.set("country", calendarCountry);
-    const requestContextKey = `${dateISO}|${locale}|${timeZone}|${church}|${calendarCountry ?? ""}`;
     if (requestContextKey !== activeContextKey) {
       setItems(fallback);
       setEditorial(null);
@@ -139,7 +142,7 @@ export default function TodayPanel({ initialToday }: { initialToday: PublicToday
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [dateISO, locale, timeZone, church, calendarCountry, fallback, contextReady, activeContextKey]);
+  }, [dateISO, locale, timeZone, church, calendarCountry, fallback, contextReady, activeContextKey, requestContextKey]);
 
   const weekday = useMemo(
     () => formatWeekday(dateISO, locale, "standalone"),
@@ -152,7 +155,7 @@ export default function TodayPanel({ initialToday }: { initialToday: PublicToday
   const year = Number(dateISO.slice(0, 4));
   const editorialCopy = editorialUi[locale] ?? editorialUi.en!;
 
-  if (!contextReady) {
+  if (!contextReady || activeContextKey !== requestContextKey) {
     return (
       <section className="today-panel today-panel-loading" aria-live="polite">
         <div className="today-context-loading">{copy.loading}</div>
@@ -197,7 +200,7 @@ export default function TodayPanel({ initialToday }: { initialToday: PublicToday
             <p>{editorial.lead}</p>
             <p>{editorial.context}</p>
             <a className="text-link" href={editorial.href}>
-              {editorialCopy.openDate} →
+              {editorial.linkLabel ?? editorialCopy.openDate} →
             </a>
           </aside>
         ) : editorial?.kind === "profile" ? (
@@ -245,7 +248,8 @@ export default function TodayPanel({ initialToday }: { initialToday: PublicToday
                           compact
                         />
                       ))}
-                      <span>{copy[item.category]}</span>
+                      <span>{(item.traditions.length === 1 && item.traditions[0] === "roman-catholic"
+                        ? romanRankLabel(item.rankCode, locale) : undefined) ?? copy[item.category]}</span>
                     </div>
                     <span className={`scope-label scope-${scope.kind}`}>
                       {scope.label}
@@ -266,12 +270,11 @@ export default function TodayPanel({ initialToday }: { initialToday: PublicToday
           <a className="btn btn-primary" href="/calendar">
             {copy.viewCalendar}
           </a>
-          <a
-            className="btn btn-secondary"
-            href={`/api/ical/${church === "all" ? "all" : church}?locale=${locale}${calendarCountry ? `&country=${calendarCountry}` : ""}`}
-          >
-            {copy.downloadIcs}
-          </a>
+          {calendarCountry && isPublicCalendarSubscriptionReady(church, calendarCountry) && (
+            <a className="btn btn-secondary" href={`/calendar/subscribe?tradition=${encodeURIComponent(church)}&country=${encodeURIComponent(calendarCountry)}`}>
+              {locale === "pt" ? "Subscrever calendário · atualiza-se automaticamente" : copy.addCalendar}
+            </a>
+          )}
         </div>
       </div>
     </section>

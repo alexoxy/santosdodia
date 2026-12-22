@@ -14,7 +14,9 @@ assert(route.includes('rollingCivilYearWindowForUtcInstant()'), 'Rolling ICS rou
 assert(route.includes('explicitYear?[explicitYear]:rollingCivilYearWindowForUtcInstant()'), 'Explicit year must remain a one-year snapshot.');
 assert(route.includes('X-SANTOSDIA-FEED-MODE:${explicitYear?"snapshot":"rolling"}'), 'ICS must identify rolling versus snapshot mode.');
 assert(route.includes('X-SANTOSDIA-YEARS:${years.join(",")}'), 'ICS must expose its materialised year window.');
-assert(route.includes('URL:${SITE_ORIGIN}/day/${item.dateISO}'), 'Every ICS event must retain a canonical SantosDia backlink.');
+assert(route.includes('people.length === 1 && people[0].category === item.category'), 'Only an unambiguous person in the same category may supply a profile backlink.');
+assert(route.includes('const eventPath = profile\n    ? `/saint/${encodeURIComponent(profile.id)}?date=${item.dateISO}`\n    : `/day/${item.dateISO}`;'), 'ICS backlinks must preserve the occurrence date on both profile and day links.');
+assert(route.includes('`URL:${SITE_ORIGIN}${eventPath}`'), 'Every ICS event must retain a canonical SantosDia backlink.');
 assert(route.includes('REFRESH-INTERVAL;VALUE=DURATION:PT6H'), 'Rolling ICS must retain a six-hour refresh hint.');
 assert(route.includes('s-maxage=21600'), 'Cloudflare cache TTL must match the six-hour refresh policy.');
 assert(!route.includes('[currentYear,currentYear+1]'), 'Rolling feed must use the shared window, not duplicate the year policy inline.');

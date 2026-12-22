@@ -160,6 +160,10 @@ export function parseSnlIcs(ics) {
   });
 }
 
+export function snlSourceRecordHash(event, observance) {
+  return sha256(JSON.stringify({ event, observance }));
+}
+
 export function normalizePortugalSnlAgenda(ics, manifest) {
   if (manifest?.schemaVersion !== 1 || manifest?.sourceId !== SOURCE_ID) throw new Error('Unexpected SNL source manifest.');
   if (manifest.publicationAllowed !== false || manifest.productionMutation !== false) throw new Error('SNL source manifest must remain staging-only.');
@@ -187,7 +191,7 @@ export function normalizePortugalSnlAgenda(ics, manifest) {
         rule: { type: 'annual-source-table', month, day },
         names: { pt: { value: observance.label, status: 'source', sourceLocale: 'pt' } },
         sourceId: SOURCE_ID,
-        sourceRecordHash: sha256(JSON.stringify({ event, observance })),
+        sourceRecordHash: snlSourceRecordHash(event, observance),
         validationStatus: 'provisional', publicationStatus: 'withheld',
         sourceFacts: {
           uid: event.uid, sourceDayKey, sourceOrdinal: observance.sourceOrdinal,

@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -30,7 +30,7 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci --include=optional
-      - run: npm run build
+      - run: npm run cloudflare:build
       - name: Install isolated browser test runtime
         run: |
           npm install --prefix "$RUNNER_TEMP/calendar-browser" --no-package-lock --ignore-scripts @playwright/test@1.56.1

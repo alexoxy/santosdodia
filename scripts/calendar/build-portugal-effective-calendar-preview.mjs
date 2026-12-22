@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import fs from 'node:fs';
+import { memorialCannotInheritWeekday } from './reconcile-portugal-snl.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -95,6 +96,9 @@ export function buildPortugalEffectiveCalendarPreview({ normalized, reconciliati
     let reviewStatus = 'inherited-safe';
 
     if (item.disposition === 'canonical-link-proposal' || item.disposition === 'structural-review') {
+      if (memorialCannotInheritWeekday(source.sourceFacts?.primaryObservance?.rank ?? item.sourceRank, item.candidate?.generalRomanRank)) {
+        throw new Error(`${item.sourceOccurrenceId}: memorial cannot inherit a weekday identity; regenerate reconciliation.`);
+      }
       canonicalEventId = item.candidate?.canonicalEventId;
       if (!canonicalEventId) throw new Error(`${item.sourceOccurrenceId}: non-blocking inherited row has no canonical candidate.`);
       rank = item.sourceRank ?? item.candidate?.generalRomanRank ?? null;
@@ -112,7 +116,9 @@ export function buildPortugalEffectiveCalendarPreview({ normalized, reconciliati
       pendingReviewRows += 1;
     }
 
-    const ptSourceLabel = clean(source.names?.pt?.value ?? item.sourceLabel);
+    const ptSourceLabel = clean(item.candidate?.matchingBasis === 'reviewed-portuguese-memorial'
+      && item.candidate.canonicalEventId === canonicalEventId
+      ? item.candidate.matchedSourceLabel : source.names?.pt?.value ?? item.sourceLabel);
     if (!ptSourceLabel) throw new Error(`${item.sourceOccurrenceId}: missing Portuguese SNL label.`);
     items.push({
       id: `effective-pt:${source.id}`,

@@ -1,3 +1,4 @@
+import { vocabularyForLanguageCheck } from './linguistic/french-liturgical-vocabulary.mjs';
 import type { Locale } from './i18n';
 
 const CYRILLIC=/\p{Script=Cyrillic}/u;
@@ -10,7 +11,7 @@ const LATIN=/\p{Script=Latin}/u;
 const LETTER=/\p{L}/u;
 
 const FOREIGN_MARKERS:Partial<Record<Locale,RegExp[]>>={
- pt:[/\b(?:saints?|st\.?|blessed|venerable|martyrs?|bishop|archbishop|pope|priest|apostles?|prophet|virgin|abbot|monk|hermit|evangelist|wonderworker|mother of god|our lady|of the|and)\b/iu,/\b(?:san|beato|beata|obispo|vescovo|martire|apostolo|vergine|notre-dame)\b/iu],
+ pt:[/\b(?:saints?|st\.?|blessed|venerable|martyrs?|bishop|archbishop|pope|priest|apostles?|prophet|virgin|abbot|monk|hermit|evangelist|wonderworker|mother of god|our lady|of the|and)\b/iu,/\b(?:san|virgen|obispo|vescovo|martire|apostolo|vergine|notre-dame)\b/iu],
  es:[/\b(?:saints?|st\.?|blessed|venerable|martyrs?|bishop|archbishop|pope|priest|apostles?|prophet|virgin|abbot|monk|hermit|evangelist|wonderworker|mother of god|our lady|of the|and)\b/iu,/\b(?:são|santo antónio|vescovo|martire|notre-dame)\b/iu],
  fr:[/\b(?:saints?|st\.?|blessed|venerable|martyrs?|bishop|archbishop|pope|priest|apostles?|prophet|virgin|abbot|monk|hermit|evangelist|wonderworker|mother of god|our lady|of the|and)\b/iu,/\b(?:são|san|vescovo|martire|apóstol|obispo)\b/iu],
  fil:[/\b(?:saints?|st\.?|blessed|venerable|martyrs?|bishop|archbishop|pope|priest|apostles?|prophet|virgin|abbot|monk|hermit|evangelist|wonderworker|mother of god|our lady|of the|and)\b/iu],
@@ -36,7 +37,8 @@ export function validateNameLanguage(value:string,locale:Locale):LanguageQuality
   if(!LATIN.test(text))reasons.push('missing-latin-script');
   if(CYRILLIC.test(text)||GREEK.test(text)||ARMENIAN.test(text)||ARABIC.test(text)||SYRIAC.test(text)||ETHIOPIC.test(text))reasons.push('foreign-script');
  }
- for(const pattern of FOREIGN_MARKERS[locale]??[])if(pattern.test(text)){reasons.push('foreign-liturgical-vocabulary');break}
+ const vocabulary=vocabularyForLanguageCheck(text,locale);
+ for(const pattern of FOREIGN_MARKERS[locale]??[])if(pattern.test(vocabulary)){reasons.push('foreign-liturgical-vocabulary');break}
  return{ok:reasons.length===0,reasons};
 }
 
