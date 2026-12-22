@@ -105,6 +105,8 @@ function romanNumeralToInt(value) {
 function reviewedSemanticAliasScore(sourceLabel, candidateId) {
   const source = ascii(sourceLabel);
   if (/santa maria no sabado/u.test(source) && /^SatMemBVM/u.test(candidateId)) return 1;
+  // SNL (17 January 2026) and Vatican News identify the Egyptian abbot.
+  if (source === 's. antao, abade' && candidateId === 'StAnthonyEgypt') return 1;
   if (/antonio de lisboa/u.test(source) && candidateId === 'StAnthonyPadua') return 1;
   if (/fatima/u.test(source) && candidateId === 'OurLadyOfFatima') return 0.98;
   if (/nascimento.*joao.*batista/u.test(source) && candidateId === 'NativityJohnBaptist') return 1;

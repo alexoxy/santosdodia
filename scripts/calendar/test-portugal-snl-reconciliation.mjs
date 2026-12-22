@@ -23,6 +23,7 @@ function roman(id,dateISO,name,grade=null) {
 }
 
 const snlPackage={run:{publicationAllowed:false,promotionAllowed:false},events:[
+  snl('anthony-egypt','2026-01-17','S. Antão, abade','MO'),
   snl('peter-paul','2026-06-29','Santos Pedro e Paulo, apóstolos','SOLENIDADE'),
   snl('teresa-rank','2026-10-15','S. Teresa de Ávila','SOLENIDADE'),
   snl('immaculate','2026-12-09','Imaculada Conceição da Virgem Santa Maria','SOLENIDADE'),
@@ -46,6 +47,7 @@ const snlPackage={run:{publicationAllowed:false,promotionAllowed:false},events:[
   snl('elizabeth-hungary','2026-11-17','S. Isabel da Hungria','MO'),
 ]};
 const generalRoman=[
+  roman('StAnthonyEgypt','2026-01-17','Saint Anthony, Abbot','Memorial'),
   roman('StsPeterPaulApostles','2026-06-29','Saints Peter and Paul, Apostles','Solemnity'),
   roman('StTeresaAvila','2026-10-15','Saint Teresa of Avila','Feast'),
   roman('ImmaculateConception','2026-12-08','Immaculate Conception of the Blessed Virgin Mary','Solemnity'),
@@ -102,6 +104,8 @@ assert.equal(byId('juan-diego').candidate.generalRomanId,'JuanDiego');
 assert.equal(byId('saturday-mary').candidate.generalRomanId,'SatMemBVM3');
 assert.equal(byId('saturday-mary').candidate.matchingBasis,'reviewed-semantic-alias');
 assert.equal(byId('anthony-lisbon').candidate.generalRomanId,'StAnthonyPadua');
+assert.equal(byId('anthony-egypt').candidate.generalRomanId,'StAnthonyEgypt');
+assert.equal(byId('anthony-egypt').disposition,'canonical-link-proposal');
 assert.equal(byId('anthony-lisbon').disposition,'rank-delta-review');
 assert.equal(byId('hilary').candidate.generalRomanId,'StHilaryPoitiers');
 
