@@ -106,6 +106,15 @@ assert.equal(byId('saturday-mary').candidate.matchingBasis,'reviewed-semantic-al
 assert.equal(byId('anthony-lisbon').candidate.generalRomanId,'StAnthonyPadua');
 assert.equal(byId('anthony-egypt').candidate.generalRomanId,'StAnthonyEgypt');
 assert.equal(byId('anthony-egypt').disposition,'canonical-link-proposal');
+
+const agnes = snl('agnes','2026-01-21','S. Inês, virgem e mártir','MO');
+const agnesRome = roman('StAgnes','2026-01-21','Saint Agnes, Virgin and Martyr','Memorial');
+function agnesProposal(event, reference) {
+  return reconcilePortugalSnl({snlPackage:{run:snlPackage.run,events:[event]},generalRoman:[reference]}).items[0];
+}
+assert.equal(agnesProposal(agnes, agnesRome).candidate.matchingBasis, 'reviewed-portuguese-memorial');
+assert.notEqual(agnesProposal({...agnes,dateISO:'2026-01-22'}, agnesRome).candidate?.matchingBasis, 'reviewed-portuguese-memorial');
+assert.notEqual(agnesProposal(agnes, {...agnesRome,rank:'feast'}).candidate?.matchingBasis, 'reviewed-portuguese-memorial');
 assert.equal(byId('anthony-lisbon').disposition,'rank-delta-review');
 assert.equal(byId('hilary').candidate.generalRomanId,'StHilaryPoitiers');
 

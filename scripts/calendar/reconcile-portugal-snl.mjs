@@ -242,6 +242,17 @@ export function loadGeneralRomanReference(mirrorRoot, years) {
   return [...byId.values()].sort((a,b)=>a.dateISO.localeCompare(b.dateISO)||a.id.localeCompare(b.id));
 }
 
+// Portuguese memorials with reviewed national occurrence anchors and legacy bridges.
+const portugueseMemorialIds = new Map([
+  ['S. Afonso Maria de Ligório, bispo e doutor da Igreja', 'StAlphonsusMariaDeLiguori'],
+  ['S. Carlos Borromeu, bispo', 'StCharlesBorromeo'],
+  ['S. Inês, virgem e mártir', 'StAgnes'],
+  ['S. Leão Magno, papa e doutor da Igreja', 'StLeoGreat'],
+  ['S. Josafat, bispo e mártir', 'StJosaphat'],
+  ['S. Teresa do Menino Jesus, virgem e doutora da Igreja', 'StThereseChildJesus'],
+  ['S. Tomás de Aquino, presbítero e doutor da Igreja', 'StThomasAquinas'],
+]);
+
 function candidateScore(snlEvent, candidate) {
   const sourceLabels = eventSourceLabels(snlEvent);
   const comparisons = sourceLabels.flatMap((sourceLabel) => [candidate.id, candidate.canonicalEventId, ...Object.values(candidate.names ?? {})]
@@ -256,6 +267,10 @@ function candidateScore(snlEvent, candidate) {
   if (structuralAlias > best.lexical) best = { sourceLabel:sourceLabels[0] ?? '', name:candidate.id, lexical:structuralAlias, basis:'same-date-structural-day-inheritance' };
   const distance = dateDistance(snlEvent.dateISO, candidate.dateISO); const sameDate = distance === 0;
   const sourceRank = snlRank(snlEvent); const ranksAgree = Boolean(sourceRank && candidate.rank && sourceRank === candidate.rank);
+  const sourceLabel = text(snlEvent.names?.pt?.value);
+  if (sameDate && sourceRank === 'memorial' && ranksAgree && portugueseMemorialIds.get(sourceLabel) === candidate.id) {
+    best = { sourceLabel, name: candidate.id, lexical: 1, basis: 'reviewed-portuguese-memorial' };
+  }
   const score = Math.min(1, best.lexical * 0.78 + (sameDate ? 0.18 : Math.max(0, 0.12 - distance * 0.015)) + (ranksAgree ? 0.04 : 0));
   return {
     canonicalEventId:candidate.canonicalEventId, generalRomanId:candidate.id, generalRomanDateISO:candidate.dateISO,
