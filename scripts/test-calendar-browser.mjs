@@ -18,8 +18,29 @@ try {
  await page.reload();await region.waitFor();assert.equal(await region.inputValue(),'GLOBAL');checks.push('reload preserves GLOBAL');
  await region.selectOption('BR');assert.equal(await page.locator('.church-picker select').inputValue(),'roman-catholic');checks.push('country selection does not change Church');
  await page.locator('.church-picker select').selectOption('all');assert.equal(await region.inputValue(),'BR');checks.push('Church change preserves country BR');
- await page.goto('http://127.0.0.1:3108/');const feed=page.locator('a[href*="/api/ical/"]').first();await feed.waitFor();assert.match(await feed.getAttribute('href'),/country=BR/);checks.push('Today ICS link preserves BR after navigation');
+ await page.goto('http://127.0.0.1:3108/');
+ await page.locator('.today-actions').waitFor();
+ assert.equal(await page.locator('.today-actions a[href*="/api/ical/"], .today-actions a[href*="/calendar/subscribe"]').count(), 0);
+ checks.push('Today does not offer a subscription for the unapproved BR context');
  const cookies=await context.cookies();assert.equal(decodeURIComponent(cookies.find(c=>c.name==='sdd-timezone').value),'Europe/Lisbon');checks.push('browser timezone does not overwrite saved Lisbon');
  await page.goto('http://127.0.0.1:3108/calendar');await region.waitFor();assert.equal(await region.inputValue(),'BR');checks.push('return to calendar preserves BR');
+ await region.selectOption('PT');
+ await page.locator('.church-picker select').selectOption('roman-catholic');
+ for (const width of [390, 1280]) {
+   await page.setViewportSize({width, height: 844});
+   await page.goto('http://127.0.0.1:3108/');
+   const subscribe = page.locator('.today-actions a[href*="/calendar/subscribe"]');
+   await subscribe.click();
+   const address = page.locator('.machine-url code').first();
+   await page.waitForFunction(() => document.querySelector('.machine-url code')?.textContent?.includes('country=PT'));
+   const url = new URL(await address.innerText());
+   assert.equal(url.protocol, 'https:');
+   assert.equal(url.pathname, '/api/ical/roman-catholic');
+   assert.equal(url.searchParams.get('locale'), 'pt');
+   assert.equal(url.searchParams.get('country'), 'PT');
+   assert.equal(url.searchParams.has('year'), false);
+   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+   checks.push(`Today opens the permanent Portuguese subscription at ${width}px`);
+ }
  const report={commit:process.env.GITHUB_SHA??'local',scope:'Chromium against local production build; not deployed production',passed:true,checks};fs.mkdirSync(root+'/staging/calendar-browser',{recursive:true});fs.writeFileSync(root+'/staging/calendar-browser/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
 } finally {await browser?.close();server.kill('SIGTERM');}
