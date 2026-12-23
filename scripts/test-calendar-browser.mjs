@@ -39,14 +39,26 @@ try {
    assert.equal(index, values.length);
    return line + ';';
  }
+ // National primary occurrences from the archived SNL projection, spanning two civil years.
+ const christmasWeek = [
+   {"date":"2026-12-28","id":"rc:HolyInnocents","occurrence":"snl-pt-2026-12-28-cc8c9c88008713c79ab09557","title":"Santos Inocentes, mártires","rank":"feast","category":"feast"},
+   {"date":"2026-12-29","id":"rc:ChristmasWeekdayDec29","occurrence":"snl-pt-2026-12-29-d08216b8411703ef050f6d66","title":"Terça-feira, 5.º dia dentro da Oitava do Natal","rank":"weekday","category":"feast"},
+   {"date":"2026-12-30","id":"rc:ChristmasWeekdayDec30","occurrence":"snl-pt-2026-12-30-a8b266eedadf42cb7731e0c6","title":"Quarta-feira, 6.º dia dentro da Oitava do Natal","rank":"weekday","category":"feast"},
+   {"date":"2026-12-31","id":"rc:ChristmasWeekdayDec31","occurrence":"snl-pt-2026-12-31-76c38e6dac723f95eb81e3c7","title":"Quinta-feira, 7.º dia dentro da Oitava do Natal","rank":"weekday","category":"feast"},
+   {"date":"2027-01-01","id":"rc:MaryMotherOfGod","occurrence":"snl-pt-2027-01-01-7faaf1f2ac6cc26bc248c104","title":"Santa Maria, Mãe de Deus","rank":"solemnity","category":"marian"},
+   {"date":"2027-01-02","id":"rc:StsBasilGreg","occurrence":"snl-pt-2027-01-02-606e3fffc95aa8c5e6f937a9","title":"Santos Basílio Magno e Gregório de Nazianzo, bispos e doutores da Igreja","rank":"memorial","category":"saint"},
+   {"date":"2027-01-03","id":"rc:Epiphany","occurrence":"snl-pt-2027-01-03-1c2e5751abf71074e0f4ce0f","title":"Domingo EPIFANIA DO SENHOR","rank":"solemnity","category":"feast"}
+ ];
  const seed = path.join(state, 'fixture.sql');
  fs.writeFileSync(seed, [
    statement("INSERT INTO churches(id,family,canonical_name,first_seen_at,last_verified_at) VALUES ('roman-catholic','catholic','Roman Catholic Church',?,?)", [stamp,stamp]),
    statement("INSERT INTO jurisdictions(id,church_id,level,canonical_name,country_code,first_seen_at,last_verified_at) VALUES ('pt','roman-catholic','national','Portugal','PT',?,?)", [stamp,stamp]),
    statement("INSERT INTO calendar_import_runs(id,created_at,retrieved_at,dropbox_manifest_path,manifest_sha256,status) VALUES ('browser-fixture',?,?,'/Santos do Dia/02_Dados_Eclesiasticos/test/browser-fixture',?,'validated')", [stamp,stamp,review.reviewDigestSha256]),
-   statement("INSERT INTO calendar_observances(id,church_id,canonical_key,category,created_at,updated_at) VALUES (?,'roman-catholic',?,?,?,?)", [event,event,person.category,stamp,stamp]),
-   statement("INSERT INTO calendar_occurrences(id,import_run_id,church_id,jurisdiction_id,canonical_event_id,date_iso,native_calendar_system,rank_code,validation_status,publication_status,created_at,updated_at) VALUES (?,'browser-fixture','roman-catholic','pt',?,?,'gregorian',?,'verified','published',?,?)", [occurrence,event,source.dateISO,source.legacyRank,stamp,stamp]),
-   statement("INSERT INTO calendar_occurrence_labels(occurrence_id,locale,name,translation_status) VALUES (?,'pt',?,'source')", [occurrence,source.sourceLabelPt]),
+   ...[{date: source.dateISO, id: event, occurrence, title: source.sourceLabelPt, rank: source.legacyRank, category: person.category}, ...christmasWeek].flatMap(row => [
+     statement("INSERT INTO calendar_observances(id,church_id,canonical_key,category,created_at,updated_at) VALUES (?,'roman-catholic',?,?,?,?)", [row.id,row.id,row.category,stamp,stamp]),
+     statement("INSERT INTO calendar_occurrences(id,import_run_id,church_id,jurisdiction_id,canonical_event_id,date_iso,native_calendar_system,rank_code,validation_status,publication_status,created_at,updated_at) VALUES (?,'browser-fixture','roman-catholic','pt',?,?,'gregorian',?,'verified','published',?,?)", [row.occurrence,row.id,row.date,row.rank,stamp,stamp]),
+     statement("INSERT INTO calendar_occurrence_labels(occurrence_id,locale,name,translation_status) VALUES (?,'pt',?,'source')", [row.occurrence,row.title])
+   ]),
    statement("INSERT INTO calendar_occurrence_labels(occurrence_id,locale,name,translation_status) VALUES (?,'en',?,'reviewed')", [occurrence,person.names.en]),
  ].join('\n'));
  importSql(seed);
@@ -120,6 +132,24 @@ try {
  assert.equal(dayEvents.length, 1);
  assert.ok(dayEvents[0].includes('/saint/john-cross?date=2026-12-14'));
  checks.push('Same local Worker and D1 input: Today API and permanent PT feed link to the dated profile');
+ const feedValue = value => value.replace(/\\([,;\\])/g, '$1');
+ for (const row of christmasWeek) {
+   await page.clock.setFixedTime(new Date(row.date + 'T12:00:00Z'));
+   await page.goto(base + '/');
+   const title = page.locator('.today-panel .observance-title-link').filter({hasText: row.title}).first();
+   await title.waitFor();
+   assert.equal((await title.innerText()).trim(), row.title);
+   const query = new URLSearchParams({date:row.date, locale:'pt', tradition:'roman-catholic', country:'PT', timezone:'Europe/Lisbon'});
+   const response = await fetch(base + '/api/v1/today?' + query);
+   assert.equal(response.status, 200);
+   const payload = await response.json();
+   assert.ok(payload.data.some(item => item.id === row.id && item.name === row.title), row.date);
+   const matching = events.filter(block => block.includes('DTSTART;VALUE=DATE:' + row.date.replaceAll('-', '')));
+   assert.equal(matching.length, 1, row.date);
+   const summary = matching[0].split(/\r?\n/).find(line => line.startsWith('SUMMARY:'));
+   assert.equal(feedValue(summary.slice(8)), row.title, row.date);
+   checks.push(row.date + ' | ' + row.id + ' | ' + row.title);
+ }
  const report={commit:process.env.GITHUB_SHA??'local',scope:'Chromium against local production build; not deployed production',passed:true,checks};fs.mkdirSync(root+'/staging/calendar-browser',{recursive:true});fs.writeFileSync(root+'/staging/calendar-browser/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
  } finally {
    await browser?.close();
