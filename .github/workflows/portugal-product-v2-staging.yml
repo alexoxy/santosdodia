@@ -2,6 +2,7 @@ name: Portugal product v2 staging
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - main
     paths:
@@ -12,20 +13,33 @@ on:
       - 'scripts/build/finalize-portugal-v2-policy-upsert.mjs'
       - 'scripts/build/test-finalize-portugal-v2-policy-upsert.mjs'
       - 'scripts/calendar/**portugal**'
+      - 'scripts/calendar/general-roman-authority-corrections.mjs'
       - 'data/releases/roman-catholic-pt-2026.overlay-review.json'
       - 'data/releases/roman-catholic-pt-2026.overlay-approval.json'
       - 'data/releases/roman-catholic-pt-2026.localization-v2.json'
       - '.github/workflows/portugal-product-v2-staging.yml'
-  workflow_run:
-    workflows:
-      - 'Portugal SNL calendar staging'
-      - 'Product publish staging'
-    types: [completed]
+  push:
+    branches:
+      - main
+    paths:
+      - 'scripts/build/roman-catholic-pt-overlay-v2.mjs'
+      - 'scripts/build/test-roman-catholic-pt-overlay-v2.mjs'
+      - 'scripts/build/roman-catholic-d1-release-v2.mjs'
+      - 'scripts/build/test-roman-catholic-d1-release-v2.mjs'
+      - 'scripts/build/finalize-portugal-v2-policy-upsert.mjs'
+      - 'scripts/build/test-finalize-portugal-v2-policy-upsert.mjs'
+      - 'scripts/calendar/**portugal**'
+      - 'scripts/calendar/general-roman-authority-corrections.mjs'
+      - 'data/litcal-mirror/calendars/general/**'
+      - 'scripts/dropbox/upload-exact-file.mjs'
+      - 'data/releases/roman-catholic-pt-2026.overlay-review.json'
+      - 'data/releases/roman-catholic-pt-2026.overlay-approval.json'
+      - 'data/releases/roman-catholic-pt-2026.localization-v2.json'
+      - '.github/workflows/portugal-product-v2-staging.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
-  actions: read
 
 concurrency:
   group: portugal-product-v2-staging
@@ -37,15 +51,35 @@ env:
   ROMCAL_SOURCE_COMMIT: 878e05a56909e3adf58a85d3b6f0e9ddba3e8c5b
 
 jobs:
+  v2-contract:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - name: Validate Portugal v2 builders offline (not a release)
+        run: |
+          node scripts/calendar/test-portugal-source-recovery.mjs
+          node scripts/build/test-roman-catholic-pt-overlay-v2.mjs
+          node scripts/build/test-roman-catholic-d1-release-v2.mjs
+          node scripts/build/test-finalize-portugal-v2-policy-upsert.mjs
+          node scripts/calendar/test-portugal-overlay-approval.mjs
+          node scripts/calendar/test-portugal-effective-calendar-preview.mjs
+          echo "Contract checks only. The protected main job performs full source-backed release validation; this result is not release approval." >> "$GITHUB_STEP_SUMMARY"
+
   build-and-validate-v2:
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    environment: dropbox-archive
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Checkout exact source revision
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
 
       - name: Use Node.js
         uses: actions/setup-node@v7
@@ -64,10 +98,16 @@ jobs:
           node scripts/calendar/test-portugal-overlay-approval.mjs
           node scripts/calendar/test-portugal-effective-calendar-preview.mjs
 
+      - name: Restore exact approved Portugal source from private Dropbox
+        env:
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        run: node scripts/calendar/restore-archived-portugal-snl.mjs reports/portugal-v2/source
+
       - name: Rebuild current approved Portugal effective calendar
         run: |
-          mkdir -p reports/portugal-v2/source reports/portugal-v2/review
-          node scripts/calendar/fetch-portugal-snl-agenda.mjs --output-dir reports/portugal-v2/source
+          mkdir -p reports/portugal-v2/review
           node scripts/calendar/normalize-portugal-snl-agenda.mjs --input-dir reports/portugal-v2/source --output reports/portugal-v2/normalized-package.json
           node scripts/calendar/reconcile-portugal-snl.mjs --snl reports/portugal-v2/normalized-package.json --mirror-root data/litcal-mirror/calendars/general --output reports/portugal-v2/reconciliation.json
           node scripts/calendar/build-portugal-snl-review-bundle.mjs --normalized reports/portugal-v2/normalized-package.json --reconciliation reports/portugal-v2/reconciliation.json --output-dir reports/portugal-v2/review
@@ -139,9 +179,9 @@ jobs:
 
       - name: Create D1 staging release package
         env:
-          SOURCE_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          SOURCE_SHA: ${{ github.sha }}
         run: |
-          DROPBOX_MANIFEST_PATH="/Santos do Dia/02_Dados_Eclesiasticos/06_Publicacao/roman-catholic/2026/v2/${SOURCE_SHA}/manifest.json"
+          DROPBOX_MANIFEST_PATH="/Santos do Dia/02_Dados_Eclesiasticos/06_Publicacao/roman-catholic/2026/v2/${SOURCE_SHA}/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/manifest.json"
           cp reports/portugal-v2/build.json reports/portugal-v2/manifest.json
           node scripts/build/roman-catholic-d1-release-v2.mjs \
             --input reports/portugal-v2/build.json \
@@ -196,55 +236,29 @@ jobs:
           },null,2)+'\n');
           NODE
 
-      - name: Upload validated v2 artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: portugal-product-v2-${{ github.run_id }}
-          retention-days: 30
-          if-no-files-found: error
-          path: |
-            reports/portugal-v2/build.json
-            reports/portugal-v2/manifest.json
-            reports/portugal-v2/release.json
-            reports/portugal-v2/release.sql
-            reports/portugal-v2/validation.json
-            reports/portugal-v2/effective-preview.json
-            reports/portugal-v2/approved-overlay-review.json
-            reports/portugal-v2/localization-review.json
-            reports/portugal-v2/romcal-bilingual-2026.json
+      - name: Bind validation receipt to pinned input and exact files
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import { createHash } from 'node:crypto';
+          const root='reports/portugal-v2';
+          const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+          const validation=JSON.parse(fs.readFileSync(root+'/validation.json','utf8'));
+          const replay=JSON.parse(fs.readFileSync(root+'/source/replay-receipt.json','utf8'));
+          if (replay.freshAcquisition!==false || replay.productionApproved!==false || validation.productionApproved!==false) throw new Error('Invalid archive replay or release boundary.');
+          const fileSha256=Object.fromEntries(['manifest.json', 'localization-review.json', 'release.json', 'release.sql', 'effective-preview.json', 'approved-overlay-review.json', 'romcal-bilingual-2026.json'].map(name=>[name,sha(fs.readFileSync(root+'/'+name))]));
+          Object.assign(validation,{archiveSha256:replay.archiveSha256,sourceSha256:replay.sha256,fileSha256,sourceRevision:process.env.GITHUB_SHA,stagingWorkflowRunId:Number(process.env.GITHUB_RUN_ID),stagingWorkflowAttempt:Number(process.env.GITHUB_RUN_ATTEMPT)});
+          fs.writeFileSync(root+'/validation.json',JSON.stringify(validation,null,2)+'\n');
+          NODE
 
-  archive-v2-evidence:
-    if: ${{ github.event_name != 'pull_request' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
-    needs: build-and-validate-v2
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment: dropbox-archive
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
-      - name: Use Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          cache: npm
-      - name: Install dependencies
-        run: npm ci --include=optional
-      - name: Download validated v2 artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: portugal-product-v2-${{ github.run_id }}
-          path: reports/portugal-v2
-      - name: Archive canonical v2 evidence
+      - name: Archive validated v2 package privately (receipt last)
         env:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
-          SOURCE_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          BASE: /Santos do Dia/02_Dados_Eclesiasticos/06_Publicacao/roman-catholic/2026/v2/${{ github.sha }}/run-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
-          BASE="/Santos do Dia/02_Dados_Eclesiasticos/06_Publicacao/roman-catholic/2026/v2/${SOURCE_SHA}"
-          node scripts/dropbox/upload-exact-file.mjs --source reports/portugal-v2/manifest.json --path "$BASE/manifest.json"
-          node scripts/dropbox/upload-exact-file.mjs --source reports/portugal-v2/validation.json --path "$BASE/validation.json"
-          node scripts/dropbox/upload-exact-file.mjs --source reports/portugal-v2/release.json --path "$BASE/release.json"
-          node scripts/dropbox/upload-exact-file.mjs --source reports/portugal-v2/localization-review.json --path "$BASE/localization-review.json"
+          for f in manifest.json release.json release.sql localization-review.json effective-preview.json approved-overlay-review.json romcal-bilingual-2026.json validation.json; do
+            node scripts/dropbox/upload-exact-file.mjs --immutable --source "reports/portugal-v2/$f" --path "$BASE/$f"
+          done
+          echo "Source-backed v2 staging validated and privately archived; no production authorization." >> "$GITHUB_STEP_SUMMARY"
