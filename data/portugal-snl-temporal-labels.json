@@ -171,7 +171,8 @@
       "url": "https://www.liturgia.pt/agenda/agenda.ics",
       "sourceRecordHash": "5428fd350b3b2a460f37fcd14bb5159bb3e11f429b8e03cf3b311e227823331a",
       "sourceUid": "diretorio-2027-v4-0@liturgia.pt",
-      "displayLabel": "Santa Maria, Mãe de Deus"
+      "displayLabel": "Santa Maria, Mãe de Deus",
+      "observanceId": "observance:mary-mother-of-god:roman-catholic"
     },
     {
       "dateISO": "2027-01-02",

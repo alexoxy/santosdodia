@@ -13,6 +13,7 @@ import presentationBindings from '../data/portugal-presentation-bindings.json' w
 import sharedBindings from '../data/portugal-shared-observance-bindings.json' with { type: 'json' };
 import nationalSundayPrecedence from '../data/portugal-national-sunday-precedence-2026.json' with { type: 'json' };
 import curatedDisplayBindings from '../data/portugal-curated-display-bindings-2026.json' with { type: 'json' };
+import temporalBindings from '../data/portugal-snl-temporal-labels.json' with { type: 'json' };
 import bethanyMemorial from '../data/portugal-bethany-memorial.json' with { type: 'json' };
 import canonicalObservances from '../data/canonical-observance-anchors.json' with { type: 'json' };
 import canonicalOccurrences from '../data/canonical-occurrence-anchors.json' with { type: 'json' };
@@ -183,12 +184,16 @@ export function calendarOccurrenceToObservance(
   const day = Number(record.dateISO.slice(8, 10));
   if (!Number.isInteger(month) || !Number.isInteger(day)) return null;
 
-  const reviewed = tradition === 'roman-catholic' && record.jurisdictionId === 'pt'
-    && record.nativeCalendarSystem === 'gregorian' && record.rankCode === 'memorial'
-    ? bethanyMemorial.find(row => row.dateISO === record.dateISO && row.canonicalEventId === record.canonicalEventId)
-    : undefined;
+  let observanceId: string | undefined;
+  if (tradition === 'roman-catholic' && record.jurisdictionId === 'pt' && record.nativeCalendarSystem === 'gregorian') {
+    if (record.rankCode === 'memorial') {
+      observanceId = bethanyMemorial.find(row => row.dateISO === record.dateISO && row.canonicalEventId === record.canonicalEventId)?.observanceId;
+    }
+    observanceId ??= temporalBindings.records.find(row => row.observanceId &&
+      row.dateISO === record.dateISO && row.eventId === record.canonicalEventId && row.rank === record.rankCode)?.observanceId;
+  }
   return {
-    ...(reviewed ? { observanceId: reviewed.observanceId } : {}),
+    ...(observanceId ? { observanceId } : {}),
     rankCode: record.rankCode,
     id: record.canonicalEventId,
     month,
