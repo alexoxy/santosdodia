@@ -1,0 +1,24 @@
+name: Dropbox writer queue rehearsal
+on:
+  push:
+    branches: [test/dropbox-writer-queue-20261224]
+    paths: [.github/workflows/dropbox-writer-queue-rehearsal.yml]
+permissions: {}
+jobs:
+  harmless:
+    strategy:
+      fail-fast: false
+      matrix:
+        writer: [a, b, c]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    concurrency:
+      group: santos-dropbox-queue-rehearsal-${{ github.run_id }}
+      queue: max
+    steps:
+      - name: Simulate an exclusive write window without external calls
+        shell: bash
+        run: |
+          echo "start $(date -u +%s%N)"
+          sleep 12
+          echo "finish $(date -u +%s%N)"
