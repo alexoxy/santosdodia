@@ -32,7 +32,7 @@ on:
       - 'scripts/calendar/general-roman-authority-corrections.mjs'
       - 'data/litcal-mirror/calendars/general/**'
       - 'scripts/dropbox/upload-exact-file.mjs'
-      - 'scripts/dropbox/archive-immutable-batch.mjs'
+      - 'scripts/vault/archive-immutable-calendar-batch.mjs'
       - 'data/releases/roman-catholic-pt-2026.overlay-review.json'
       - 'data/releases/roman-catholic-pt-2026.overlay-approval.json'
       - 'data/releases/roman-catholic-pt-2026.localization-v2.json'
@@ -262,5 +262,5 @@ jobs:
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
           BASE: /Santos do Dia/02_Dados_Eclesiasticos/06_Publicacao/roman-catholic/2026/v2/${{ github.sha }}/run-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
-          node scripts/dropbox/archive-immutable-batch.mjs "$BASE" "reports/portugal-v2" manifest.json release.json release.sql localization-review.json effective-preview.json approved-overlay-review.json romcal-bilingual-2026.json validation.json
+          node scripts/vault/archive-immutable-calendar-batch.mjs "$BASE" "reports/portugal-v2" manifest.json release.json release.sql localization-review.json effective-preview.json approved-overlay-review.json romcal-bilingual-2026.json validation.json
           echo "Source-backed v2 staging validated and privately archived; no production authorization." >> "$GITHUB_STEP_SUMMARY"

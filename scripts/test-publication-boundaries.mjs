@@ -79,7 +79,7 @@ for (const [label, workflow] of [
   if (/\bpublish(?:-v2)?-to-staging:/.test(workflow)) {
     failures.push(`${label} validation retained an automatic remote staging publication job`);
   }
-  if (!workflow.includes("node scripts/dropbox/archive-immutable-batch.mjs")) {
+  if (!workflow.includes("node scripts/vault/archive-immutable-calendar-batch.mjs")) {
     failures.push(`${label} validation lost its durable Dropbox evidence archive`);
   }
 }
@@ -101,7 +101,7 @@ for (const [label, workflow] of [
 }
 for (const [label, workflow] of [["baseline", stagingPublishWorkflow], ["Portugal v2", portugalV2StagingWorkflow]]) {
   if (!workflow.includes("if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')")) failures.push(`${label} source-backed job is not explicitly restricted to trusted main`);
-  if (!workflow.includes("node scripts/dropbox/archive-immutable-batch.mjs") || !workflow.includes("run-") || !workflow.includes("fileSha256") || !/^\s*node scripts\/dropbox\/archive-immutable-batch\.mjs .+ validation\.json\s*$/m.test(workflow)) failures.push(`${label} lost immutable per-run archive receipt`);
+  if (!workflow.includes("node scripts/vault/archive-immutable-calendar-batch.mjs") || !workflow.includes("run-") || !workflow.includes("fileSha256") || !/^\s*node scripts\/vault\/archive-immutable-calendar-batch\.mjs .+ validation\.json\s*$/m.test(workflow)) failures.push(`${label} lost immutable per-run archive receipt`);
 }
 for (const [label, workflow] of [["SNL", snlStage], ["baseline", stagingPublishWorkflow], ["Portugal v2", portugalV2StagingWorkflow]]) {
   if (!workflow.includes("    concurrency:\n      group: santos-dropbox-private-writer\n      queue: max\n    environment: dropbox-archive") || !/^concurrency:\n  group: [^\n]+\n  queue: max$/m.test(workflow)) {

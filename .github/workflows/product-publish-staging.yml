@@ -12,7 +12,7 @@ on:
       - 'scripts/build/test-roman-catholic-reconciliation-ledger.mjs'
       - 'scripts/build/test-roman-catholic-d1-release.mjs'
       - 'scripts/dropbox/upload-exact-file.mjs'
-      - 'scripts/dropbox/archive-immutable-batch.mjs'
+      - 'scripts/vault/archive-immutable-calendar-batch.mjs'
       - 'data/litcal-mirror/calendars/general/**'
       - 'scripts/calendar/restore-archived-portugal-snl.mjs'
       - 'scripts/calendar/replay-approved-portugal-snl.mjs'
@@ -201,5 +201,5 @@ jobs:
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
           BASE: /Santos do Dia/02_Dados_Eclesiasticos/06_Publicacao/roman-catholic/2026/${{ github.sha }}/run-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
-          node scripts/dropbox/archive-immutable-batch.mjs "$BASE" "reports/product-release" manifest.json reconciliation-ledger.json release.json release.sql romcal-es-2026.json validation.json
+          node scripts/vault/archive-immutable-calendar-batch.mjs "$BASE" "reports/product-release" manifest.json reconciliation-ledger.json release.json release.sql romcal-es-2026.json validation.json
           echo "Source-backed staging validated and privately archived; no production authorization." >> "$GITHUB_STEP_SUMMARY"

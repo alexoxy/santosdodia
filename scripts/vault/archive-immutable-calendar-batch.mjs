@@ -1,7 +1,7 @@
 import {readFile,lstat} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {ensureImmutableFile} from '../vault/canonical-dropbox-vault.mjs';
+import {ensureImmutableFile} from './canonical-dropbox-vault.mjs';
 const ROOT='/Santos do Dia/02_Dados_Eclesiasticos/06_Publicacao/roman-catholic/2026/';
 const maxBytes=140*1024*1024;
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
@@ -103,7 +103,7 @@ export async function archiveImmutableBatch({base,dir,files,token,fetchImpl=fetc
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
   const [base,dir,...files]=process.argv.slice(2);
-  const {refreshDropboxAccessToken}=await import('./oauth.mjs');
+  const {refreshDropboxAccessToken}=await import('../dropbox/oauth.mjs');
   try {
     const token=await refreshDropboxAccessToken({maxAttempts:1});
     const results=await archiveImmutableBatch({base,dir,files,token,onRateLimit:diagnostic=>console.warn(JSON.stringify({event:'dropbox-rate-limit',...diagnostic}))});
