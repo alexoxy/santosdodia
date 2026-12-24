@@ -12,6 +12,7 @@ on:
       - 'scripts/build/test-roman-catholic-reconciliation-ledger.mjs'
       - 'scripts/build/test-roman-catholic-d1-release.mjs'
       - 'scripts/dropbox/upload-exact-file.mjs'
+      - 'scripts/vault/archive-immutable-calendar-batch.mjs'
       - 'data/litcal-mirror/calendars/general/**'
       - 'scripts/calendar/restore-archived-portugal-snl.mjs'
       - 'scripts/calendar/replay-approved-portugal-snl.mjs'
@@ -24,7 +25,7 @@ permissions:
 
 concurrency:
   group: product-publish-staging-${{ github.ref }}
-  cancel-in-progress: false
+  queue: max
 
 env:
   YEAR: '2026'
@@ -33,6 +34,9 @@ jobs:
   # Full source-backed validation only on trusted main. PRs run Product BUILD/Quality contracts.
   build-and-validate-release:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    concurrency:
+      group: santos-dropbox-private-writer
+      queue: max
     environment: dropbox-archive
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -197,7 +201,5 @@ jobs:
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
           BASE: /Santos do Dia/02_Dados_Eclesiasticos/06_Publicacao/roman-catholic/2026/${{ github.sha }}/run-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
-          for f in manifest.json reconciliation-ledger.json release.json release.sql romcal-es-2026.json validation.json; do
-            node scripts/dropbox/upload-exact-file.mjs --immutable --source "reports/product-release/$f" --path "$BASE/$f"
-          done
+          node scripts/vault/archive-immutable-calendar-batch.mjs "$BASE" "reports/product-release" manifest.json reconciliation-ledger.json release.json release.sql romcal-es-2026.json validation.json
           echo "Source-backed staging validated and privately archived; no production authorization." >> "$GITHUB_STEP_SUMMARY"

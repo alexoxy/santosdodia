@@ -79,7 +79,7 @@ for (const [label, workflow] of [
   if (/\bpublish(?:-v2)?-to-staging:/.test(workflow)) {
     failures.push(`${label} validation retained an automatic remote staging publication job`);
   }
-  if (!workflow.includes("dropbox/upload-exact-file.mjs")) {
+  if (!workflow.includes("node scripts/vault/archive-immutable-calendar-batch.mjs")) {
     failures.push(`${label} validation lost its durable Dropbox evidence archive`);
   }
 }
@@ -101,7 +101,12 @@ for (const [label, workflow] of [
 }
 for (const [label, workflow] of [["baseline", stagingPublishWorkflow], ["Portugal v2", portugalV2StagingWorkflow]]) {
   if (!workflow.includes("if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')")) failures.push(`${label} source-backed job is not explicitly restricted to trusted main`);
-  if (!workflow.includes("--immutable") || !workflow.includes("run-") || !workflow.includes("fileSha256") || !workflow.includes("validation.json; do")) failures.push(`${label} lost immutable per-run archive receipt`);
+  if (!workflow.includes("node scripts/vault/archive-immutable-calendar-batch.mjs") || !workflow.includes("run-") || !workflow.includes("fileSha256") || !/^\s*node scripts\/vault\/archive-immutable-calendar-batch\.mjs .+ validation\.json\s*$/m.test(workflow)) failures.push(`${label} lost immutable per-run archive receipt`);
+}
+for (const [label, workflow] of [["SNL", snlStage], ["baseline", stagingPublishWorkflow], ["Portugal v2", portugalV2StagingWorkflow]]) {
+  if (!workflow.includes("    concurrency:\n      group: santos-dropbox-private-writer\n      queue: max\n    environment: dropbox-archive") || !/^concurrency:\n  group: [^\n]+\n  queue: max$/m.test(workflow)) {
+    failures.push(`${label} lost non-dropping private writer queue`);
+  }
 }
 if (productBuild.includes("secrets.DROPBOX") || productBuild.includes("fetch-portugal-snl-agenda.mjs") || productBuild.includes("actions/upload-artifact")) failures.push("PR contract job accesses source credentials, acquisition or public source artifacts");
 if (portugalV2StagingWorkflow.includes("workflow_run:")) failures.push("Portugal v2 staging has reintroduced redundant upstream-triggered builds");

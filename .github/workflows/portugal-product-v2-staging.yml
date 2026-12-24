@@ -32,6 +32,7 @@ on:
       - 'scripts/calendar/general-roman-authority-corrections.mjs'
       - 'data/litcal-mirror/calendars/general/**'
       - 'scripts/dropbox/upload-exact-file.mjs'
+      - 'scripts/vault/archive-immutable-calendar-batch.mjs'
       - 'data/releases/roman-catholic-pt-2026.overlay-review.json'
       - 'data/releases/roman-catholic-pt-2026.overlay-approval.json'
       - 'data/releases/roman-catholic-pt-2026.localization-v2.json'
@@ -42,8 +43,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: portugal-product-v2-staging
-  cancel-in-progress: false
+  group: portugal-product-v2-staging-${{ github.ref }}
+  queue: max
 
 env:
   YEAR: '2026'
@@ -72,6 +73,9 @@ jobs:
 
   build-and-validate-v2:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    concurrency:
+      group: santos-dropbox-private-writer
+      queue: max
     environment: dropbox-archive
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -258,7 +262,5 @@ jobs:
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
           BASE: /Santos do Dia/02_Dados_Eclesiasticos/06_Publicacao/roman-catholic/2026/v2/${{ github.sha }}/run-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
-          for f in manifest.json release.json release.sql localization-review.json effective-preview.json approved-overlay-review.json romcal-bilingual-2026.json validation.json; do
-            node scripts/dropbox/upload-exact-file.mjs --immutable --source "reports/portugal-v2/$f" --path "$BASE/$f"
-          done
+          node scripts/vault/archive-immutable-calendar-batch.mjs "$BASE" "reports/portugal-v2" manifest.json release.json release.sql localization-review.json effective-preview.json approved-overlay-review.json romcal-bilingual-2026.json validation.json
           echo "Source-backed v2 staging validated and privately archived; no production authorization." >> "$GITHUB_STEP_SUMMARY"
