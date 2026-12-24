@@ -125,7 +125,7 @@ jobs:
         run: npm run vault:test
 
       - name: Test immutable Dropbox canonical Vault uploader
-        run: node scripts/vault/test-dropbox-canonical-uploader.mjs
+        run: node scripts/vault/test-dropbox-canonical-uploader.mjs && node --test scripts/dropbox/test-archive-immutable-batch.mjs
 
       - name: Guard canonical Vault workflow safety
         run: node scripts/vault/test-canonical-vault-workflow.mjs

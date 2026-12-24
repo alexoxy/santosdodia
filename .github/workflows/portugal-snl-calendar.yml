@@ -35,11 +35,14 @@ permissions:
 
 concurrency:
   group: portugal-snl-calendar-staging
-  cancel-in-progress: false
+  queue: max
 
 jobs:
   stage:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    concurrency:
+      group: santos-dropbox-private-writer
+      queue: max
     environment: dropbox-archive
     runs-on: ubuntu-latest
     timeout-minutes: 20
