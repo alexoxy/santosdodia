@@ -2,7 +2,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const moduleUrl = pathToFileURL(path.resolve('lib/calendar-public-adapter.ts')).href;
-const { calendarOccurrenceToObservance, mergePublicCalendarObservances } = await import(moduleUrl);
+const { calendarEventUid, calendarOccurrenceToObservance, mergePublicCalendarObservances } = await import(moduleUrl);
 
 function record(overrides = {}) {
   return {
@@ -191,3 +191,27 @@ for (const year of [2026, 2027]) {
 
 await import('./test-calendar-public-surface-contract.mjs');
 console.log('D1 public calendar adapter safeguards passed.');
+
+const epiphany = calendarOccurrenceToObservance(record({
+  id: 'snl-pt-2027-01-03-1c2e5751abf71074e0f4ce0f',
+  canonicalEventId: 'rc:Epiphany',
+  dateISO: '2027-01-03',
+  category: 'feast',
+  rankCode: 'solemnity',
+  labels: {
+    pt: { locale: 'pt', name: 'Epifania do Senhor', translationStatus: 'source' },
+    en: { locale: 'en', name: 'Epiphany of the Lord', translationStatus: 'reviewed' },
+  },
+}), 'pt');
+const existingUid = 'calculated:roman-portugal:2027-01-03-2027-01-03@santosdodia.com';
+if (!epiphany || calendarEventUid(epiphany) !== existingUid) {
+  throw new Error('The reviewed Portuguese Epiphany lost its public subscription UID.');
+}
+for (const change of [
+  { sourceIds: ['d1:unrelated'] }, { id: 'rc:Other' }, { countries: ['US'] },
+  { traditions: ['anglican'] }, { calendarSystem: 'julian' }, { rankCode: 'weekday' }, { dateISO: '2027-01-06' },
+]) {
+  if (calendarEventUid({ ...epiphany, ...change }) === existingUid) {
+    throw new Error('The Portuguese Epiphany UID was assigned to a different occurrence.');
+  }
+}

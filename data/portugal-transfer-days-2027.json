@@ -47,6 +47,7 @@
         {
           "dateISO": "2027-01-03",
           "canonicalEventId": "rc:Epiphany",
+          "publishedUid": "calculated:roman-portugal:2027-01-03-2027-01-03@santosdodia.com",
           "category": "feast",
           "rank": "solemnity",
           "labels": {

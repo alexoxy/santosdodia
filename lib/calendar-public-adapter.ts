@@ -14,6 +14,7 @@ import sharedBindings from '../data/portugal-shared-observance-bindings.json' wi
 import nationalSundayPrecedence from '../data/portugal-national-sunday-precedence-2026.json' with { type: 'json' };
 import curatedDisplayBindings from '../data/portugal-curated-display-bindings-2026.json' with { type: 'json' };
 import temporalBindings from '../data/portugal-snl-temporal-labels.json' with { type: 'json' };
+import transfers2027 from '../data/portugal-transfer-days-2027.json' with { type: 'json' };
 import bethanyMemorial from '../data/portugal-bethany-memorial.json' with { type: 'json' };
 import canonicalObservances from '../data/canonical-observance-anchors.json' with { type: 'json' };
 import canonicalOccurrences from '../data/canonical-occurrence-anchors.json' with { type: 'json' };
@@ -230,8 +231,25 @@ const publishedUidAnchors = new Map<string, (typeof canonicalBridges.bridges)[nu
     : []),
 );
 
+type TransferDay = (typeof transfers2027.pairs)[number]['days'][number];
+const transferredUidAnchors = new Map<string, TransferDay & { publishedUid: string }>();
+for (const pair of transfers2027.pairs) {
+  for (const day of pair.days) {
+    if ('publishedUid' in day && typeof day.publishedUid === 'string') {
+      transferredUidAnchors.set(`d1:${day.occurrenceId}`, { ...day, publishedUid: day.publishedUid });
+    }
+  }
+}
+
 export function calendarEventUid(item: Observance): string {
   for (const source of item.sourceIds) {
+    const transfer = transferredUidAnchors.get(source);
+    if (transfer && transfer.canonicalEventId === item.id &&
+        transfer.dateISO === item.dateISO && transfer.rank === item.rankCode && item.calendarSystem === 'gregorian' &&
+        item.traditions.length === 1 && item.traditions[0] === 'roman-catholic' &&
+        item.countries?.includes('PT')) {
+      return transfer.publishedUid;
+    }
     const anchor = publishedUidAnchors.get(source);
     if (anchor && anchor.legacyObservanceId === item.id) {
       return `${item.id}-${anchor.dateISO}@santosdodia.com`;
