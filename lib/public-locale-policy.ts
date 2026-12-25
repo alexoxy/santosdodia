@@ -13,3 +13,12 @@ export function normalizeReadyPublicLocale(value: string | null | undefined): Lo
   const locale = normalizePublicLocale(value);
   return isReadyPublicLocale(locale) ? locale : 'en';
 }
+
+
+// A language-specific editorial page can link to the subscription guide
+// without making its language imply a different territorial calendar.
+export function reviewedSubscriptionLinkLocale(pathname:string,search:string):Locale|undefined {
+  if(pathname!=="/calendar/subscribe"&&pathname!=="/calendar/subscribe/")return undefined;
+  const value=new URLSearchParams(search).get("locale");
+  return value!==null && (READY_PUBLIC_LOCALES as readonly string[]).includes(value)? value as Locale:undefined;
+}

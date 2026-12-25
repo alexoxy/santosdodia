@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CATEGORIES, TRADITIONS, traditionLabel, type Category, type Tradition } from '../../data/observances';
 import type { Locale } from '../../lib/i18n';
 import { defaultReadyCalendarCountry, isPublicCalendarSubscriptionReady } from '../../lib/calendar-publication-readiness';
+import { parseCalendarRegion } from '../../lib/calendar-preferences';
 import { rollingCivilYearWindow } from '../../lib/knowledge/rolling-materialization';
 import { SITE_ORIGIN } from '../../lib/site';
 import AddToCalendar from './AddToCalendar';
@@ -46,11 +47,13 @@ export default function CalendarSyncCenter(){
     const requestedCountry = params.get('country');
     const requestedCategory = params.get('category');
     if(validTradition(tradition)) setSelectedChurch(tradition);
-    if(requestedCountry && /^[A-Z]{2}$/i.test(requestedCountry)) { setSelectedCountry(requestedCountry.toUpperCase()); setRegionTouched(true); }
+    const explicitRegion=parseCalendarRegion(requestedCountry);
+    if(explicitRegion) { setSelectedCountry(explicitRegion); setRegionTouched(true); }
     if(validCategory(requestedCategory)) setCategory(requestedCategory);
   },[]);
   useEffect(()=>{
-    if(regionTouched)return;
+    // The URL is authoritative during hydration, before regionTouched updates.
+    if(regionTouched||parseCalendarRegion(new URLSearchParams(window.location.search).get('country')))return;
     const productCountry=defaultReadyCalendarCountry(selectedChurch);
     if(productCountry)setSelectedCountry(productCountry);
     else if(country&&selectedCountry==='GLOBAL')setSelectedCountry(country);
