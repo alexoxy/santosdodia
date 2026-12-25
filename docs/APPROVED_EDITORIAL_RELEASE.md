@@ -39,3 +39,38 @@ content. Before large batches, bind each approved member of a private
 content-addressed archive to a reviewed revision/package digest and verify the
 whole package, so per-file network fan-out does not grow with the editorial
 catalogue.
+
+## Candidate bounded batch archive
+For an approved edition (up to 100 entries), carry independent snapshot bytes
+in one immutable private Dropbox JSON object with fields `schemaVersion: 1`,
+`edition`, `approvalDigest`, and `members` (each exactly `id, revision, base64`).
+Snapshot id, revision and raw SHA-256 must still match each separate approved
+entry. The archive is a delivery envelope, not approval of any content.
+The protected build-only `SDD_EDITORIAL_ARCHIVE_PIN_JSON` pins exactly
+`schemaVersion: 1, id, revision, sha256, approvalDigest`. This variable is
+stripped from the Next/build/upload environment just like all other editorial
+secrets. Create and review the archive privately before pinning it, never in
+GitHub. If configured, the archive reader downloads exactly that revision once,
+bounds the response, checks the complete archive digest, rejects extras and
+duplicates, verifies every member, and supplies the same strict compiler.
+An invalid archive pin or inaccessible archive aborts without fallback to
+mutable files or adding a partial edition. Previous production is unchanged.
+The legacy exact-snapshot reader remains for existing configurations.
+The catalogue must still be a complete reviewed edition; later archive
+partitioning and Cloudflare asset-budget validation are separate from this
+bounded improvement. No live credentials or configuration are changed here.
+
+## Continuous catalogue: preserve all previously published routes
+The release wrapper requires explicit protected `SDD_EDITORIAL_CONTINUITY_MODE`.
+For the first separately authorized static release only, use `first-edition`
+with no predecessor configuration. For every subsequent release use
+`retain-published` and independently pin the last published approval bytes
+(`SDD_EDITORIAL_PREDECESSOR_JSON`, `SDD_EDITORIAL_PREDECESSOR_SHA256`).
+The new approval and archive are the **complete** retained inventory, not just
+a delta. Reject disappearing routes, changed canonical identities/contexts, and
+schema downgrades before reading archives or building. Changes to content still
+require an explicit approval of the replacement revision. Deliberate route
+retirement or identity migrations require a separate release decision; this
+guard does not enable them. The digest of this continuity check binds both
+the build receipt and upload verification. Do not select first-edition to
+work around a missing or invalid last-published pin.

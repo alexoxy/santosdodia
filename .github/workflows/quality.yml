@@ -125,7 +125,7 @@ jobs:
         run: npm run vault:test
 
       - name: Test immutable Dropbox canonical Vault uploader
-        run: node scripts/vault/test-dropbox-canonical-uploader.mjs
+        run: node scripts/vault/test-dropbox-canonical-uploader.mjs && node --test scripts/vault/test-archive-immutable-calendar-batch.mjs
 
       - name: Guard canonical Vault workflow safety
         run: node scripts/vault/test-canonical-vault-workflow.mjs
@@ -173,7 +173,9 @@ jobs:
         run: npm run calendar:normalize-test
 
       - name: Test immutable Dropbox staging approvals
-        run: npm run calendar:approval-test
+        run: |
+          npm run calendar:approval-test
+          node scripts/calendar/test-observance-editorial.mjs
 
       - name: Test publication-safe D1 calendar reads
         run: npm run calendar:read-model-test

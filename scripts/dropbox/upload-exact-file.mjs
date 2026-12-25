@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { refreshDropboxAccessToken } from './oauth.mjs';
+import { ensureImmutableFile } from '../vault/canonical-dropbox-vault.mjs';
 
 function argument(name) {
   const index = process.argv.indexOf(name);
@@ -57,6 +58,11 @@ for (const segment of segments) {
 
 const bytes = fs.readFileSync(localPath);
 if (bytes.length > 140 * 1024 * 1024) throw new Error('Exact product evidence uploader supports files up to 140 MB.');
+if (process.argv.includes('--immutable')) {
+  const receipt = await ensureImmutableFile(fetch, token, remotePath, bytes);
+  console.log(JSON.stringify({ uploaded: true, ...receipt }, null, 2));
+  process.exit(0);
+}
 const response = await fetch('https://content.dropboxapi.com/2/files/upload', {
   method: 'POST',
   headers: {
