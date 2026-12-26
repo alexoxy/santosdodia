@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {sha256,compileEdition} from './approved-edition.mjs';
 import {assertEditionContinuity} from './edition-continuity.mjs';
 import {finalizeRelease,verifyReleaseForDeployment} from './release-package.mjs';
+import {materializeCrawlerDiscovery} from '../cloudflare/materialize-crawler-discovery.mjs';
 
 const body=n=>Buffer.from('# '+n+'\n\nConteúdo fictício para ensaio.\n\n## Fontes\n- [Fonte](https://example.test/)\n');
 const record=(name,b=body(name))=>({sourceId:'id:source-'+name,revision:'r1',sha256:sha256(b),slug:name,locale:'pt-PT',observanceId:'rc:'+name,profileId:name,snapshotId:'id:snapshot-'+name,snapshotRevision:'s1'});
@@ -59,5 +60,23 @@ test('full second edition preserves previous exact page and adds a new page in a
     const newIndex=JSON.parse(await readFile(join(builds[1],'assets/pt/santo/indice.json'),'utf8'));
     assert.equal(newIndex.length,2);
     assert.match(await readFile(join(builds[1],'assets/pt/santo/sitemap.xml'),'utf8'),/new-saint/);
+  }finally{await rm(dir,{recursive:true,force:true})}
+});
+
+test('crawler asset is derived byte-for-byte from one generated route and conflicting copies fail',async()=>{
+  const dir=await mkdtemp(join(tmpdir(),'sdd-discovery-'));
+  try{
+    await mkdir(join(dir,'.next/server/app'),{recursive:true});
+    await mkdir(join(dir,'.open-next/assets'),{recursive:true});
+    const body=Buffer.from('# Santos do Dia\n## Verified subscription contexts\n/calendar/subscribe\n');
+    const input=join(dir,'.next/server/app/llms.txt.body'),output=join(dir,'.open-next/assets/llms.txt');
+    await writeFile(input,body);
+    await materializeCrawlerDiscovery(dir);
+    assert.deepEqual(await readFile(output),body);
+    await materializeCrawlerDiscovery(dir);
+    await writeFile(output,'obsolete');
+    await assert.rejects(materializeCrawlerDiscovery(dir),/Conflicting static crawler discovery asset/);
+    await rm(input);
+    await assert.rejects(materializeCrawlerDiscovery(dir),/ENOENT/);
   }finally{await rm(dir,{recursive:true,force:true})}
 });
