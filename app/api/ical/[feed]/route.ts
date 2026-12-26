@@ -60,5 +60,16 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
   lines.push("BEGIN:VEVENT",`UID:${calendarEventUid(item)}`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${compact(item.dateISO)}`,`DTEND;VALUE=DATE:${nextDate(item.dateISO)}`,`SUMMARY:${escapeIcs(name)}`,`DESCRIPTION:${escapeIcs(description)}`,`CATEGORIES:${escapeIcs(copy[item.category])},${escapeIcs(traditions)}`,`URL:${SITE_ORIGIN}${eventPath}`,"TRANSP:TRANSPARENT","END:VEVENT");
  }
  lines.push("END:VCALENDAR");
- return new Response(`${lines.join("\r\n")}\r\n`,{headers:{"Content-Type":"text/calendar; charset=utf-8","Content-Disposition":`inline; filename="santos-do-dia-${feed}.ics"`,"Cache-Control":"public, s-maxage=21600, stale-while-revalidate=86400","Access-Control-Allow-Origin":"*"}});
+ let cacheControl = "public, s-maxage=21600, stale-while-revalidate=86400";
+ if (explicitYear === undefined && tradition === "roman-catholic" && country?.toUpperCase() === "PT") {
+  // The URL stays the same when the first year of the rolling feed expires.
+  const windowEnd = Date.UTC(years[0] + 1, 0, 1);
+  const secondsLeft = Math.floor((windowEnd - Date.now()) / 1000);
+  const fresh = Math.min(21600, Math.max(0, secondsLeft));
+  const stale = Math.min(86400, Math.max(0, secondsLeft - fresh));
+  cacheControl = secondsLeft > 0
+   ? `public, max-age=0, s-maxage=${fresh}, stale-while-revalidate=${stale}`
+   : "no-store";
+ }
+ return new Response(`${lines.join("\r\n")}\r\n`,{headers:{"Content-Type":"text/calendar; charset=utf-8","Content-Disposition":`inline; filename="santos-do-dia-${feed}.ics"`,"Cache-Control":cacheControl,"Access-Control-Allow-Origin":"*"}});
 }
