@@ -1,5 +1,7 @@
 import type { Locale, LocalizedText, UiCopy } from '../lib/i18n';
 import { localize } from '../lib/i18n';
+import { resolveDateRule } from '../lib/knowledge/calendar-engine';
+import type { FixedDateRule } from '../lib/knowledge/model';
 
 export const TRADITIONS = [
   'roman-catholic','greek-orthodox','eastern-orthodox','anglican',
@@ -27,6 +29,7 @@ export type ObservanceDefinition={
  id:string;month:number;day:number;traditions:Tradition[];category:Category;calendarSystem:CalendarSystem;
  names:LocalizedText;summaries?:Partial<Record<Locale,string>>;patronages?:string[];countries?:string[];
  summarySourceIds?:string[];summaryTranslationStatus?:'editorial'|'assisted'|'source';
+ nativeFixedDate?:FixedDateRule;
  sourceIds:string[];translationStatus:'editorial'|'assisted'|'official-name'|'source';
  validationStatus:ValidationStatus;lastVerified?:string;externalId?:string
 };
@@ -94,7 +97,7 @@ const EDITORIAL_REVIEWS:Record<string,EditorialReview>={
  'anne-joachim':{summaries:{en:'Catholic and Anglican commemoration of Saints Anne and Joachim on 26 July.',pt:'Comemoração católica e anglicana dos Santos Ana e Joaquim a 26 de julho.'},sourceIds:['litcal-api','cofe-lesser'],lastVerified:VERIFIED_AT},
  transfiguration:{summaries:{en:'Feast of the Transfiguration of the Lord on 6 August across the listed Christian traditions.',pt:'Festa da Transfiguração do Senhor a 6 de agosto nas tradições cristãs indicadas.'},sourceIds:['litcal-api','goarch-planner','cofe-calendar','armenian-mother-see'],lastVerified:VERIFIED_AT},
  'assumption-dormition':{summaries:{en:'Catholic Assumption and Byzantine Dormition observance of the Mother of God on 15 August.',pt:'Celebração católica da Assunção e bizantina da Dormição da Mãe de Deus a 15 de agosto.'},sourceIds:['litcal-api','goarch-planner'],lastVerified:VERIFIED_AT},
- nayrouz:{summaries:{en:'Coptic observance of Nayrouz, the Coptic New Year and Feast of the Martyrs, on 11 September.',pt:'Celebração copta do Nayrouz, Ano Novo Copta e Festa dos Mártires, a 11 de setembro.'},sourceIds:['suscopts-synaxarium','sttakla-synaxarium'],lastVerified:VERIFIED_AT},
+ nayrouz:{summaries:{en:'Coptic observance of Nayrouz, the Coptic New Year and Feast of the Martyrs, on the first day of Tout.',pt:'Celebração copta do Nayrouz, Ano Novo Copta e Festa dos Mártires, no primeiro dia de Tout.'},sourceIds:['suscopts-synaxarium','sttakla-synaxarium'],lastVerified:VERIFIED_AT},
  'nativity-mary':{summaries:{en:'Feast of the Nativity of the Mother of God on 8 September in Western and Byzantine calendars.',pt:'Festa da Natividade da Mãe de Deus a 8 de setembro nos calendários ocidentais e bizantinos.'},sourceIds:['litcal-api','goarch-planner','cofe-calendar'],lastVerified:VERIFIED_AT},
  'exaltation-cross':{summaries:{en:'Feast of the Exaltation of the Holy Cross on 14 September across the listed Christian traditions.',pt:'Festa da Exaltação da Santa Cruz a 14 de setembro nas tradições cristãs indicadas.'},sourceIds:['litcal-api','goarch-planner','cofe-calendar','armenian-mother-see','ethiopian-church'],lastVerified:VERIFIED_AT},
  meskel:{summaries:{en:'Ethiopian Meskel observance is listed for 27 September but remains withheld pending independent official corroboration.',pt:'A celebração etíope de Meskel está indicada a 27 de setembro, mas permanece retida até existir confirmação oficial independente.'},sourceIds:['ethiopian-church'],lastVerified:VERIFIED_AT},
@@ -151,7 +154,7 @@ const D:ObservanceDefinition[]=[
  entry('anne-joachim',7,26,[...RC,...AN],'saint','gregorian',{en:'Saints Anne and Joachim, Parents of the Blessed Virgin Mary',pt:'Santos Ana e Joaquim, pais da Virgem Maria'},['litcal-api','cofe-lesser'],{countries:['GLOBAL']}),
  entry('transfiguration',8,6,[...WEST,...BYZ,...AR],'feast','mixed',{en:'Transfiguration of the Lord',pt:'Transfiguração do Senhor',es:'Transfiguración del Señor',ru:'Преображение Господне'},['litcal-api','goarch-planner','cofe-calendar','armenian-mother-see'],{countries:['GLOBAL']}),
  entry('assumption-dormition',8,15,[...RC,...BYZ],'marian','mixed',{en:'Assumption / Dormition of the Mother of God',pt:'Assunção / Dormição da Mãe de Deus',es:'Asunción / Dormición de la Madre de Dios',ru:'Успение Пресвятой Богородицы'},['litcal-api','goarch-planner'],{countries:['GLOBAL']}),
- entry('nayrouz',9,11,CO,'feast','coptic',{en:'Nayrouz — Coptic New Year and Feast of the Martyrs',pt:'Nayrouz — Ano Novo Copta e Festa dos Mártires'},['suscopts-synaxarium','sttakla-synaxarium'],{countries:['EG','GLOBAL'],validationStatus:'cross-checked'}),
+ entry('nayrouz',9,11,CO,'feast','coptic',{en:'Nayrouz — Coptic New Year and Feast of the Martyrs',pt:'Nayrouz — Ano Novo Copta e Festa dos Mártires'},['suscopts-synaxarium','sttakla-synaxarium'],{countries:['EG','GLOBAL'],validationStatus:'cross-checked',nativeFixedDate:{type:'fixed',calendar:'coptic',month:1,day:1}}),
  entry('nativity-mary',9,8,[...WEST,...BYZ],'marian','mixed',{en:'Nativity of the Mother of God',pt:'Natividade de Nossa Senhora',es:'Natividad de la Virgen María',ru:'Рождество Пресвятой Богородицы'},['litcal-api','goarch-planner','cofe-calendar'],{countries:['GLOBAL']}),
  entry('exaltation-cross',9,14,[...WEST,...BYZ,...AR,...ET],'feast','mixed',{en:'Exaltation of the Holy Cross',pt:'Exaltação da Santa Cruz',es:'Exaltación de la Santa Cruz',ru:'Воздвижение Креста Господня'},['litcal-api','goarch-planner','cofe-calendar','armenian-mother-see','ethiopian-church'],{countries:['GLOBAL']}),
  entry('meskel',9,27,ET,'feast','ethiopian',{en:'Meskel — Finding of the True Cross',pt:'Meskel — Descoberta da Verdadeira Cruz'},['ethiopian-church'],{countries:['ET','ER','GLOBAL'],validationStatus:'review-required'}),
@@ -177,8 +180,15 @@ function applies(x:ObservanceDefinition,f:ObservanceFilters){
  if(f.patronage){const n=f.patronage.toLowerCase();if(!x.patronages?.some(p=>p.toLowerCase().includes(n)))return false}
  return true;
 }
-function materialize(x:ObservanceDefinition,y:number,l:Locale):Observance{
- return {...x,dateISO:dateISO(y,x.month,x.day),name:localize(x.names,l),summary:x.summaries?.[l]??x.summaries?.en};
+function materialize(x:ObservanceDefinition,y:number,l:Locale):Observance|null{
+ // A native calendar rule is resolved by the existing engine, never by
+ // copying another Church's Gregorian date. Keep the nominal legacy date on
+ // the definition only; public day/month and dateISO must always agree.
+ const resolved=x.nativeFixedDate?resolveDateRule(x.nativeFixedDate,y):undefined;
+ if(resolved&&(resolved.status!=='resolved'||!resolved.dateISO))return null;
+ const actualDate=resolved?.dateISO??dateISO(y,x.month,x.day);
+ const [,month,day]=actualDate.split('-').map(Number);
+ return {...x,month,day,dateISO:actualDate,name:localize(x.names,l),summary:x.summaries?.[l]??x.summaries?.en};
 }
 export function parseTradition(v:string|null|undefined):Tradition|undefined{
  const c=String(v??'').trim().toLowerCase();
@@ -194,14 +204,14 @@ export function parseCategory(v:string|null|undefined):Category|undefined{
  const c=String(v??'').toLowerCase();return(CATEGORIES as readonly string[]).includes(c)?c as Category:undefined;
 }
 export function getMonthlyObservances(y:number,m:number,l:Locale='en',f:ObservanceFilters={}):Observance[]{
- return D.filter(x=>x.month===m+1&&applies(x,f)).map(x=>materialize(x,y,l)).sort((a,b)=>a.dateISO.localeCompare(b.dateISO)||a.name.localeCompare(b.name));
+ return D.filter(x=>(x.nativeFixedDate||x.month===m+1)&&applies(x,f)).map(x=>materialize(x,y,l)).filter((x):x is Observance=>x!==null&&x.month===m+1).sort((a,b)=>a.dateISO.localeCompare(b.dateISO)||a.name.localeCompare(b.name));
 }
 export function getObservancesForDate(v:string,l:Locale='en',f:ObservanceFilters={}):Observance[]{
  const q=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(!q)return[];
- const y=+q[1],m=+q[2],d=+q[3];return D.filter(x=>x.month===m&&x.day===d&&applies(x,f)).map(x=>materialize(x,y,l));
+ const y=+q[1],m=+q[2],d=+q[3];return D.filter(x=>(x.nativeFixedDate||(x.month===m&&x.day===d))&&applies(x,f)).map(x=>materialize(x,y,l)).filter((x):x is Observance=>x!==null&&x.dateISO===v);
 }
 export function getAllObservances(y:number,l:Locale='en',f:ObservanceFilters={}):Observance[]{
- return D.filter(x=>applies(x,f)).map(x=>materialize(x,y,l)).sort((a,b)=>a.dateISO.localeCompare(b.dateISO)||a.name.localeCompare(b.name));
+ return D.filter(x=>applies(x,f)).map(x=>materialize(x,y,l)).filter((x):x is Observance=>x!==null).sort((a,b)=>a.dateISO.localeCompare(b.dateISO)||a.name.localeCompare(b.name));
 }
 export function searchObservances(q:string,y:number,l:Locale='en',f:ObservanceFilters={}):Observance[]{
  const n=q.trim().toLocaleLowerCase(l);

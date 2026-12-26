@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { getObservanceById } from "../../../../../data/discovery";
 import { traditionLabel } from "../../../../../data/observances";
-import { escapeIcsText as escapeIcs, serializeIcsLines } from "../../../../../lib/ical-serialization";
+import { escapeIcsText as escapeIcs, observanceIcsIdentity, serializeIcsLines } from "../../../../../lib/ical-serialization";
 import { normalizeLocale, ui } from "../../../../../lib/i18n";
 import { displayObservanceName, displayPatronages } from "../../../../../lib/locale-display";
 import { getPublishedPersonObservanceById } from "../../../../../lib/public-observance-profile";
@@ -78,9 +78,11 @@ export async function GET(
     ]
       .filter(Boolean)
       .join("\n");
+    const identity = observanceIcsIdentity(item);
     lines.push(
       "BEGIN:VEVENT",
-      `UID:${item.id}-${item.dateISO}@santosdodia.com`,
+      `UID:${identity.uid}`,
+      ...(identity.sequence === undefined ? [] : [`SEQUENCE:${identity.sequence}`]),
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${compact(item.dateISO)}`,
       `DTEND;VALUE=DATE:${nextDate(item.dateISO)}`,
