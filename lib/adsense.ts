@@ -55,6 +55,7 @@ export const ADSENSE_SHARED_FRAME_PREFIXES = [
 
 export function usesSharedAdFrame(pathname: string) {
   const path = pathname.split('?')[0]?.split('#')[0] || '/';
+  if (ADSENSE_MANUAL_ADS_EXCLUDED_PREFIXES.some(prefix => path === prefix || path.startsWith(`${prefix}/`))) return false;
   return ADSENSE_SHARED_FRAME_PREFIXES.some(prefix =>
     path === prefix || path.startsWith(`${prefix}/`),
   );
@@ -65,6 +66,7 @@ export const ADSENSE_MANUAL_ADS_EXCLUDED_PREFIXES = [
   '/about',
   '/advertising',
   '/copyright',
+  '/calendar/api',
   '/corrections',
   '/developers',
   '/faq',

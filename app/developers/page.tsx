@@ -4,5 +4,5 @@ import { permanentRedirect } from 'next/navigation';
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default function LegacyDevelopersPage() {
-  permanentRedirect('/copyright');
+  permanentRedirect('/calendar/api');
 }
