@@ -42,7 +42,7 @@ try {
  assert.equal(await page.locator('.personal-calendar-subscription a[download],.personal-calendar-subscription a[href^="/api/ical/"]').count(),0);
  const clientLinks=await page.locator('.personal-calendar-subscription a').evaluateAll(links=>links.map(a=>a.href));
  assert.ok(clientLinks.includes(expected.replace('https:','webcal:')));
- assert.ok(clientLinks.some(href=>href.includes('cid='+encodeURIComponent(expected))));
+ assert.ok(clientLinks.includes('https://calendar.google.com/calendar/u/0/r/settings/addbyurl'));
  assert.ok(clientLinks.some(href=>href.includes('url='+encodeURIComponent(expected))));
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
  checks.push('mobile: independent feed language and Marian filter, copyable permanent URL and three subscription clients; no download');

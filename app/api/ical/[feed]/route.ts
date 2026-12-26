@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { availableFeeds, parseCategory, parseTradition, traditionLabel, type Tradition } from "../../../../data/observances";
-import { validationStatusLabel } from "../../../../lib/claim-evidence";
+import { escapeIcsText as escapeIcs, serializeIcsLines } from "../../../../lib/ical-serialization";
 import { localizedSummary } from "../../../../lib/content-locale";
 import { normalizeLocale, ui } from "../../../../lib/i18n";
 import { displayObservanceName, displayPatronages } from "../../../../lib/locale-display";
@@ -9,7 +9,6 @@ import { mergePublishedCalendarRange } from "../../../../lib/public-calendar-run
 import { rollingCivilYearWindowForUtcInstant } from "../../../../lib/knowledge/rolling-materialization";
 import { SITE_ORIGIN } from "../../../../lib/site";
 
-const escapeIcs=(value:string|undefined)=>String(value??"").replaceAll("\\","\\\\").replaceAll("\n","\\n").replaceAll(",","\\,").replaceAll(";","\\;");
 const compact=(value:string)=>value.replaceAll("-","");
 function nextDate(value:string){const date=new Date(`${value}T00:00:00Z`);date.setUTCDate(date.getUTCDate()+1);return compact(date.toISOString().slice(0,10));}
 function feedTradition(value:string):Tradition|undefined{
@@ -34,13 +33,13 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
  const calendarTitle=tradition?`Santos do Dia — ${traditionLabel(copy,tradition)}`:`Santos do Dia — ${copy.calendarTitle}`;
  const calendarDescription=tradition?`${traditionLabel(copy,tradition)} · ${copy.calendarIntro}`:copy.calendarIntro;
  const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/, "Z");
- const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//santosdodia.com//Christian Calendar//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH",`NAME:${escapeIcs(calendarTitle)}`,`X-WR-CALNAME:${escapeIcs(calendarTitle)}`,`X-WR-CALDESC:${escapeIcs(calendarDescription)}`,"REFRESH-INTERVAL;VALUE=DURATION:PT6H","X-PUBLISHED-TTL:PT6H",`X-SANTOSDIA-FEED-MODE:${explicitYear?"snapshot":"rolling"}`,`X-SANTOSDIA-YEARS:${years.join(",")}`,`X-SANTOSDIA-SOURCE:${sourceModes.join(",")}`,"X-SANTOSDIA-PUBLIC-PROJECTION:public-truth-v1",`X-SANTOSDIA-CALCULATED-TEMPORALE:${calculatedTemporale}`,`X-SANTOSDIA-WITHHELD:${withheld}`];
+ const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//santosdodia.com//Christian Calendar//EN","CALSCALE:GREGORIAN",`NAME:${escapeIcs(calendarTitle)}`,`X-WR-CALNAME:${escapeIcs(calendarTitle)}`,`X-WR-CALDESC:${escapeIcs(calendarDescription)}`,"REFRESH-INTERVAL;VALUE=DURATION:PT6H","X-PUBLISHED-TTL:PT6H",`X-SANTOSDIA-FEED-MODE:${explicitYear?"snapshot":"rolling"}`,`X-SANTOSDIA-YEARS:${years.join(",")}`,`X-SANTOSDIA-SOURCE:${sourceModes.join(",")}`,"X-SANTOSDIA-PUBLIC-PROJECTION:public-truth-v1",`X-SANTOSDIA-CALCULATED-TEMPORALE:${calculatedTemporale}`,`X-SANTOSDIA-WITHHELD:${withheld}`];
  for(const item of items){
   const name=displayObservanceName(item.names,locale,item.name);if(!name)continue;
-  const traditions=item.traditions.map(value=>traditionLabel(copy,value)).join(", "),patronages=displayPatronages(item.patronages,locale),summary=localizedSummary(item,locale)?.text;
-  const description=[traditions,summary,patronages.length?`${copy.patronage}: ${patronages.join(", ")}`:undefined,`${copy.validation}: ${validationStatusLabel(item.validationStatus,locale)}`,`${copy.navSources}: ${item.sourceIds.join(", ")}`].filter(Boolean).join("\n");
+  const traditions=tradition ? traditionLabel(copy,tradition) : item.traditions.map(value=>traditionLabel(copy,value)).join(", "),patronages=displayPatronages(item.patronages,locale),summary=item.id.startsWith("calculated:") ? undefined : localizedSummary(item,locale)?.text;
+  const description=[traditions,summary,patronages.length?`${copy.patronage}: ${patronages.join(", ")}`:undefined].filter(Boolean).join("\n");
   lines.push("BEGIN:VEVENT",`UID:${item.id}-${item.dateISO}@santosdodia.com`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${compact(item.dateISO)}`,`DTEND;VALUE=DATE:${nextDate(item.dateISO)}`,`SUMMARY:${escapeIcs(name)}`,`DESCRIPTION:${escapeIcs(description)}`,`CATEGORIES:${escapeIcs(copy[item.category])},${escapeIcs(traditions)}`,`URL:${SITE_ORIGIN}/day/${item.dateISO}`,"TRANSP:TRANSPARENT","END:VEVENT");
  }
  lines.push("END:VCALENDAR");
- return new Response(`${lines.join("\r\n")}\r\n`,{headers:{"Content-Type":"text/calendar; charset=utf-8","Content-Disposition":`inline; filename="santos-do-dia-${feed}.ics"`,"Cache-Control":"public, s-maxage=21600, stale-while-revalidate=86400","Access-Control-Allow-Origin":"*"}});
+ return new Response(serializeIcsLines(lines),{headers:{"Content-Type":"text/calendar; charset=utf-8","Content-Disposition":`inline; filename="santos-do-dia-${feed}.ics"`,"Cache-Control":"public, s-maxage=21600, stale-while-revalidate=86400","Access-Control-Allow-Origin":"*"}});
 }
