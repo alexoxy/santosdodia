@@ -64,6 +64,29 @@ assert.equal(allSouls.rankSource, 'unranked-leading-heading');
 assert.doesNotMatch(allSouls.label, /Segunda-feira/u);
 
 const normalized = normalizePortugalSnlAgenda(ics, manifest);
+const simpleReadings = [
+  'Missa própria.',
+  'L 1  At 22, 3-16 ou At 9, 1-22; Sl 116, 1. 2',
+  'Ev  Mc 16, 15-18',
+].join('\\n');
+function principalFacts(lines) {
+  const sample = ics.replace('Missa própria.', () => lines);
+  const digest = createHash('sha256').update(sample).digest('hex');
+  return normalizePortugalSnlAgenda(sample, { ...manifest, sha256: digest }).events[0].sourceFacts.nationalMass;
+}
+assert.deepEqual(principalFacts(simpleReadings), {
+  service: 'principal', colour: 'white', readings: [
+    { role: 'first', alternatives: ['At 22, 3-16', 'At 9, 1-22'] },
+    { role: 'psalm', alternatives: ['Sl 116, 1. 2'] },
+    { role: 'gospel', alternatives: ['Mc 16, 15-18'] },
+  ],
+});
+for (const prefix of ['* Nota local', 'À tarde', 'Missa da vigília']) {
+  assert.equal(principalFacts(prefix + '\\n' + simpleReadings).readings, undefined);
+}
+assert.equal(principalFacts(simpleReadings.replace('Mc 16, 15-18', 'texto editorial')).readings, undefined);
+assert.equal(principalFacts(simpleReadings + '\\nEv  Mt 10, 17-22').readings, undefined);
+assert.ok(normalized.events.filter(row => row.sourceFacts.groupedAlternative).every(row => !row.sourceFacts.nationalMass));
 assert.equal(normalized.run.publicationAllowed, false);
 assert.equal(normalized.run.promotionAllowed, false);
 assert.equal(normalized.events.length, 7);

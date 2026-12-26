@@ -68,6 +68,36 @@ function leadingLiturgicalBlock(description) {
   }
   return { heading: headingLines.join(' ').replace(/\s+/gu, ' ').trim(), officeLine };
 }
+// Extract only the unambiguous single-service layout. Other layouts stay in
+// the private evidence for review, including readings for vigils and options.
+function nationalMassFacts(description) {
+  const block = [];
+  for (const line of compactLines(description)) {
+    if (/^(?:\*|I+\s+Vésp|À tarde|Missa (?:da vigília|vespertina)|Na (?:diocese|ordem)|No patriarcado)/iu.test(line)) break;
+    if (line) block.push(line);
+  }
+  const office = block.findIndex(line => COLOUR_LINE.test(line));
+  if (office < 0 || block.slice(0, office).some(line => /vigília|vespertina|à tarde/iu.test(line))) return null;
+  const colour = /^(Branco|Vermelho|Verde|Roxo|Rosa|Preto)\s+[–—-]\s+Ofício\b/iu.exec(block[office]);
+  if (!colour) return null;
+  const colourCode = { branco: 'white', vermelho: 'red', verde: 'green', roxo: 'violet', rosa: 'rose', preto: 'black' };
+  const facts = { service: 'principal', colour: colourCode[colour[1].toLowerCase()] };
+  const serviceLines = block.slice(office + 1);
+  const [mass, first, gospel] = serviceLines;
+  if (serviceLines.length !== 3) return facts;
+  if (!/^Missa (?:própria|da féria)\b/iu.test(mass ?? '') || /vigília|vespertina|à tarde/iu.test(mass)) return facts;
+  const lesson = /^L\s*1\s*:?\s+(.+?);\s*(Sl\s+.+)$/u.exec(first ?? '');
+  const evangelium = /^Ev\s*:?\s+((?:Mt|Mc|Lc|Jo)\s+.+)$/u.exec(gospel ?? '');
+  if (!lesson || !evangelium) return facts;
+  const slots = [lesson[1], lesson[2], evangelium[1]].map(value => value.split(/\s+ou\s+/iu));
+  // Accept references only. Additional chapters can follow a semicolon.
+  const reference = /^(?:[1-3]\s*)?\p{Lu}\p{L}{0,5}\s+\d+,\s*\d+[\da-d.,\s–-]*(?:\se\s+\d+[\da-d.,\s–-]*)*(?:;\s*\d+,\s*\d+[\da-d.,\s–-]*)*$/u;
+  if (slots.every(options => options.every(option => reference.test(option)))) {
+    facts.readings = slots.map((alternatives, i) => ({ role: ['first', 'psalm', 'gospel'][i], alternatives }));
+  }
+  return facts;
+}
+
 function rankedHeadingItems(heading) {
   if (!heading) return [];
   const dashMatches = [...heading.matchAll(DASH_RANK_MARKER)];
@@ -181,6 +211,7 @@ export function normalizePortugalSnlAgenda(ics, manifest) {
     seenDays.add(sourceDayKey);
     const [year, month, day] = event.dateISO.split('-').map(Number);
     const sourceObservances = extractSnlObservances(event.summary, event.description);
+    const massFacts = sourceObservances.length === 1 && sourceObservances[0].rank !== 'optional-memorial' ? nationalMassFacts(event.description) : null;
     const alternativeGroupId = sourceObservances.length > 1 ? `snl-pt-group-${slugHash(sourceDayKey)}` : null;
     for (const observance of sourceObservances) {
       const occurrenceKey = `${sourceDayKey}|${observance.sourceOrdinal}|${observance.label}|${observance.rank ?? ''}`;
@@ -194,6 +225,7 @@ export function normalizePortugalSnlAgenda(ics, manifest) {
         sourceRecordHash: snlSourceRecordHash(event, observance),
         validationStatus: 'provisional', publicationStatus: 'withheld',
         sourceFacts: {
+          ...(massFacts ? { nationalMass: massFacts } : {}),
           uid: event.uid, sourceDayKey, sourceOrdinal: observance.sourceOrdinal,
           alternativeGroupId, groupedAlternative: sourceObservances.length > 1,
           dayLabel: event.summary, primaryObservance: observance,
