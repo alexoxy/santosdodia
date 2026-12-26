@@ -103,3 +103,6 @@ try {
 } finally {
   fs.rmSync(temporaryDirectory, { recursive: true, force: true });
 }
+
+// Cover real public projections as well as native-date conversion vectors.
+await import("./test-contextual-observances.mjs");
