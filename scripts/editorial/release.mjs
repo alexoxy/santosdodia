@@ -5,6 +5,7 @@ import {assertEditionContinuity} from './edition-continuity.mjs';
 import { createApprovedArchiveReader,readArchivePin } from './approved-archive.mjs';
 import { finalizeRelease,publicBuildEnvironment,verifyReleaseForDeployment } from './release-package.mjs';
 import { refreshDropboxAccessToken } from '../dropbox/oauth.mjs';
+import { materializeCrawlerDiscovery } from '../cloudflare/materialize-crawler-discovery.mjs';
 const command=process.argv[2];
 const buildRoot=resolve('.open-next');
 const approvalBytes=Buffer.from(process.env.SDD_EDITORIAL_APPROVAL_JSON??'');
@@ -26,6 +27,7 @@ if(command==='build'){
   const fetchRevision=archivePin===undefined?createDropboxRevisionReader(token):await createApprovedArchiveReader({approvalBytes,approvalDigest,pinJson:archivePin,accessToken:token});
   const edition=await compileEdition({approvalBytes,approvalDigest,fetchRevision});
   openNext('build',publicBuildEnvironment(process.env,edition.index,"production"));
+  await materializeCrawlerDiscovery();
   const result=await finalizeRelease({buildRoot,edition,archivePinDigest,continuityDigest});
   console.log('Approved static edition ready:',result.edition,'assets',Object.keys(result.assetHashes).length);
 }else if(command==='deploy'||command==='upload'){

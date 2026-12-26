@@ -38,6 +38,7 @@ assert(openapi.includes('"/api/v1/liturgical-calendar"'), 'Perennial calculator 
 assert(openapi.includes('Y through Y+1'), 'OpenAPI must describe the current rolling ICS window, not the retired five-year contract.');
 assert(llms.includes('/api/v1/liturgical-calendar'), 'Perennial calculator must be discoverable by AI agents through llms.txt.');
 assert(llms.includes('/tools/liturgical-calendar'), 'Human calculator must be discoverable through llms.txt.');
+assert(!fs.existsSync(path.join(root, 'public/llms.txt')), 'A duplicate public/llms.txt would shadow the canonical approved route in Cloudflare static assets.');
 assert(sourceRegistry.runtimeDependency === false, 'Rule-learning sources must never become runtime dependencies.');
 assert(sourceRegistry.changeMonitoring?.enabled === true, 'Normative/reference rule sources must remain change-monitored.');
 assert(sourceRegistry.changeMonitoring?.annualCalendarGenerationRequiresReview === false, 'Normal annual calendar generation must remain autonomous.');

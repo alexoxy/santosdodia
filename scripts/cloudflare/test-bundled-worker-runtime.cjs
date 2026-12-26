@@ -43,11 +43,21 @@ async function main() {
         assert.equal(body.status, 'ok', 'Worker status contract is not healthy.');
       }
     }
+    // The public front door can serve ASSETS before invoking the Worker. Test
+    // both surfaces so an obsolete public file cannot shadow generated discovery.
+    const discovery = await miniflare.dispatchFetch('http://localhost/llms.txt');
+    assert.equal(discovery.status, 200, 'Public crawler discovery route is unavailable');
+    const discoveryText = await discovery.text();
+    assert.match(discoveryText, /## Verified subscription contexts/);
+    assert.match(discoveryText, /https:\/\/www\.santosdodia\.com\/api\/ical\/roman-catholic\?locale=pt&country=PT/);
+    assert.match(discoveryText, /https:\/\/www\.santosdodia\.com\/calendar\/subscribe/);
+    const directAsset = path.join(openNextDirectory, 'assets', 'llms.txt');
+    if (fs.existsSync(directAsset)) assert.equal(fs.readFileSync(directAsset, 'utf8'), discoveryText, 'Direct static asset shadows crawler discovery');
   } finally {
     await miniflare.dispose();
   }
 
-  console.log('Bundled Cloudflare Worker runtime passed: homepage, status and OpenAPI returned HTTP 200.');
+  console.log('Bundled Cloudflare Worker runtime passed: homepage, status, OpenAPI and canonical crawler discovery returned HTTP 200.');
 }
 
 main()
