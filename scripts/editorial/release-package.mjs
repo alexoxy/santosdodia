@@ -1,6 +1,6 @@
 import { lstat, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join,resolve } from 'node:path';
-import { sha256,installEdition,verifyEditionAssets,readApproval } from './approved-edition.mjs';
+import { sha256,installEdition,verifyEditionAssets,readApproval,indexFor,expectedEditionNames } from './approved-edition.mjs';
 const fail=m=>{throw new Error(m)};
 const RECEIPT='editorial-release-receipt.json';
 export async function bundleDigest(root){
@@ -26,27 +26,31 @@ export function publicBuildEnvironment(env,index,purpose="private-preview"){
   clean.NEXT_PUBLIC_SDD_EDITORIAL_PUBLIC=purpose==="production"?"1":"0";
   return clean;
 }
-export async function finalizeRelease({buildRoot,edition}){
+export async function finalizeRelease({buildRoot,edition,archivePinDigest,continuityDigest}){
   const root=resolve(buildRoot),worker=await lstat(join(root,'worker.js'));
   if(!worker.isFile()||worker.isSymbolicLink())fail('Build Worker first');
+  if(archivePinDigest!==undefined&&!/^[a-f0-9]{64}$/.test(archivePinDigest))fail('Invalid archive pin digest');
+  if(continuityDigest!==undefined&&!/^[a-f0-9]{64}$/.test(continuityDigest))fail('Invalid release continuity digest');
   const hashes=await installEdition(join(root,'assets'),edition);
-  await verifyEditionAssets(join(root,'assets'),hashes);
-  const receipt={schemaVersion:1,purpose:edition.purpose,edition:edition.edition,approvalDigest:edition.approvalDigest,assetHashes:hashes,index:edition.index,bundleSha256:await bundleDigest(root)};
+  await verifyEditionAssets(join(root,'assets'),hashes,edition.schemaVersion??1);
+  const receipt={schemaVersion:edition.schemaVersion??1,purpose:edition.purpose,edition:edition.edition,approvalDigest:edition.approvalDigest,assetHashes:hashes,index:edition.index,...(archivePinDigest===undefined?{}:{archivePinDigest}),...(continuityDigest===undefined?{}:{continuityDigest}),bundleSha256:await bundleDigest(root)};
   await writeFile(join(root,RECEIPT),JSON.stringify(receipt,null,2)+'\n',{flag:'wx',mode:0o600});
   return receipt;
 }
-export async function verifyReleaseForDeployment({buildRoot,approvalBytes,approvalDigest,branch}){
+export async function verifyReleaseForDeployment({buildRoot,approvalBytes,approvalDigest,branch,archivePinDigest,continuityDigest}){
   if(branch!=='main')fail('Production release requires the trusted main build');
   const approval=readApproval(approvalBytes,approvalDigest,'production');
   const root=resolve(buildRoot),receiptPath=join(root,RECEIPT),receiptStat=await lstat(receiptPath);
   if(!receiptStat.isFile()||receiptStat.isSymbolicLink())fail('Missing valid release receipt');
   const r=JSON.parse(await readFile(receiptPath,'utf8'));
-  if(r.schemaVersion!==1||r.purpose!=='production'||r.edition!==approval.edition||r.approvalDigest!==approvalDigest)fail('Release receipt approval mismatch');
-  const expectedIndex=[...approval.entries].sort((a,b)=>a.slug.localeCompare(b.slug,'en')).map(({observanceId,profileId,locale,slug})=>({observanceId,profileId,locale,slug}));
+  if(r.schemaVersion!==approval.schemaVersion||r.purpose!=='production'||r.edition!==approval.edition||r.approvalDigest!==approvalDigest)fail('Release receipt approval mismatch');
+  if(r.archivePinDigest!==archivePinDigest)fail('Release archive pin mismatch');
+  if(r.continuityDigest!==continuityDigest)fail('Release continuity mismatch');
+  const expectedIndex=indexFor(approval);
   if(JSON.stringify(r.index)!==JSON.stringify(expectedIndex))fail('Release index approval mismatch');
-  const expectedNames=[...approval.entries.map(e=>e.slug+'.html'),'indice.json','sitemap.xml'].sort();
+  const expectedNames=expectedEditionNames(approval);
   if(JSON.stringify(Object.keys(r.assetHashes).sort())!==JSON.stringify(expectedNames))fail('Missing or unexpected approved assets');
-  await verifyEditionAssets(join(root,'assets'),r.assetHashes);
+  await verifyEditionAssets(join(root,'assets'),r.assetHashes,r.schemaVersion);
   if(r.bundleSha256!==await bundleDigest(root))fail('Release package changed after validation');
   return r;
 }
