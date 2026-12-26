@@ -10,16 +10,22 @@ permissions:
 
 concurrency:
   group: source-freshness
-  cancel-in-progress: false
+  queue: max
 
 jobs:
   audit:
+    if: github.ref == 'refs/heads/main'
+    concurrency:
+      group: santos-dropbox-private-writer
+      queue: max
     environment: dropbox-archive
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Use Node.js
         uses: actions/setup-node@v7
@@ -36,10 +42,47 @@ jobs:
           npm run leaders:audit
           npm run automation:audit
 
-      - name: Check a bounded rotating source window
-        run: npm run sources:freshness -- --network --max-urls 60 --output staging/source-freshness/report.json
+      - name: Restore only the verified prior freshness ledger
+        env:
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          node scripts/dropbox/pull-latest-stream.mjs --stream source-freshness --destination staging/source-freshness-intake --allow-missing
+          package=staging/source-freshness-intake/package.tar.gz
+          if [[ -f "$package" ]]; then
+            tar -tzf "$package" > staging/source-freshness-intake/members.txt
+            count=$(grep -Fxc 'staging/source-freshness/ledger.json' staging/source-freshness-intake/members.txt || true)
+            if [[ "$count" = 1 ]]; then
+              tar -xOzf "$package" staging/source-freshness/ledger.json > staging/source-freshness-intake/previous-ledger.json
+              test "$(wc -c < staging/source-freshness-intake/previous-ledger.json)" -le 16777216
+            elif [[ "$count" != 0 ]]; then
+              echo 'Ambiguous prior ledger; stop rather than reset verified history.' >&2
+              exit 1
+            fi
+          fi
+
+      - name: Check bounded rotating source window and compare metadata
+        id: freshness
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(--network --max-urls 60 --output staging/source-freshness/report.json --ledger staging/source-freshness/ledger.json --delta staging/source-freshness/delta.json --summary staging/source-freshness-summary.json)
+          if [[ -f staging/source-freshness-intake/previous-ledger.json ]]; then
+            args+=(--previous-ledger staging/source-freshness-intake/previous-ledger.json)
+          fi
+          npm run sources:freshness -- "${args[@]}"
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const delta = JSON.parse(fs.readFileSync('staging/source-freshness/delta.json','utf8'));
+          if (typeof delta.archiveRequired !== 'boolean') throw new Error('Missing archive decision.');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `archive_required=${delta.archiveRequired}\n`);
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `Freshness metadata: ${delta.changed.length} new/changed, ${delta.unchanged} unchanged, ${delta.noValidator} without validators. Archive required: ${delta.archiveRequired}. No factual claim or production change inferred.\n`);
+          NODE
 
       - name: Write review-only manifest
+        if: steps.freshness.outputs.archive_required == 'true'
         run: |
           cat > staging/source-freshness/STAGING_MANIFEST.json <<MANIFEST
           {
@@ -48,20 +91,22 @@ jobs:
             "sourceCommit": "${GITHUB_SHA}",
             "generatedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
             "status": "review-candidates-only",
+            "automaticContentAcquisition": false,
             "automaticDeletion": false,
             "automaticPublication": false
           }
           MANIFEST
 
-      - name: Upload source freshness report
+      - name: Upload only bounded source freshness summary
         uses: actions/upload-artifact@v7
         with:
           name: source-freshness-${{ github.run_id }}
-          path: staging/source-freshness/
+          path: staging/source-freshness-summary.json
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
 
-      - name: Archive source freshness report in Dropbox
+      - name: Archive changed source metadata and cumulative ledger in Dropbox
+        if: steps.freshness.outputs.archive_required == 'true'
         env:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
