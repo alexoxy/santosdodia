@@ -26,3 +26,5 @@ console.log('Browser language regional and default-country fallbacks passed.');
 assert.deepEqual(languagesFromHeader('pt-BR;q=0.5,en-GB;q=1,fr;q=0'), ['en-GB', 'pt-BR']);
 assert.equal(countryFromLanguages(languagesFromHeader('pt-BR;q=0.5,en-GB;q=1')), 'GB');
 assert.deepEqual(languagesFromHeader('fr;q=invalid,de;q=2'), []);
+
+await import("./test-production-audit-fixes.mjs");

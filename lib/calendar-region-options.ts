@@ -13,10 +13,15 @@ export const CALENDAR_REGION_CODES = (
   'SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR '+
   'TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW').split(' ');
 
+export function regionDisplayLocale(locale: string) {
+  return locale === 'pt' ? 'pt-PT' : locale;
+}
+
 export function calendarRegionOptions(locale: string, selected?: string) {
-  const regions = new Intl.DisplayNames([locale], {type:'region'});
+  const displayLocale = regionDisplayLocale(locale);
+  const regions = new Intl.DisplayNames([displayLocale], {type:'region'});
   const codes = new Set(CALENDAR_REGION_CODES);
   if (selected && /^[A-Z]{2}$/.test(selected)) codes.add(selected);
   return [...codes].map(countryCode=>({countryCode,name:regions.of(countryCode)??countryCode}))
-    .sort((a,b)=>a.name.localeCompare(b.name,locale));
+    .sort((a,b)=>a.name.localeCompare(b.name,displayLocale));
 }

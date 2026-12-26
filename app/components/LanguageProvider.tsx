@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { type Locale, ui } from '../../lib/i18n';
 import { normalizeReadyPublicLocale, reviewedSubscriptionLinkLocale } from '../../lib/public-locale-policy';
 import { CALENDAR_REGION_COOKIE, parseCalendarRegion, countryFromLanguages, preferredTimeZone } from '../../lib/calendar-preferences';
+import { regionDisplayLocale } from '../../lib/calendar-region-options';
 import { parseTradition, type Tradition } from '../../data/observances';
 
 export type ChurchPreference='all'|Tradition;
@@ -18,7 +19,7 @@ export default function LanguageProvider({initialLocale,initialCountry,initialCa
  function setCalendarRegion(value:string){const next=parseCalendarRegion(value);if(!next)return;setCalendarRegionState(next);document.cookie=`${CALENDAR_REGION_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`}
  function setLocale(next:Locale){const publicLocale=normalizeReadyPublicLocale(next);setLocaleState(publicLocale);window.localStorage.setItem('sdd-locale',publicLocale);document.cookie=`sdd-locale=${publicLocale}; path=/; max-age=31536000; samesite=lax`;document.documentElement.lang=publicLocale}
  function setChurch(next:ChurchPreference){setChurchState(next);window.localStorage.setItem('sdd-tradition',next);document.cookie=`sdd-tradition=${next}; path=/; max-age=31536000; samesite=lax`}
- const countryName=useMemo(()=>{if(!country)return;try{return new Intl.DisplayNames([locale],{type:'region'}).of(country)??country}catch{return country}},[country,locale]);
+ const countryName=useMemo(()=>{if(!country)return;try{return new Intl.DisplayNames([regionDisplayLocale(locale)],{type:'region'}).of(country)??country}catch{return country}},[country,locale]);
  const value=useMemo<Value>(()=>({locale,setLocale,copy:ui[locale],calendarRegion,setCalendarRegion,country,countryName,timeZone,contextReady,church,setChurch}),[locale,calendarRegion,country,countryName,timeZone,contextReady,church]);return <Context.Provider value={value}>{children}</Context.Provider>
 }
 export function useLanguage(){const value=useContext(Context);if(!value)throw new Error('useLanguage must be used inside LanguageProvider');return value}
