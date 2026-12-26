@@ -22,6 +22,24 @@ test('guard requires explicit pinned predecessor and rejects omitted route or co
   assert.throws(()=>assertEditionContinuity({...args(),mode:'first-edition'}),/cannot have a predecessor/);
   assert.equal(assertEditionContinuity({approvalBytes:previous,approvalDigest:sha256(previous),mode:'first-edition'}),sha256('first-edition'));
 });
+test('code-only production release with the identical approval retains the published route',()=>{
+  const same={...args(previous),approvalBytes:previous,approvalDigest:sha256(previous)};
+  assert.equal(assertEditionContinuity(same),sha256('retain-published:'+sha256(previous)));
+  assert.throws(()=>assertEditionContinuity({...same,previousBytes:undefined}),/predecessor required/);
+  assert.throws(()=>assertEditionContinuity({...same,previousDigest:undefined}),/predecessor required/);
+});
+test('protected production workflow cannot reset to first-edition or omit the predecessor',async()=>{
+  const workflow=await readFile(new URL('../../.github/workflows/editorial-release-upload.yml',import.meta.url),'utf8');
+  assert.equal([...workflow.matchAll(/SDD_EDITORIAL_CONTINUITY_MODE: retain-published/g)].length,2);
+  assert.doesNotMatch(workflow,/secrets\.SDD_EDITORIAL_CONTINUITY_MODE/);
+  for(const name of ['SDD_EDITORIAL_PREDECESSOR_JSON','SDD_EDITORIAL_PREDECESSOR_SHA256']){
+    assert.equal(workflow.split(name+':?Missing protected published predecessor').length-1,2);
+  }
+  assert.match(workflow,/environment: dropbox-archive/);
+  assert.match(workflow,/github\.sha == inputs\.expected_commit/);
+  assert.match(workflow,/npm run cloudflare:release:upload/);
+  assert.doesNotMatch(workflow,/npm run cloudflare:release:deploy/);
+});
 test('full second edition preserves previous exact page and adds a new page in a separate build, receipt binds predecessor',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'sdd-continuity-'));
   try{
