@@ -7,10 +7,11 @@ import { escapeIcsText as escapeIcs, serializeIcsLines } from "../../../../lib/i
 import { localizedSummary } from "../../../../lib/content-locale";
 import { normalizeLocale, ui } from "../../../../lib/i18n";
 import { displayObservanceName, displayPatronages } from "../../../../lib/locale-display";
-import { getPublicAllObservances } from "../../../../lib/public-observances";
+import { getPublicAllObservances, getPublicObservancesForDate } from "../../../../lib/public-observances";
 import { mergePublishedCalendarRange } from "../../../../lib/public-calendar-runtime";
 import { rollingCivilYearWindowForUtcInstant } from "../../../../lib/knowledge/rolling-materialization";
 import { calendarEventUid } from "../../../../lib/calendar-public-adapter";
+import { hasReviewedStephenReplacement, needsStephenRetirementTail, stephenCancellationLines, STEPHEN_CANONICAL_UID, STEPHEN_RETIREMENT_DATE, STEPHEN_RETIREMENT_TAIL_END } from "../../../../lib/portugal-ics-retirement";
 import { SITE_ORIGIN } from "../../../../lib/site";
 
 
@@ -57,11 +58,29 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
   item.dateISO <= "2027-01-07").map(calendarEventUid) : []);
  const revisedWeek = weekUids.has("calculated:roman-portugal:2027-01-03-2027-01-03@santosdodia.com") &&
   [...retirements].every(([current, previous]) => weekUids.has(current) && !weekUids.has(previous));
- // The old shared UID still belongs to other traditions. Retire it only
- // in the complete PT Roman feed after the reviewed national row replaces it.
- const retiredStephen = "stephen-first-martyr-2026-12-26@santosdodia.com";
- const stephenReplaced = fullPortugueseFeed && !items.some(item =>
-  item.dateISO === "2026-12-26" && calendarEventUid(item) === retiredStephen);
+ // The old shared UID belongs to other traditions. The complete PT Roman
+ // feed alone may retire it. A client missing the December refresh must
+ // still receive the cancellation in Q1, without adding active 2026 rows.
+ const stephenReplaced = fullPortugueseFeed && hasReviewedStephenReplacement(items, calendarEventUid);
+ let retainedStephenCancellation = false;
+ if (fullPortugueseFeed && needsStephenRetirementTail(years[0])) {
+  const historical = await mergePublishedCalendarRange(
+    getPublicObservancesForDate(STEPHEN_RETIREMENT_DATE, locale, filters),
+    {fromDate:STEPHEN_RETIREMENT_DATE,toDate:STEPHEN_RETIREMENT_DATE,locale,filters}
+  );
+  retainedStephenCancellation = historical.meta.d1.status === "ok" &&
+    hasReviewedStephenReplacement(historical.items, calendarEventUid);
+  // One bounded historical day, never a full expired year. If it cannot
+  // prove the reviewed retirement, use only a digest-pinned corrected
+  // fallback. Do not invent a cancellation from missing rows.
+  if (!retainedStephenCancellation) {
+   const recovered = locale === "pt" ? await recoverPortugueseRomanFeed(years[0]) : null;
+   if (recovered) return recovered;
+   return new Response("Calendar temporarily unavailable.", {
+    status:503,headers:{"Retry-After":"300","Cache-Control":"no-store","Access-Control-Allow-Origin":"*"}
+   });
+  }
+ }
  const withheld=runtimeYears.reduce((total,result)=>total+result.meta.d1.withheldByAdapter,0);
  const calculatedTemporale=runtimeYears.reduce((total,result)=>total+result.meta.calculatedTemporale,0);
  const sourceModes=[...new Set(runtimeYears.map(result=>result.meta.sourceMode))];
@@ -85,17 +104,17 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
   const uid = calendarEventUid(item);
   const revision = revisedWeek && weekUids.has(uid) ? ["SEQUENCE:1"] : [];
   lines.push("BEGIN:VEVENT",`UID:${uid}`,...revision,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${compact(item.dateISO)}`,`DTEND;VALUE=DATE:${nextDate(item.dateISO)}`,`SUMMARY:${escapeIcs(name)}`,`DESCRIPTION:${escapeIcs(description)}`,`CATEGORIES:${escapeIcs(copy[item.category])},${escapeIcs(traditions)}`,`URL:${SITE_ORIGIN}${eventPath}`,"TRANSP:TRANSPARENT","END:VEVENT");
-  const retired = stephenReplaced && uid === "rc:StStephenProtomartyr-2026-12-26@santosdodia.com" &&
-   item.rankCode === "feast" && item.calendarSystem === "gregorian" && item.sourceIds.some(source =>
-    source === "d1:rc-pt-v2-2026-12-26-dd0770576bbd0750" || source === "d1:snl-pt-2026-12-26-1fdab414ed1c3a0cf8d7b4d4")
-   ? retiredStephen : revisedWeek && retirements.get(uid);
+  if (stephenReplaced && uid === STEPHEN_CANONICAL_UID) lines.push(...stephenCancellationLines(stamp));
+  const retired = revisedWeek && retirements.get(uid);
   if (retired) lines.push("BEGIN:VEVENT",`UID:${retired}`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${compact(item.dateISO)}`,`DTEND;VALUE=DATE:${nextDate(item.dateISO)}`,"SEQUENCE:1","STATUS:CANCELLED","TRANSP:TRANSPARENT","END:VEVENT");
  }
+ if (retainedStephenCancellation) lines.push(...stephenCancellationLines(stamp));
  lines.push("END:VCALENDAR");
  let cacheControl = "public, s-maxage=21600, stale-while-revalidate=86400";
  if (explicitYear === undefined && tradition === "roman-catholic" && country?.toUpperCase() === "PT") {
   // The URL stays the same when the first year of the rolling feed expires.
-  const windowEnd = Date.UTC(years[0] + 1, 0, 1);
+  const windowEnd = fullPortugueseFeed && needsStephenRetirementTail(years[0])
+   ? STEPHEN_RETIREMENT_TAIL_END : Date.UTC(years[0] + 1, 0, 1);
   const secondsLeft = Math.floor((windowEnd - Date.now()) / 1000);
   const fresh = Math.min(21600, Math.max(0, secondsLeft));
   const stale = Math.min(86400, Math.max(0, secondsLeft - fresh));

@@ -1,3 +1,4 @@
+import { hasStephenCancellation, needsStephenRetirementTail } from './portugal-ics-retirement';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 
 // Pins belong to the same reviewed Worker release as the packaged public ICS.
@@ -21,6 +22,8 @@ export async function recoverPortugueseRomanFeed(year: number): Promise<Response
     const header = new TextDecoder().decode(bytes.slice(0, 4096)).split('BEGIN:VEVENT')[0].split(/\r?\n/);
     if (header[0] !== 'BEGIN:VCALENDAR' || !header.includes('X-SANTOSDIA-FEED-MODE:rolling') ||
         !header.includes(`X-SANTOSDIA-YEARS:${year},${year + 1}`)) return null;
+
+    if (needsStephenRetirementTail(year) && !hasStephenCancellation(new TextDecoder().decode(bytes), true)) return null;
 
     return new Response(bytes, { headers: {
       'Content-Type': 'text/calendar; charset=utf-8',

@@ -32,3 +32,5 @@ assert(contract.retentionAndDistribution?.ics?.rollingSubscriptionHasNoExplicitY
 assert(contract.retentionAndDistribution?.ics?.annualSnapshotRequiresExplicitYear === true, 'Explicit-year ICS must remain the snapshot contract.');
 
 console.log('Rolling ICS surface guard passed: Y..Y+1 subscription, explicit-year snapshot, backlinks and Cloudflare cache policy are aligned.');
+
+await import("./test-portugal-ics-retirement-tail.mjs");

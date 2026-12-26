@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import ts from 'typescript';
+
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'sdd-ics-retirement-'));
+function compile(file, name, rewrites = []) {
+  let code = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  for (const [from,to] of rewrites) {
+    assert.ok(code.includes(from), `Expected import or source in ${file}: ${from}`);
+    code = code.replaceAll(from,to);
+  }
+  fs.writeFileSync(path.join(temp,name),code);
+}
+const realDate = globalThis.Date;
+try {
+  compile('lib/portugal-ics-retirement.ts','retirement.mjs');
+  compile('lib/ical-serialization.ts','ical.mjs');
+  compile('lib/knowledge/rolling-materialization.ts','rolling.mjs');
+  compile('lib/calendar-feed-recovery.ts','recovery.mjs', [
+    ["from './portugal-ics-retirement'", "from './retirement.mjs'"],
+    ["from '@opennextjs/cloudflare'", "from './fixtures.mjs'"],
+  ]);
+  const route=fs.readFileSync('app/api/ical/[feed]/route.ts','utf8');
+  const imports = [
+    ['lib/calendar-feed-recovery','recovery.mjs'],
+    ['lib/ical-serialization','ical.mjs'],
+    ['lib/knowledge/rolling-materialization','rolling.mjs'],
+    ['lib/portugal-ics-retirement','retirement.mjs']
+  ];
+  let output=ts.transpileModule(route,{compilerOptions:{module:ts.ModuleKind.ES2022,target:ts.ScriptTarget.ES2022}}).outputText;
+  output=output.replace(/from "\.\.\/\.\.\/\.\.\/\.\.\/([^"]+)"/g,(_,name)=>`from "./${imports.find(([p])=>p===name)?.[1]??'fixtures.mjs'}"`);
+  fs.writeFileSync(path.join(temp,'route.mjs'), output);
+  fs.writeFileSync(path.join(temp,'fixtures.mjs'), `
+    export const state={rows:[],historic:[],failed:false,historicalFailed:false,historyCalls:0,pin:null,asset:null};
+    export const availableFeeds={'roman-catholic':'roman-catholic','anglican':'anglican'};
+    export const parseTradition=v=>v||undefined, parseCategory=v=>v||undefined, traditionLabel=(_copy,v)=>v;
+    export const romanRankLabel=v=>v, getCanonicalPeopleForObservance=()=>[], localizedSummary=()=>undefined;
+    export const normalizeLocale=v=>v||'pt', ui={pt:{calendarTitle:'Calendar',calendarIntro:'Calendar',saint:'Saint'},en:{calendarTitle:'Calendar',calendarIntro:'Calendar',saint:'Saint'}};
+    export const displayObservanceName=(names,locale,name)=>names?.[locale]??name, displayPatronages=()=>[];
+    export const getPublicAllObservances=()=>[], getPublicObservancesForDate=()=>[];
+    export const calendarEventUid=item=>item.uid, SITE_ORIGIN='https://www.santosdodia.com';
+    export async function mergePublishedCalendarRange(_curated,{fromDate,toDate}){
+      const historic=fromDate===toDate;if(historic)state.historyCalls++;
+      const failed=historic?state.historicalFailed:state.failed;
+      return {items:failed?[]:historic?state.historic:state.rows.filter(o=>o.dateISO>=fromDate&&o.dateISO<=toDate),meta:{d1:{status:failed?'fallback-error':'ok',withheldByAdapter:0},calculatedTemporale:0,sourceMode:'published-d1+approved-repository'}};
+    }
+    export async function getCloudflareContext(){return {env:{SDD_ICS_ROMAN_PT_PT_2027_SHA256:state.pin,ASSETS:{fetch:async()=>state.asset?new Response(state.asset):new Response('not found',{status:404})}}}}
+  `);
+  const load=name=>import(pathToFileURL(path.join(temp,name)).href);
+  const {GET}=await load('route.mjs');
+  const {state}=await load('fixtures.mjs');
+  const {STEPHEN_RETIRED_UID:old,STEPHEN_CANONICAL_UID:canonical,hasStephenCancellation,needsStephenRetirementTail}=await load('retirement.mjs');
+  function clock(iso){const fixed=realDate.parse(iso);globalThis.Date=class extends realDate {constructor(...args){super(...(args.length?args:[fixed]))}static now(){return fixed}}}
+  const make=(uid,dateISO,extras={})=>({uid,id:uid.split('@')[0],dateISO,name:uid,names:{pt:uid,en:uid},traditions:['roman-catholic'],category:'saint',calendarSystem:'gregorian',rankCode:'feast',sourceIds:[],...extras});
+  const st=make(canonical,'2026-12-26',{sourceIds:['d1:snl-pt-2026-12-26-1fdab414ed1c3a0cf8d7b4d4']});
+  const future=[make('future-2027@santosdodia.com','2027-02-01'),make('future-2028@santosdodia.com','2028-02-01')];
+  state.rows=[st,...future];state.historic=[st];
+  const base='https://www.santosdodia.com/api/ical/';
+  async function get(feed='roman-catholic?locale=pt&country=PT'){const nextUrl=new URL(base+feed);return GET({nextUrl,headers:new Headers()},{params:Promise.resolve({feed:nextUrl.pathname.split('/').at(-1)})})}
+  const events=text=>text.replace(/\r?\n[ \t]/g,'').split('BEGIN:VEVENT').slice(1).map(block=>block.split('END:VEVENT')[0]);
+  const uids=text=>events(text).map(event=>event.match(/^UID:(.+)$/m)[1].trim());
+  clock('2026-12-31T23:59:59Z');
+  const dec=await (await get()).text();assert.ok(hasStephenCancellation(dec));assert.ok(uids(dec).includes(canonical));assert.equal(state.historyCalls,0);
+  // Subscriber did not refresh in December. Their first corrected feed is January.
+  clock('2027-01-01T00:00:00Z');
+  const janResponse=await get();assert.equal(janResponse.status,200);const jan=await janResponse.text();
+  assert.ok(jan.includes('X-SANTOSDIA-YEARS:2027,2028'));assert.ok(hasStephenCancellation(jan));
+  assert.deepEqual(uids(jan).sort(),[old,...future.map(o=>o.uid)].sort());assert.equal(state.historyCalls,1);
+  const stored=new Set([old,canonical]);for(const event of events(jan)){const uid=event.match(/^UID:(.+)$/m)[1].trim();if(event.includes('STATUS:CANCELLED'))stored.delete(uid);else stored.add(uid)}
+  assert.ok(!stored.has(old));assert.ok(future.every(o=>stored.has(o.uid)));
+  for(const feed of ['anglican?locale=pt&country=PT','roman-catholic?locale=pt&country=BR','roman-catholic?locale=pt&country=PT&year=2027','roman-catholic?locale=pt&country=PT&category=saint']){
+    const response=await get(feed);assert.equal(response.status,200);assert.ok(!hasStephenCancellation(await response.text()));
+  }
+  assert.equal(state.historyCalls,1,'Unapproved scopes must not read historical day');
+  const sha=async text=>Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))).toString('hex');
+  state.failed=true;state.asset=jan;state.pin=await sha(jan);const fallback=await get();assert.equal(fallback.status,200);assert.equal(await fallback.text(),jan);
+  const missing=jan.replace(/BEGIN:VEVENT\r\nUID:stephen-first-martyr-2026-12-26@santosdodia\.com[\s\S]*?END:VEVENT\r\n/,'');
+  assert.ok(!hasStephenCancellation(missing));state.asset=missing;state.pin=await sha(missing);assert.equal((await get()).status,503);
+  state.failed=false;state.historicalFailed=true;state.asset=jan;state.pin=await sha(jan);assert.equal(await (await get()).text(),jan);
+  state.asset=null;state.pin=null;assert.equal((await get()).status,503);
+  state.historicalFailed=false;state.historic=[make(old,'2026-12-26'),st];assert.equal((await get()).status,503);
+  state.historic=[{...st,sourceIds:['unverified']}];assert.equal((await get()).status,503);
+  state.historic=[st];clock('2027-03-31T23:59:59Z');const terminal=await get();assert.equal(terminal.status,200);assert.equal(terminal.headers.get('cache-control'),'public, max-age=0, s-maxage=1, stale-while-revalidate=0');
+  const before=state.historyCalls;clock('2027-04-01T00:00:00Z');
+  const april=await (await get()).text();assert.equal(hasStephenCancellation(april),false);assert.equal(state.historyCalls,before);
+  assert.equal(needsStephenRetirementTail(2027,realDate.parse('2027-03-31T23:59:59Z')),true);
+  assert.equal(needsStephenRetirementTail(2027,realDate.parse('2027-04-01T00:00:00Z')),false);
+  console.log('Exact route and recovery code with isolated fixture data: missed January refresh, bounded history, source proof, scope exclusions, pinned fallback rejection, preserved 2027/28 UIDs and expiry passed. Client model is simulated; no real client retirement claim.');
+} finally {
+  globalThis.Date=realDate;
+  fs.rmSync(temp,{recursive:true,force:true});
+}
