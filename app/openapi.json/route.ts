@@ -180,7 +180,7 @@ export async function GET() {
           responses: {
             "200": {
               description:
-                "Country public holidays and fixed or movable liturgical dates",
+                "Country public holidays (scope: national, regional or unspecified; regionCodes may identify subdivisions; kind may be unspecified) and fixed or movable liturgical dates. Source health distinguishes an unavailable civil calendar from an empty result.",
             },
           },
         },

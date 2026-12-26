@@ -79,10 +79,38 @@ for (const [label, workflow] of [
   if (/\bpublish(?:-v2)?-to-staging:/.test(workflow)) {
     failures.push(`${label} validation retained an automatic remote staging publication job`);
   }
-  if (!workflow.includes("dropbox/upload-exact-file.mjs")) {
+  if (!workflow.includes("node scripts/vault/archive-immutable-calendar-batch.mjs")) {
     failures.push(`${label} validation lost its durable Dropbox evidence archive`);
   }
 }
+
+// Source collection and source-backed builds are separate. A public PR cannot
+// receive private source credentials, and source-backed reports stay in Dropbox.
+const [snlStage, productBuild] = await Promise.all([
+  readFile(path.join(root, ".github/workflows/portugal-snl-calendar.yml"), "utf8"),
+  readFile(path.join(root, ".github/workflows/product-build.yml"), "utf8"),
+]);
+for (const [label, workflow] of [
+  ["SNL staging", snlStage],
+  ["baseline staging", stagingPublishWorkflow],
+  ["Portugal v2 staging", portugalV2StagingWorkflow],
+]) {
+  if (workflow.includes("fetch-portugal-snl-agenda.mjs")) failures.push(`${label} performs source acquisition during build`);
+  if (!workflow.includes("restore-archived-portugal-snl.mjs") || !workflow.includes("environment: dropbox-archive")) failures.push(`${label} lost pinned protected source replay`);
+  if (workflow.includes("actions/upload-artifact") || workflow.includes("actions/download-artifact")) failures.push(`${label} transfers private source-derived evidence through public Github artifacts`);
+}
+for (const [label, workflow] of [["baseline", stagingPublishWorkflow], ["Portugal v2", portugalV2StagingWorkflow]]) {
+  if (!workflow.includes("if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')")) failures.push(`${label} source-backed job is not explicitly restricted to trusted main`);
+  if (!workflow.includes("node scripts/vault/archive-immutable-calendar-batch.mjs") || !workflow.includes("run-") || !workflow.includes("fileSha256") || !/^\s*node scripts\/vault\/archive-immutable-calendar-batch\.mjs .+ validation\.json\s*$/m.test(workflow)) failures.push(`${label} lost immutable per-run archive receipt`);
+}
+for (const [label, workflow] of [["SNL", snlStage], ["baseline", stagingPublishWorkflow], ["Portugal v2", portugalV2StagingWorkflow]]) {
+  if (!workflow.includes("    concurrency:\n      group: santos-dropbox-private-writer\n      queue: max\n    environment: dropbox-archive") || !/^concurrency:\n  group: [^\n]+\n  queue: max$/m.test(workflow)) {
+    failures.push(`${label} lost non-dropping private writer queue`);
+  }
+}
+if (productBuild.includes("secrets.DROPBOX") || productBuild.includes("fetch-portugal-snl-agenda.mjs") || productBuild.includes("actions/upload-artifact")) failures.push("PR contract job accesses source credentials, acquisition or public source artifacts");
+if (portugalV2StagingWorkflow.includes("workflow_run:")) failures.push("Portugal v2 staging has reintroduced redundant upstream-triggered builds");
+if (snlStage.includes("'app/components/DayView.tsx'")) failures.push("Display-only edits reintroduced source-stage triggers");
 
 const [productionReleaseWorkflow, productionApproval] = await Promise.all([
   readFile(path.join(root, ".github/workflows/product-release-production.yml"), "utf8"),

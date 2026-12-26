@@ -78,7 +78,7 @@ expect(sitemap.includes('EDITORIAL_GUIDES.map'), 'Reviewed editorial guides must
 expect(sitemap.includes('path: "/about"') && sitemap.includes('path: "/copyright"') && sitemap.includes('path: "/corrections"'), 'Transparency and canonical provenance pages must remain discoverable');
 expect(!sitemap.includes('path: "/sources"') && !sitemap.includes('path: "/developers"'), 'Redirect aliases must not consume sitemap entries');
 expect(sourcesAlias.includes("permanentRedirect('/copyright')"), 'Legacy /sources alias must permanently consolidate on /copyright');
-expect(developersAlias.includes("permanentRedirect('/copyright')"), 'Legacy /developers alias must permanently consolidate directly on /copyright');
+expect(developersAlias.includes("permanentRedirect('/calendar/api')"), 'Legacy /developers must link directly to the actual API guide');
 expect(!sourcesAlias.includes("redirect('/copyright')") && !developersAlias.includes("redirect('/sources')"), 'Legacy provenance aliases must not use temporary or chained redirects');
 expect(privacyNotice.includes('sdd-timezone'), 'Privacy disclosure must identify the browser-local timezone preference');
 expect(privacyNotice.includes('sdd-saved-saints-v1'), 'Privacy disclosure must identify the browser-local saved-saints list');

@@ -9,9 +9,10 @@ import {
  type CivilDate,
 } from './knowledge/calendar-engine';
 
-export type HolidayKind='fixed'|'movable';
-export type ReligiousHoliday={id:string;date:string;name:string;kind:HolidayKind;publicHoliday:boolean;tradition?:Tradition;localName?:string;source:string};
-export type NagerHoliday={date:string;localName:string;name:string;countryCode:string;fixed:boolean;global:boolean;counties?:string[]|null;types?:string[]};
+export type HolidayKind='fixed'|'movable'|'unspecified';
+export type PublicHolidayScope='national'|'regional'|'unspecified';
+export type ReligiousHoliday={id:string;date:string;name:string;kind:HolidayKind;publicHoliday:boolean;tradition?:Tradition;localName?:string;source:string;scope?:PublicHolidayScope;regionCodes?:string[]};
+export type NagerHoliday={date:string;localName:string;name:string;countryCode:string;fixed?:boolean;global?:boolean;counties?:string[]|null;types?:string[]};
 export type CalendarEngineId='western-gregorian'|'byzantine-paschalion'|'coptic-native-calendar'|'armenian-annual-source'|'ethiopian-native-calendar'|'syriac-annual-source';
 export type CalendarPublicationStatus='calculated'|'calculated-with-jurisdiction-warning'|'staging-only';
 export type CalendarEnginePolicy={engine:CalendarEngineId;fixedDatePolicy:string;publicationStatus:CalendarPublicationStatus;sourceIds:string[]};
@@ -21,6 +22,7 @@ const ENGINE_POLICY=enginePolicyJson as Record<Tradition,CalendarEnginePolicy>;
 const LABELS:Record<string,LocalizedText>={
  christmas:{en:'Christmas Day',pt:'Natal',es:'Navidad',fr:'Noël',de:'Weihnachten',it:'Natale',pl:'Boże Narodzenie',ru:'Рождество Христово',fil:'Pasko',sw:'Krismasi'},
  christmasEve:{en:'Christmas Eve',pt:'Véspera de Natal',es:'Nochebuena',fr:'Veille de Noël',de:'Heiligabend',it:'Vigilia di Natale',pl:'Wigilia',ru:'Сочельник',fil:'Bisperas ng Pasko',sw:'Mkesha wa Krismasi'},
+ boxingDay:{en:'Boxing Day',pt:'Boxing Day',es:'Boxing Day',fr:'Boxing Day',de:'Boxing Day',it:'Boxing Day',pl:'Boxing Day',ru:'Boxing Day',fil:'Boxing Day',sw:'Boxing Day'},
  stephen:{en:'Saint Stephen’s Day',pt:'Dia de Santo Estêvão',es:'Día de San Esteban',fr:'Saint-Étienne',de:'Stephanstag',it:'Santo Stefano',pl:'Świętego Szczepana',ru:'День святого Стефана',fil:'Araw ni San Esteban',sw:'Siku ya Mtakatifu Stefano'},
  epiphany:{en:'Epiphany',pt:'Epifania',es:'Epifanía',fr:'Épiphanie',de:'Heilige Drei Könige',it:'Epifania',pl:'Objawienie Pańskie',ru:'Богоявление',fil:'Epipanya',sw:'Epifania'},
  annunciation:{en:'Annunciation',pt:'Anunciação do Senhor',es:'Anunciación',fr:'Annonciation',de:'Verkündigung des Herrn',it:'Annunciazione',pl:'Zwiastowanie Pańskie',ru:'Благовещение',fil:'Pagpapahayag',sw:'Bikira Kupashwa Habari'},
@@ -82,5 +84,21 @@ export function calculatedChurchDates(year:number,locale:Locale,tradition:'all'|
  return traditions.flatMap(value=>datesForTradition(year,locale,value)).sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name))
 }
 
-export function inferChristianHoliday(name:string){const n=name.toLowerCase();if(/christmas eve|nochebuena|heiligabend/.test(n))return'christmasEve';if(/christmas|nativity/.test(n))return'christmas';if(/st\.? stephen|saint stephen|boxing day/.test(n))return'stephen';if(/epiphany|three kings|theophany/.test(n))return'epiphany';if(/good friday/.test(n))return'goodFriday';if(/holy saturday/.test(n))return'holySaturday';if(/easter monday/.test(n))return'easterMonday';if(/easter|pascha/.test(n))return'easter';if(/ascension/.test(n))return'ascension';if(/pentecost|whit sunday/.test(n))return'pentecost';if(/whit monday/.test(n))return'pentecost';if(/corpus christi/.test(n))return'corpusChristi';if(/assumption/.test(n))return'assumption';if(/all saints/.test(n))return'allSaints';if(/all souls/.test(n))return'allSouls';if(/immaculate conception/.test(n))return'immaculate';if(/reformation/.test(n))return'reformation';if(/annunciation/.test(n))return'annunciation';if(/saint joseph|st\.? joseph/.test(n))return'joseph';if(/peter.*paul|paul.*peter/.test(n))return'peterPaul';return undefined}
-export function localizePublicHoliday(item:NagerHoliday,locale:Locale):ReligiousHoliday|undefined{const key=inferChristianHoliday(`${item.name} ${item.localName}`);if(!key)return;return{id:`public-${item.countryCode}-${item.date}-${key}`,date:item.date,name:label(key,locale),kind:item.fixed?'fixed':'movable',publicHoliday:true,localName:item.localName,source:'nager-date-public-holidays'}}
+export function inferChristianHoliday(name:string){const n=name.toLowerCase();if(/boxing day/.test(n))return'boxingDay';if(/christmas eve|nochebuena|heiligabend/.test(n))return'christmasEve';if(/christmas|nativity/.test(n))return'christmas';if(/st\.? stephen|saint stephen/.test(n))return'stephen';if(/epiphany|three kings|theophany/.test(n))return'epiphany';if(/good friday/.test(n))return'goodFriday';if(/holy saturday/.test(n))return'holySaturday';if(/easter monday/.test(n))return'easterMonday';if(/easter|pascha/.test(n))return'easter';if(/ascension/.test(n))return'ascension';if(/pentecost|whit sunday/.test(n))return'pentecost';if(/whit monday/.test(n))return'pentecost';if(/corpus christi/.test(n))return'corpusChristi';if(/assumption/.test(n))return'assumption';if(/all saints/.test(n))return'allSaints';if(/all souls/.test(n))return'allSouls';if(/immaculate conception/.test(n))return'immaculate';if(/reformation/.test(n))return'reformation';if(/annunciation/.test(n))return'annunciation';if(/saint joseph|st\.? joseph/.test(n))return'joseph';if(/peter.*paul|paul.*peter/.test(n))return'peterPaul';return undefined}
+export function localizePublicHoliday(item:NagerHoliday,locale:Locale):ReligiousHoliday|undefined {
+ const key=inferChristianHoliday(`${item.name} ${item.localName}`);
+ if(!key || !Array.isArray(item.types) || !item.types.includes('Public')) return;
+ const regionCodes=[...new Set((Array.isArray(item.counties)?item.counties:[]).filter(code=>
+  typeof code==='string' && code.startsWith(`${item.countryCode}-`) && /^[A-Z]{2}-[A-Z0-9]{1,3}$/.test(code)
+ ))].sort();
+ const scope:PublicHolidayScope = item.global===false || regionCodes.length>0 ? 'regional'
+   : item.global===true ? 'national' : 'unspecified';
+ // Nager v3 returns fixed:false even for Christmas. Do not equate this deprecated
+ // flag with a verified movable legal holiday. Civil law can shift observance.
+ const kind:HolidayKind = item.fixed===true ? 'fixed' : 'unspecified';
+ // Retain the local legal name for regional holidays, rather than relabelling it
+ // as a universal Christian observance. The date/identifier remain unchanged.
+ const name=scope==='regional' && item.localName ? item.localName : label(key,locale);
+ return {id:`public-${item.countryCode}-${item.date}-${key==='boxingDay'?'stephen':key}`,date:item.date,name,kind,publicHoliday:true,
+  localName:item.localName,scope,regionCodes,source:'nager-date-public-holidays'};
+}

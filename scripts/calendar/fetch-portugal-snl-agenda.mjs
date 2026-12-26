@@ -17,11 +17,20 @@ function argument(name, fallback = null) {
 function sha256(value) { return createHash('sha256').update(value).digest('hex'); }
 function sleep(milliseconds) { return new Promise((resolve) => setTimeout(resolve, milliseconds)); }
 
-async function fetchCalendar(url = SOURCE_URL) {
+// Distinguish an unavailable source from transient transport failure.
+class SourceHttpError extends Error {
+  constructor(status, statusText) {
+    super(`SNL source HTTP ${status} ${statusText}; no calendar was acquired.`);
+    this.status = status;
+  }
+}
+class InvalidCalendarError extends Error {}
+
+export async function fetchCalendar(url = SOURCE_URL, { fetchImpl = fetch, sleepImpl = sleep } = {}) {
   let lastError;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
     try {
-      const response = await fetch(url, {
+      const response = await fetchImpl(url, {
         headers: {
           Accept: 'text/calendar,text/plain;q=0.9,*/*;q=0.1',
           'User-Agent': 'SantosDoDia-PortugalCalendar/1.0 (+https://www.santosdodia.com)'
@@ -29,16 +38,19 @@ async function fetchCalendar(url = SOURCE_URL) {
         redirect: 'follow',
         signal: AbortSignal.timeout(TIMEOUT_MS)
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`);
+      if (!response.ok) throw new SourceHttpError(response.status, response.statusText);
       const body = await response.text();
-      if (!/^BEGIN:VCALENDAR\r?$/mu.test(body) || !/^BEGIN:VEVENT\r?$/mu.test(body)) {
-        throw new Error('SNL agenda response is not a usable iCalendar feed.');
+      if (!/^BEGIN:VCALENDAR\r?$/mu.test(body) || !/^END:VCALENDAR\r?$/mu.test(body) || !/^BEGIN:VEVENT\r?$/mu.test(body)) {
+        throw new InvalidCalendarError('SNL agenda response is not a usable iCalendar feed.');
       }
       return { body, finalUrl: response.url || url, contentType: response.headers.get('content-type') ?? null };
     } catch (error) {
       lastError = error;
+      // Do not hammer a forbidden, rate-limited, or malformed source.
+      if (error instanceof InvalidCalendarError ||
+          (error instanceof SourceHttpError && error.status !== 408 && error.status < 500)) throw error;
       if (attempt === MAX_ATTEMPTS) break;
-      await sleep(Math.min(1_000 * 2 ** (attempt - 1), 12_000));
+      await sleepImpl(Math.min(1_000 * 2 ** (attempt - 1), 12_000));
     }
   }
   throw lastError instanceof Error ? lastError : new Error(String(lastError));

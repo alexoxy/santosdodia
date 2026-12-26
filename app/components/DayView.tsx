@@ -1,5 +1,6 @@
 "use client";
 import { romanRankLabel } from "../../lib/litcal-localization";
+import { approvedStaticProfileHref } from "../../lib/static-editorial-profile";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -189,7 +190,8 @@ export default function DayView({
             const patronages = displayPatronages(item.patronages, locale),
               existingProfileId = getExistingProfileId(item, year, locale),
               profileId = existingProfileId ?? (isRuntimePersonProfileEligible(item) ? item.id : null),
-              paragraphs = summaryParagraphs(item.summaries?.[locale]);
+              paragraphs = summaryParagraphs(item.summaries?.[locale]),
+              staticHref = approvedStaticProfileHref(item.id, profileId, locale);
             return (
               <article
                 className="day-observance"
@@ -228,7 +230,7 @@ export default function DayView({
                         {patronages.join(" · ")}
                       </div>
                     ) : null}
-                    {profileId ? (
+                    {staticHref ? (<a className="text-link" href={staticHref}>{feature.openProfile} →</a>) : profileId ? (
                       <Link className="text-link" href={`/saint/${encodeURIComponent(profileId)}?date=${encodeURIComponent(dateISO)}`}>
                         {feature.openProfile} →
                       </Link>

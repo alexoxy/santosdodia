@@ -86,7 +86,7 @@ async function uploadBytes(fetchImpl, token, remotePath, bytes, mode) {
   return jsonResponse(response, `Dropbox upload ${remotePath}`);
 }
 
-async function ensureImmutableFile(fetchImpl, token, remotePath, bytes) {
+export async function ensureImmutableFile(fetchImpl, token, remotePath, bytes) {
   const expectedHash = dropboxContentHash(bytes);
   const existing = await metadata(fetchImpl, token, remotePath);
   if (existing) {

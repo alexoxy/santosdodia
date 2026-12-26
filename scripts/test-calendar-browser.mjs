@@ -76,6 +76,13 @@ try {
  browser=await chromium.launch({headless:true});
  const context=await browser.newContext({locale:'en-GB',timezoneId:'America/New_York',extraHTTPHeaders:{'cf-ipcountry':'PT'}});
  await context.addCookies([{name:'sdd-timezone',value:'Europe%2FLisbon',url:'http://127.0.0.1:3108'}]);
+ const unexpectedRequests=[];
+ await context.route('**/*',route=>{const url=new URL(route.request().url());if(url.hostname!=='127.0.0.1'){
+   // The existing AdSense ownership bootstrap is intentionally retained but
+   // never contacted by this isolated test. No other external loads allowed.
+   if(!(url.origin==='https://pagead2.googlesyndication.com'&&url.pathname==='/pagead/js/adsbygoogle.js'))unexpectedRequests.push(url.origin);
+   return route.abort();
+ }return route.continue();});
  const page=await context.newPage();
  page.on('pageerror', err => console.error(err.message));
  page.on('response', response => { if(response.url().startsWith(base) && response.status() >= 400) console.error(response.status(), new URL(response.url()).pathname); });
@@ -108,9 +115,9 @@ try {
    checks.push(`Today opens the sourced John of the Cross profile for 14 December in Portugal at ${width}px`);
    const subscribe = page.locator('main a[href*="/calendar/subscribe"][href*="country=PT"]').first();
    await subscribe.click();
-   const address = page.locator('.machine-url code').first();
-   await page.waitForFunction(() => document.querySelector('.machine-url code')?.textContent?.includes('country=PT'));
-   const url = new URL(await address.innerText());
+   const address = page.locator('#sync-address');
+   await page.waitForFunction(() => document.querySelector('#sync-address')?.value?.includes('country=PT'));
+   const url = new URL(await address.inputValue());
    assert.equal(url.protocol, 'https:');
    assert.equal(url.pathname, '/api/ical/roman-catholic');
    assert.equal(url.searchParams.get('locale'), 'pt');
@@ -179,6 +186,62 @@ try {
    assert.equal(feedValue(summary.slice(8)), row.title, row.date);
    checks.push(row.date + ' | ' + row.id + ' | ' + row.title);
  }
+ await page.goto('http://127.0.0.1:3108/calendar/subscribe?tradition=roman-catholic&country=PT&locale=es');
+ await page.waitForFunction(()=>document.querySelector('.language-picker select')?.value==='es');
+ await page.waitForFunction(()=>document.querySelector('#sync-address')?.value==='https://www.santosdodia.com/api/ical/roman-catholic?locale=es&country=PT');
+ checks.push('explicit locale deep link yields stable Spanish Portugal feed');
+ await page.setViewportSize({width:360,height:800});
+ await page.locator('#sync-language').selectOption('pt');
+ await page.locator('#sync-category').selectOption('marian');
+ const expected='https://www.santosdodia.com/api/ical/roman-catholic?locale=pt&country=PT&category=marian';
+ assert.equal(await page.locator('#sync-address').inputValue(),expected);
+ assert.equal(await page.locator('#sync-country').inputValue(),'PT');
+ assert.equal(await page.locator('.language-picker select').inputValue(),'es');
+ assert.equal(await page.locator('.personal-calendar-subscription a[download],.personal-calendar-subscription a[href^="/api/ical/"]').count(),0);
+ const clientLinks=await page.locator('.personal-calendar-subscription a').evaluateAll(links=>links.map(a=>a.href));
+ assert.ok(clientLinks.includes(expected.replace('https:','webcal:')));
+ assert.ok(clientLinks.includes('https://calendar.google.com/calendar/u/0/r/settings/addbyurl'));
+ assert.ok(clientLinks.some(href=>href.includes('url='+encodeURIComponent(expected))));
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+ checks.push('mobile: independent feed language and Marian filter, copyable permanent URL and three subscription clients; no download');
+ const nextYear=new Date().getUTCFullYear()+1;
+ await page.locator('#preview-year').selectOption(String(nextYear));
+ await page.locator('#preview-month').selectOption('5');
+ const previewRequest=page.waitForResponse(response=>response.url().includes('/api/v1/observances?')&&response.url().includes('month=5'));
+ await page.locator('.personal-calendar-preview button').click();
+ const previewResponse=await previewRequest;
+ assert.equal(previewResponse.status(),200);
+ const previewData=await previewResponse.json();
+ assert.equal(previewData.meta.locale,'pt');
+ assert.equal(previewData.meta.filters.country,'PT');
+ assert.equal(previewData.meta.filters.category,'marian');
+ assert.equal(previewData.meta.year,nextYear);
+ await page.waitForFunction(()=>document.querySelector('.personal-calendar-preview [aria-live]')?.textContent?.trim().length>0);
+ const displayed=await page.locator('.personal-calendar-preview li').allTextContents();
+ assert.ok(previewData.data.length>0,'Expected at least one May Marian observance');
+ assert.equal(displayed.length,Math.min(6,previewData.data.length));
+ for(let index=0;index<displayed.length;index++)assert.ok(displayed[index].includes(previewData.data[index].name));
+ assert.equal(await page.locator('#sync-address').inputValue(),expected);
+ const ics=await (await fetch(expected.replace('https://www.santosdodia.com','http://127.0.0.1:3108'))).text();
+ assert.ok(ics.includes('X-SANTOSDIA-FEED-MODE:rolling'));
+ for(const item of previewData.data.slice(0,6)) assert.ok(ics.includes(`UID:${item.id}-${item.dateISO}@santosdodia.com`),'Preview event missing from permanent feed');
+ await context.grantPermissions(['clipboard-read','clipboard-write']);
+ await page.locator('.personal-calendar-subscription button').first().click();
+ assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),expected);
+ await page.locator('#sync-country').selectOption('GLOBAL');
+ assert.equal(await page.locator('#sync-address,.personal-calendar-preview').count(),0);
+ checks.push(`real monthly API preview: ${displayed.length} displayed / ${previewData.data.length} matching events; same country/category/locale and UIDs; copied exact rolling URL; unready context hides actions`);
+
+ await page.goto('http://127.0.0.1:3108/calendar/subscribe?tradition=coptic-orthodox&country=GLOBAL&locale=it');
+ await page.waitForFunction(()=>{const s=document.querySelectorAll('.filter-group select');return document.querySelector('.language-picker select')?.value==='it'&&s[0]?.value==='coptic-orthodox'&&s[1]?.value==='GLOBAL'});
+ assert.equal(await page.locator('#sync-address,.personal-calendar-subscription a').count(),0);
+ checks.push('explicit GLOBAL and Church survive hydration; unready feed withheld');
+ const territories=await (await fetch('http://127.0.0.1:3108/api/v1/religious-holidays?mode=countries')).json();
+ assert.equal(territories.meta.source,'local-iso-3166-1');
+ assert.equal(territories.data.length,249);
+ assert.equal(new Set(territories.data.map(item=>item.countryCode)).size,249);
+ checks.push('249 local territories; country selector independent of public-holiday service');
+ assert.deepEqual(unexpectedRequests,[],'No external calendar dependency (existing ownership script blocked)');
  const report={commit:process.env.GITHUB_SHA??'local',scope:'Chromium against local production build; not deployed production',passed:true,checks};fs.mkdirSync(root+'/staging/calendar-browser',{recursive:true});fs.writeFileSync(root+'/staging/calendar-browser/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
  } finally {
    await browser?.close();

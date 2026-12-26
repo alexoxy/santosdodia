@@ -104,7 +104,7 @@
       "publicationMode": "staging-only",
       "archiveStream": "calendar/portugal-snl/v1",
       "producerScripts": [
-        "scripts/calendar/fetch-portugal-snl-agenda.mjs",
+        "scripts/calendar/restore-archived-portugal-snl.mjs",
         "scripts/calendar/normalize-portugal-snl-agenda.mjs",
         "scripts/calendar/reconcile-portugal-snl.mjs",
         "scripts/calendar/build-portugal-snl-review-bundle.mjs",

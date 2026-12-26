@@ -1,0 +1,87 @@
+name: Approved editorial version upload
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_commit:
+        description: Exact reviewed main commit SHA
+        required: true
+        type: string
+      confirmation:
+        description: Enter UPLOAD-APPROVED (uploads version only, does not activate)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  upload-approved-version:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.sha == inputs.expected_commit && inputs.confirmation == 'UPLOAD-APPROVED' && github.run_attempt == 1
+    environment: dropbox-archive
+    concurrency:
+      group: santos-dropbox-private-writer
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Checkout the exact trusted commit
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Use Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install locked dependencies without release secrets
+        run: npm ci --include=optional
+      - name: Validate code-only publication contracts
+        run: npm run publication:boundary-test
+      - name: Build and verify exact editorial edition from pinned private archive
+        env:
+          WORKERS_CI_BRANCH: main
+          SDD_EDITORIAL_APPROVAL_JSON: ${{ secrets.SDD_EDITORIAL_APPROVAL_JSON }}
+          SDD_EDITORIAL_APPROVAL_SHA256: ${{ secrets.SDD_EDITORIAL_APPROVAL_SHA256 }}
+          SDD_EDITORIAL_ARCHIVE_PIN_JSON: ${{ secrets.SDD_EDITORIAL_ARCHIVE_PIN_JSON }}
+          # A production edition already exists. Never allow a first-edition reset.
+          SDD_EDITORIAL_CONTINUITY_MODE: retain-published
+          SDD_EDITORIAL_PREDECESSOR_JSON: ${{ secrets.SDD_EDITORIAL_PREDECESSOR_JSON }}
+          SDD_EDITORIAL_PREDECESSOR_SHA256: ${{ secrets.SDD_EDITORIAL_PREDECESSOR_SHA256 }}
+          SDD_EDITORIAL_DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          SDD_EDITORIAL_DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          SDD_EDITORIAL_DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${SDD_EDITORIAL_APPROVAL_JSON:?Missing protected approval}"
+          : "${SDD_EDITORIAL_APPROVAL_SHA256:?Missing protected approval digest}"
+          : "${SDD_EDITORIAL_ARCHIVE_PIN_JSON:?Missing protected archive pin}"
+          : "${SDD_EDITORIAL_CONTINUITY_MODE:?Missing protected continuity mode}"
+          : "${SDD_EDITORIAL_PREDECESSOR_JSON:?Missing protected published predecessor}"
+          : "${SDD_EDITORIAL_PREDECESSOR_SHA256:?Missing protected published predecessor digest}"
+          npm run cloudflare:release:build
+      - name: Smoke test the exact bundled Worker without release secrets
+        run: npm run cloudflare:runtime-test
+      - name: Upload validated immutable version (no activation)
+        env:
+          WORKERS_CI_BRANCH: main
+          SDD_EDITORIAL_APPROVAL_JSON: ${{ secrets.SDD_EDITORIAL_APPROVAL_JSON }}
+          SDD_EDITORIAL_APPROVAL_SHA256: ${{ secrets.SDD_EDITORIAL_APPROVAL_SHA256 }}
+          SDD_EDITORIAL_ARCHIVE_PIN_JSON: ${{ secrets.SDD_EDITORIAL_ARCHIVE_PIN_JSON }}
+          # A production edition already exists. Never allow a first-edition reset.
+          SDD_EDITORIAL_CONTINUITY_MODE: retain-published
+          SDD_EDITORIAL_PREDECESSOR_JSON: ${{ secrets.SDD_EDITORIAL_PREDECESSOR_JSON }}
+          SDD_EDITORIAL_PREDECESSOR_SHA256: ${{ secrets.SDD_EDITORIAL_PREDECESSOR_SHA256 }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.SDD_EDITORIAL_CF_UPLOAD_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.SDD_EDITORIAL_CF_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          : "${CLOUDFLARE_API_TOKEN:?Missing dedicated Worker token}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing target account}"
+          : "${SDD_EDITORIAL_ARCHIVE_PIN_JSON:?Missing protected archive pin}"
+          : "${SDD_EDITORIAL_PREDECESSOR_JSON:?Missing protected published predecessor}"
+          : "${SDD_EDITORIAL_PREDECESSOR_SHA256:?Missing protected published predecessor digest}"
+          npm run cloudflare:release:upload
+      - name: Remove local editorial build output
+        if: always()
+        run: rm -rf .open-next

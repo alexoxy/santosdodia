@@ -10,11 +10,14 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "check": "npm run security:dependency-test && npm run repo:audit && npm run surface:text-first-test && npm run publication:boundary-test && npm run autonomy:test && npm run autonomy:corroboration-test && npm run autonomy:lanes-audit && npm run saints:baseline-audit && npm run saints:baseline-test && npm run saints:baseline-normalization-test && npm run saints:baseline-normalizer-audit && npm run saints:baseline-identity-test && npm run saints:baseline-identity-audit && npm run dropbox:batch-list-test && npm run saints:baseline-import-test && npm run saints:baseline-importer-audit && npm run temporal:test && npm run linguistic:date-test && npm run linguistic:text-test && npm run linguistic:audit && npm run translations:validate && npm run automation:audit && npm run automation:test && npm run vault:test && npm run dropbox:archive-test && npm run dropbox:oauth-test && npm run cloudflare:guardrails-audit && npm run cloudflare:guardrails-test && npm run db:d1-budget-test && npm run osint:registry-audit && npm run osint:normalize-test && npm run db:knowledge-batch-test && npm run db:reviewed-chunk-test && npm run data:audit && npm run editorial:corpus-audit && npm run claims:audit && npm run leaders:audit && npm run calendar:audit && npm run calendar:reference-test && npm run calendar:reconciliation-test && npm run calendar:normalize-test && npm run calendar:approval-test && npm run calendar:read-model-test && npm run calendar:staging-test && npm run db:migrations-test && npm run db:sql-parser-test && npm run db:d1-local-test && npm run db:d1-staging-config-test && npm run db:d1-remote-safety-test && npm run api:validate && npm run typecheck && npm run lint && npm run build",
-    "cloudflare:build": "opennextjs-cloudflare build",
+    "cloudflare:build": "opennextjs-cloudflare build && node scripts/cloudflare/materialize-crawler-discovery.mjs",
     "cloudflare:runtime-test": "node scripts/cloudflare/test-bundled-worker-runtime.cjs",
     "cloudflare:preview": "opennextjs-cloudflare preview",
     "cloudflare:deploy": "opennextjs-cloudflare deploy",
     "cloudflare:upload": "opennextjs-cloudflare upload",
+    "cloudflare:release:build": "node scripts/editorial/release.mjs build",
+    "cloudflare:release:upload": "node scripts/editorial/release.mjs upload",
+    "cloudflare:release:deploy": "node scripts/editorial/release.mjs deploy",
     "cloudflare:guardrails-audit": "node scripts/cloudflare-free-guardrails.mjs audit",
     "cloudflare:guardrails-test": "node scripts/test-cloudflare-free-guardrails.mjs && node scripts/cloudflare/test-worker-analytics.mjs",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
@@ -24,7 +27,7 @@
     "autonomy:corroboration-test": "node scripts/autonomy/test-vatican-corroboration-evidence.mjs",
     "autonomy:lanes-audit": "node scripts/autonomy/audit-agent-lanes.mjs",
     "automation:audit": "node scripts/audit-automation-registry.mjs && node scripts/audit-evidence-vault-policy.mjs && node scripts/audit-product-task-map.mjs",
-    "automation:test": "node scripts/test-automation-registry.mjs && node scripts/osint/test-global-source-cycle.mjs",
+    "automation:test": "node scripts/test-automation-registry.mjs && node scripts/osint/test-global-source-cycle.mjs && node --test scripts/test-source-freshness-ledger.mjs",
     "vault:test": "node scripts/vault/test-canonical-person-manifest.mjs && node scripts/vault/test-canonical-recognition-manifest.mjs && node scripts/vault/test-canonical-observance-manifest.mjs && node scripts/vault/test-canonical-occurrence-manifest.mjs && node scripts/vault/test-portugal-v2-canonical-coverage.mjs && node scripts/vault/test-portugal-v2-semantic-inventory.mjs && node scripts/vault/test-dropbox-canonical-recognition-uploader.mjs",
     "calendar:approval-test": "node scripts/test-calendar-staging-approval.mjs",
     "calendar:audit": "node scripts/audit-calendar-engine-policy.mjs",
@@ -82,10 +85,10 @@
     "sources:freshness": "node scripts/audit-source-freshness.mjs",
     "sources:orchestrator-plan": "node scripts/osint/plan-global-source-cycle.mjs",
     "sources:orchestrator-probe": "node scripts/osint/probe-source-policy-window.mjs",
-    "publication:boundary-test": "node scripts/test-publication-boundaries.mjs",
+    "publication:boundary-test": "node scripts/test-publication-boundaries.mjs && node --test scripts/editorial/test-approved-edition.mjs scripts/editorial/test-multilingual-edition.mjs scripts/editorial/test-approved-archive.mjs scripts/editorial/test-edition-continuity.mjs",
     "litcal:sync": "node scripts/sync-litcal-mirror.mjs",
     "litcal:source": "bash scripts/mirror-litcal-source.sh",
-    "temporal:test": "node scripts/test-temporal-core.mjs && node scripts/test-calendar-preferences.mjs",
+    "temporal:test": "node scripts/test-temporal-core.mjs && node scripts/test-calendar-preferences.mjs && node --test scripts/test-ical-serialization.mjs",
     "translations:sync": "node scripts/with-runtime-snapshot.mjs scripts/sync-name-translations.mjs",
     "translations:validate": "node scripts/validate-language-quality.mjs",
     "translations:grammar": "node scripts/audit-languagetool.mjs",
@@ -93,21 +96,21 @@
     "security:dependency-test": "node scripts/test-braces-security.mjs"
   },
   "dependencies": {
-    "@opennextjs/cloudflare": "1.20.17",
+    "@opennextjs/cloudflare": "1.20.19",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/node": "20.19.43",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "braces": "file:vendor/braces",
     "eslint": "^9.11.1",
-    "eslint-config-next": "15.5.28",
-    "miniflare": "5.20261012.1-beta",
+    "eslint-config-next": "15.5.29",
+    "miniflare": "5.20261201.0-beta",
     "typescript": "^5.6.3",
-    "wrangler": "4.151.1"
+    "wrangler": "4.171.0"
   },
   "overrides": {
     "js-yaml": "4.3.2",
@@ -120,6 +123,9 @@
       "postcss": "8.5.23"
     },
     "undici": "7.30.1",
-    "braces": "$braces"
+    "braces": "$braces",
+    "@node-minify/terser": {
+      "terser": "5.51.3"
+    }
   }
 }

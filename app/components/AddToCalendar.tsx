@@ -5,8 +5,7 @@ import { useLanguage } from './LanguageProvider';
 export default function AddToCalendar({ feedPath, title = 'Santos do Dia' }: { feedPath: string; title?: string }) {
   const { copy } = useLanguage();
   const url = new URL(feedPath, SITE_ORIGIN);
-  const google = new URL('https://calendar.google.com/calendar/u/0/r');
-  google.searchParams.set('cid', url.href);
+  const google = new URL('https://calendar.google.com/calendar/u/0/r/settings/addbyurl');
   const outlook = new URL('https://outlook.live.com/calendar/0/addfromweb');
   outlook.searchParams.set('url', url.href);
   outlook.searchParams.set('name', title);

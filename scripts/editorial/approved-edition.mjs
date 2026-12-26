@@ -1,0 +1,193 @@
+import { createHash } from 'node:crypto';
+import { lstat, mkdir, writeFile, readdir, readFile, rename, rm, mkdtemp } from 'node:fs/promises';
+import { resolve, join } from 'node:path';
+const utf8=new TextDecoder('utf-8',{fatal:true});
+const origin='https://www.santosdodia.com';
+const LOCALES=Object.freeze({
+  'pt-PT':{route:'pt/santo',ui:'pt',sources:'Fontes',subscribe:'Subscrever calendário',all:'Ver todos os calendários',byline:'Conteúdo editorial do Santos do Dia.'},
+  en:{route:'en/saint',ui:'en',sources:'Sources',subscribe:'Subscribe to calendar',all:'View all calendars',byline:'Editorial content by Santos do Dia.'},
+  es:{route:'es/santo',ui:'es',sources:'Fuentes',subscribe:'Suscribirse al calendario',all:'Ver todos los calendarios',byline:'Contenido editorial de Santos do Dia.'},
+  it:{route:'it/santo',ui:'it',sources:'Fonti',subscribe:'Iscriviti al calendario',all:'Vedi tutti i calendari',byline:'Contenuto editoriale di Santos do Dia.'},
+});
+const TRADITIONS=new Set(['roman-catholic','greek-orthodox','eastern-orthodox','coptic-orthodox','armenian-apostolic','ethiopian-orthodox','syriac-orthodox','anglican']);
+const spec=l=>Object.hasOwn(LOCALES,l)?LOCALES[l]:null;
+export const routeFor=e=>'/'+spec(e.locale).route+'/'+e.slug;
+export const sortEntries=entries=>[...entries].sort((a,b)=>a.locale.localeCompare(b.locale,'en')||a.slug.localeCompare(b.slug,'en'));
+export function indexFor(a){return sortEntries(a.entries).map(({observanceId,profileId,locale,slug})=>({observanceId,profileId,locale,slug}));}
+const keyFor=(e,name,version)=>version===1?name:spec(e.locale).route+'/'+name;
+export function expectedEditionNames(a){
+  const entries=indexFor(a),names=entries.map(e=>keyFor(e,e.slug+'.html',a.schemaVersion));
+  for (const locale of new Set(entries.map(e=>e.locale))) {
+    names.push(keyFor({locale},'indice.json',a.schemaVersion),keyFor({locale},'sitemap.xml',a.schemaVersion));
+  }
+  return names.sort();
+}
+export const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
+const fail=message=>{throw new Error(message)};
+const hex=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
+const slug=s=>typeof s==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s)&&s.length<=100;
+const safeId=s=>typeof s==='string'&&/^[A-Za-z0-9:_-]{1,140}$/.test(s);
+const strict=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k));
+const text=(s,n)=>typeof s==='string'&&s.trim().length>0&&s.length<=n&&!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/u.test(s);
+const quote=s=>s.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
+const format=s=>quote(s).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*\n]+)\*/g,'<em>$1</em>');
+function href(s){try{const u=new URL(s);if(u.protocol==='https:'&&!u.username&&!u.password&&u.hostname)return u.href}catch{}fail('Invalid source URL')}
+export function parseBiography(bytes) {
+  if(!(bytes instanceof Uint8Array)||!bytes.length||bytes.length>96*1024)fail('Invalid biography bytes');
+  const raw=utf8.decode(bytes).replace(/\r\n/g,'\n').trimEnd();
+  if(/<\/?[a-z][^>]*>/iu.test(raw)||/^```/m.test(raw))fail('Unsupported Markdown or raw HTML');
+  const lines=raw.split('\n');const title=lines.shift()?.match(/^# (.+)$/u)?.[1];
+  if(!text(title,200))fail('Missing valid title');
+  const marker=lines.findIndex(x=>x==='## Fontes');
+  if(marker<1||lines.filter(x=>x==='## Fontes').length!==1)fail('Missing unique sources section');
+  const body=lines.slice(0,marker).join('\n').trim();
+  if(/^\s*#/m.test(body)||/\]\(/.test(body))fail('Unsupported body structure');
+  const paragraphs=body.split(/\n\s*\n/u).flatMap(p=>p.split(/  \n/u)).map(p=>p.replace(/\n/g,' ').trim()).filter(Boolean);
+  if(!paragraphs.length||paragraphs.length>30||!paragraphs.every(x=>text(x,4096)))fail('Invalid body paragraphs');
+  const sources=lines.slice(marker+1).filter(x=>x.trim()).map(line=>{
+    const m=line.match(/^- \[([^\]]+)\]\((https:\/\/[^\s)]+)\)(?::\s*(.*))?$/u);
+    if(!m||!text(m[1],240)||(m[3]&&!text(m[3],500)))fail('Invalid Markdown source reference');
+    return {label:m[1],url:href(m[2]),note:m[3]??''};
+  });
+  if(!sources.length||sources.length>20)fail('Invalid sources count');
+  return {title,paragraphs,sources};
+}
+export function readApproval(bytes,expected,purpose='production') {
+  if(!hex(expected)||!(bytes instanceof Uint8Array)||bytes.length>128*1024||sha256(bytes)!==expected)fail('Approval digest mismatch');
+  const a=JSON.parse(utf8.decode(bytes));
+  if(!strict(a,['schemaVersion','edition','scope','entries'])||![1,2].includes(a.schemaVersion)||!slug(a.edition)||
+    a.scope!==(purpose==='production'?'approved-for-publication':'private-preview')||!Array.isArray(a.entries)||a.entries.length<1||a.entries.length>100)fail('Invalid edition approval');
+  const routes=new Set(),ids=new Set(),people=new Set(),observances=new Set(),snapshots=new Set(),groups=new Map();
+  for(const e of a.entries){
+    if(!strict(e,['sourceId','revision','sha256','slug','locale','observanceId','profileId',...(purpose==='production'?['snapshotId','snapshotRevision']:[]),...(a.schemaVersion===2?['masterSha256','calendarContext']:[])])||!/^id:[A-Za-z0-9_-]+$/.test(e.sourceId)||!safeId(e.revision)||!hex(e.sha256)||!slug(e.slug)||!spec(e.locale)||(a.schemaVersion===1&&e.locale!=='pt-PT')||!safeId(e.observanceId)||!safeId(e.profileId))fail('Invalid approved record');
+    if(purpose==='production'){
+      // Copy approved bytes once into a separate immutable archive; never
+      // request the mutable author/draft file on a production build.
+      if(!/^id:[A-Za-z0-9_-]+$/.test(e.snapshotId)||!safeId(e.snapshotRevision)||e.snapshotId===e.sourceId||snapshots.has(e.snapshotId))fail('Invalid immutable editorial snapshot');
+      snapshots.add(e.snapshotId);
+    }
+    const person=e.profileId+'|'+e.locale,obs=e.observanceId+'|'+e.locale,path=routeFor(e);
+    if(routes.has(path)||ids.has(e.sourceId)||people.has(person)||observances.has(obs))fail('Duplicate approval record');
+    routes.add(path);ids.add(e.sourceId);people.add(person);observances.add(obs);
+    if(a.schemaVersion===2){
+      const ctx=e.calendarContext;
+      if(!hex(e.masterSha256)||!strict(ctx,['tradition','country'])||!TRADITIONS.has(ctx.tradition)||!(ctx.country===null||typeof ctx.country==='string'&&/^[A-Z]{2}$/.test(ctx.country)))fail('Invalid reviewed calendar context');
+      const list=groups.get(e.profileId)??[];list.push(e);groups.set(e.profileId,list);
+    }
+  }
+  for(const list of groups.values()){
+    const master=list.find(e=>e.locale==='pt-PT');
+    if(!master||master.sha256!==master.masterSha256)fail('Missing exact Portuguese master');
+    if(list.some(e=>e.masterSha256!==master.sha256||e.observanceId!==master.observanceId||e.calendarContext.tradition!==master.calendarContext.tradition||e.calendarContext.country!==master.calendarContext.country))fail('Translation master or calendar context mismatch');
+    if(new Set(list.map(e=>e.sha256)).size!==list.length)fail('Duplicate language body');
+  }
+  return a;
+}
+const css='body{margin:0;background:#faf8f3;color:#202b3b;font:17px/1.65 system-ui,sans-serif}main,header{max-width:760px;margin:auto;padding:1.5rem}header{font-weight:700}h1{font-size:clamp(2rem,6vw,3rem);line-height:1.16;font-family:Georgia,serif}h2{font-size:1.2rem}a{color:#193d71}a:focus-visible{outline:3px solid #193d71;outline-offset:3px}.action{display:inline-block;background:#193d71;color:white;padding:.75rem 1rem;border-radius:.35rem;text-decoration:none}.source{overflow-wrap:anywhere}footer{margin-top:2rem;color:#425466}';
+const htmlLink=(url,label)=>'<a href="'+quote(url)+'">'+quote(label)+'</a>';
+function validateEditorialDepth(d,e){
+  const words=[...new Intl.Segmenter(e.locale,{granularity:'word'}).segment(d.paragraphs.join(' '))].filter(x=>x.isWordLike).length;
+  if(d.paragraphs.length!==5||words<220||words>300||new Set(d.sources.map(s=>new URL(s.url).hostname)).size<2)fail('Editorial quality gate failed');
+  return words;
+}
+function render(d,e,preview,alternates,version){
+  const l=spec(e.locale);
+  const ctx=version===1?{tradition:'roman-catholic',country:'PT'}:e.calendarContext;
+  const query=new URLSearchParams({tradition:ctx.tradition,country:ctx.country??'GLOBAL',...(version===2?{locale:l.ui}:{})});
+  const subscribe='/calendar/subscribe?'+query.toString();
+  const links=alternates.map(a=>'<link rel="alternate" hreflang="'+quote(a.locale)+'" href="'+origin+routeFor(a)+'">').join('');
+  const nav=alternates.length>1?'<nav aria-label="Languages">'+alternates.map(a=>'<a lang="'+quote(a.locale)+'" hreflang="'+quote(a.locale)+'" href="'+routeFor(a)+'">'+quote(a.locale)+'</a> ').join('')+'</nav>':'';
+  return ['<!doctype html><html lang="'+quote(e.locale)+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
+    '<title>'+quote(d.title)+' | Santos do Dia</title>','<link rel="canonical" href="'+origin+routeFor(e)+'">',links,preview?'<meta name="robots" content="noindex,nofollow">':'',
+    '<style>'+css+'</style></head><body>','<header><a href="/">Santos do Dia</a></header><main>',nav,'<article><h1>'+quote(d.title)+'</h1>',...d.paragraphs.map(p=>'<p>'+format(p)+'</p>'),
+    '<h2>'+quote(l.sources)+'</h2><ul class="source">',...d.sources.map(s=>'<li>'+htmlLink(s.url,s.label)+(s.note?': '+quote(s.note):'')+'</li>'),
+    '</ul><p><a class="action" href="'+quote(subscribe)+'">'+quote(version===1?'Subscrever calendário católico português':l.subscribe)+'</a></p><p>'+htmlLink('/calendar',l.all)+'</p><footer>'+quote(l.byline)+'</footer></article></main></body></html>\n'].join('\n');
+}
+export async function compileEdition({approvalBytes,approvalDigest,purpose='production',fetchRevision}) {
+  const a=readApproval(approvalBytes,approvalDigest,purpose);
+  if(typeof fetchRevision!=='function')fail('No source reader');
+  const files=new Map(),index=indexFor(a),docs=new Map(),counts=new Map();
+  for(const e of sortEntries(a.entries)){
+    const id=purpose==='production'?e.snapshotId:e.sourceId,revision=purpose==='production'?e.snapshotRevision:e.revision;
+    const src=await fetchRevision(id,revision);
+    if(src?.id!==id||src?.revision!==revision||!(src?.bytes instanceof Uint8Array)||sha256(src.bytes)!==e.sha256)fail('Exact Dropbox source mismatch');
+    const d=parseBiography(src.bytes);docs.set(e.sourceId,d);
+    if(a.schemaVersion===2)counts.set(e.sourceId,validateEditorialDepth(d,e));
+  }
+  for(const e of sortEntries(a.entries)){
+    const same=a.entries.filter(x=>x.profileId===e.profileId&&x.observanceId===e.observanceId);
+    if(a.schemaVersion===2){
+      const master=same.find(x=>x.locale==='pt-PT'),ratio=counts.get(e.sourceId)/counts.get(master.sourceId);
+      if(ratio<0.8||ratio>1.2)fail('Translation length differs from reviewed master');
+      // Identical actual prose with a different source list is not a translation.
+      if(new Set(same.map(x=>docs.get(x.sourceId).paragraphs.join(' '))).size!==same.length)fail('Untranslated biography');
+      const urls=d=>[...new Set(d.sources.map(x=>x.url))].sort().join('\n');
+      if(urls(docs.get(e.sourceId))!==urls(docs.get(master.sourceId)))fail('Translation source evidence differs from master');
+    }
+    files.set(keyFor(e,e.slug+'.html',a.schemaVersion),render(docs.get(e.sourceId),e,purpose!=='production',sortEntries(same),a.schemaVersion));
+  }
+  for(const locale of new Set(index.map(e=>e.locale))){
+    const rows=index.filter(e=>e.locale===locale);
+    files.set(keyFor({locale},'indice.json',a.schemaVersion),JSON.stringify(rows)+'\n');
+    if(purpose==='production')files.set(keyFor({locale},'sitemap.xml',a.schemaVersion),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+rows.map(e=>'<url><loc>'+origin+routeFor(e)+'</loc></url>').join('')+'</urlset>\n');
+  }
+  return {schemaVersion:a.schemaVersion,purpose,edition:a.edition,approvalDigest,index,files};
+}
+export function createDropboxRevisionReader(accessToken,{fetchImpl=fetch}={}){
+  if(typeof accessToken!=='string'||accessToken.length<8)fail('Missing dedicated editorial read token');
+  return async(id,revision)=>{
+    // Scope files.content.read only; no runtime binding, no revision fallback.
+    const response=await fetchImpl('https://content.dropboxapi.com/2/files/download',{method:'POST',headers:{Authorization:'Bearer '+accessToken,'Dropbox-API-Arg':JSON.stringify({path:'rev:'+revision})},redirect:'error',signal:AbortSignal.timeout(20000)});
+    if(!response.ok)fail('Dropbox revision unavailable (HTTP '+response.status+')');
+    let metadata;try{metadata=JSON.parse(response.headers.get('dropbox-api-result')??'')}catch{fail('Missing Dropbox revision metadata')}
+    if(metadata.id!==id||metadata.rev!==revision||!Number.isInteger(metadata.size)||metadata.size<1||metadata.size>96*1024)fail('Dropbox revision metadata mismatch');
+    const bytes=new Uint8Array(await response.arrayBuffer());
+    if(bytes.length!==metadata.size)fail('Dropbox source size mismatch');
+    return {id:metadata.id,revision:metadata.rev,bytes};
+  };
+}
+async function ordinaryDir(p){let s=await lstat(p);if(!s.isDirectory()||s.isSymbolicLink())fail('Invalid asset directory')}
+const allowedDirs=Object.values(LOCALES).map(l=>l.route);
+function assetKey(key,version){
+  const rel=version===1?'pt/santo/'+key:key;
+  const i=rel.lastIndexOf('/'),dir=rel.slice(0,i),name=rel.slice(i+1);
+  if(!allowedDirs.includes(dir)||!(/^[a-z0-9-]+\.(?:html|json|xml)$/.test(name)))fail('Unexpected editorial file');
+  return {dir,name};
+}
+async function assertAbsent(target){try{await lstat(target);fail('Editorial route collision or stale build')}catch(e){if(e.code!=='ENOENT')throw e}}
+export async function installEdition(assetsRoot,edition){
+  const root=resolve(assetsRoot);await ordinaryDir(root);
+  const version=edition.schemaVersion??1,groups=new Map();
+  for(const [key,body] of edition.files){
+    const {dir,name}=assetKey(key,version);const group=groups.get(dir)??[];group.push({key,name,body});groups.set(dir,group);
+  }
+  for(const dir of allowedDirs)await assertAbsent(join(root,dir));
+  const temp=await mkdtemp(join(root,'.edition-')),installed=[];
+  try{
+    for(const [dir,rows] of groups){
+      const from=join(temp,dir);await mkdir(from,{recursive:true});
+      for(const row of rows)await writeFile(join(from,row.name),row.body,{flag:'wx'});
+    }
+    for(const dir of groups.keys()){
+      const [parent]=dir.split('/');const p=join(root,parent);await mkdir(p,{recursive:true});await ordinaryDir(p);
+      const target=join(root,dir);await assertAbsent(target);await rename(join(temp,dir),target);installed.push(target);
+    }
+  }catch(e){for(const p of installed)await rm(p,{recursive:true,force:true});throw e}
+  finally{await rm(temp,{recursive:true,force:true});}
+  return Object.fromEntries([...edition.files].map(([n,b])=>[n,sha256(b)]));
+}
+export async function verifyEditionAssets(assetsRoot,expected,version=1){
+  const root=resolve(assetsRoot),groups=new Map();
+  for(const [key,digest] of Object.entries(expected)){
+    const {dir,name}=assetKey(key,version);if(!hex(digest))fail('Invalid editorial asset hash');
+    const group=groups.get(dir)??new Map();group.set(name,digest);groups.set(dir,group);
+  }
+  for(const dir of allowedDirs){
+    const path=join(root,dir),group=groups.get(dir);
+    if(!group){await assertAbsent(path);continue;}
+    const [parent]=dir.split('/');await ordinaryDir(join(root,parent));await ordinaryDir(path);
+    const names=await readdir(path);
+    if(names.length!==group.size||names.some(n=>!group.has(n)))fail('Unexpected or missing editorial asset');
+    for(const n of names){const p=join(path,n),s=await lstat(p);if(!s.isFile()||s.isSymbolicLink()||s.nlink!==1||sha256(await readFile(p))!==group.get(n))fail('Editorial asset integrity failed');}
+  }
+}

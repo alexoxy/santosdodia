@@ -70,7 +70,8 @@ const featuredProfiles: Array<{
 ];
 
 export default function HomeExperience({ initialToday }: { initialToday: PublicTodayPayload }) {
-  const { locale, copy } = useLanguage();
+  const { locale, copy, church } = useLanguage();
+  const showRomanContent = church === "roman-catholic" || church === "all";
   const feature = getFeatureCopy(locale);
   const trust = trustCopy[locale] ?? trustCopy.en!;
   const featured = featuredCopy[locale] ?? featuredCopy.en!;
@@ -88,16 +89,16 @@ export default function HomeExperience({ initialToday }: { initialToday: PublicT
 
       <div className={`home-monetized-layout${sidebarActive ? ' has-ad-rail' : ''}`}>
         <div className="home-monetized-main">
-          <ProgressiveVaticanLive />
+          {showRomanContent ? <ProgressiveVaticanLive /> : <section className="notice-card"><Link className="text-link" href="/live">{feature.navLive} →</Link></section>}
 
           <section className="home-search-panel" aria-label={copy.explore}>
             <div><span className="eyebrow">{copy.global} · {feature.navFind}</span><h2>{copy.searchTitle}</h2></div>
             <PatronageSearch compact />
           </section>
 
-          {editorialProfiles.length ? <section className="institutional-grid" aria-labelledby="featured-saints-title">
+          {showRomanContent && editorialProfiles.length ? <section className="institutional-grid" aria-labelledby="featured-saints-title">
             <article className="institutional-card">
-              <span className="eyebrow">{featured.eyebrow}</span>
+              <span className="eyebrow">{featured.eyebrow} · {copy.romanCatholic}</span>
               <h2 id="featured-saints-title">{featured.title}</h2>
               <div className="related-topics"><div>{editorialProfiles.map(({id,title}) => <Link href={`/saint/${encodeURIComponent(id)}`} key={id}>{title} · {featured.open}</Link>)}</div></div>
             </article>

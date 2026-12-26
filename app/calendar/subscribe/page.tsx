@@ -4,10 +4,10 @@ import CalendarSyncCenter from '../../components/CalendarSyncCenter';
 import { requestPublicLocale } from '../../../lib/request-public-locale';
 
 const metadataCopy = {
-  en:{title:'Sync the liturgical calendar',description:'Subscribe to a reviewed Christian liturgical calendar in Apple Calendar, Google Calendar or Outlook, or consult the equivalent JSON API.'},
-  pt:{title:'Sincronizar o calendário litúrgico',description:'Subscreva um calendário litúrgico cristão revisto no Apple Calendar, Google Calendar ou Outlook ou consulte a API JSON equivalente.'},
-  es:{title:'Sincronizar el calendario litúrgico',description:'Suscríbete a un calendario litúrgico cristiano revisado en Apple Calendar, Google Calendar u Outlook o consulta la API JSON equivalente.'},
-  it:{title:'Sincronizza il calendario liturgico',description:'Abbonati a un calendario liturgico cristiano revisionato in Apple Calendar, Google Calendar o Outlook oppure consulta l’API JSON equivalente.'},
+  en:{title:'My Christian calendar',description:'Subscribe to a reviewed Christian liturgical calendar in Apple Calendar, Google Calendar or Outlook, with a permanent subscription address.'},
+  pt:{title:'O meu calendário cristão',description:'Subscreva um calendário litúrgico cristão revisto no Apple Calendar, Google Calendar ou Outlook, com um endereço de subscrição permanente.'},
+  es:{title:'Mi calendario cristiano',description:'Suscríbete a un calendario litúrgico cristiano revisado en Apple Calendar, Google Calendar u Outlook, con una dirección de suscripción permanente.'},
+  it:{title:'Il mio calendario cristiano',description:'Abbonati a un calendario liturgico cristiano revisionato in Apple Calendar, Google Calendar o Outlook, con un indirizzo di abbonamento permanente.'},
 } as const;
 
 export async function generateMetadata():Promise<Metadata>{

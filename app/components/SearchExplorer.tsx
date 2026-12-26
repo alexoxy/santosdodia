@@ -1,4 +1,5 @@
 "use client";
+import { approvedStaticProfileHref } from "../../lib/static-editorial-profile";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -220,6 +221,7 @@ export default function SearchExplorer() {
               const profileId =
                 existingProfileId ??
                 (isRuntimePersonProfileEligible(item) ? item.id : null);
+              const staticHref = approvedStaticProfileHref(item.id, profileId, locale);
               const summary = localizedSummary(item, locale);
               const scope = displayObservanceScope(item, locale, calendarCountry ?? country);
               return name ? (
@@ -265,7 +267,7 @@ export default function SearchExplorer() {
                     ))}
                   </div>
                   <div className="saint-preview-links">
-                    {profileId ? (
+                    {staticHref ? (<a className="btn btn-primary" href={staticHref}>{feature.openProfile}</a>) : profileId ? (
                       <Link
                         className="btn btn-primary"
                         href={`/saint/${encodeURIComponent(profileId)}?date=${encodeURIComponent(item.dateISO)}`}
