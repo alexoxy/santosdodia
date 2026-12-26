@@ -132,6 +132,12 @@ try {
  assert.equal(dayEvents.length, 1);
  assert.ok(dayEvents[0].includes('/saint/john-cross?date=2026-12-14'));
  checks.push('Same local Worker and D1 input: Today API and permanent PT feed link to the dated profile');
+ const withdrawn = events.filter(block => block.includes('STATUS:CANCELLED'));
+ assert.deepEqual(withdrawn.map(block => block.match(/^UID:(.+)$/m)[1].trim()).sort(), [
+   'calculated:roman-portugal:2027-01-02-2027-01-02@santosdodia.com',
+   'epiphany-2027-01-06@santosdodia.com',
+ ]);
+ assert.ok(withdrawn.every(block => block.includes('SEQUENCE:1')));
  const feedValue = value => value.replace(/\\([,;\\])/g, '$1');
  for (const row of christmasWeek) {
    await page.clock.setFixedTime(new Date(row.date + 'T12:00:00Z'));
@@ -144,9 +150,12 @@ try {
    assert.equal(response.status, 200);
    const payload = await response.json();
    assert.ok(payload.data.some(item => item.id === (row.publicId ?? row.id) && item.name === row.title), row.date);
-   const matching = events.filter(block => block.includes('DTSTART;VALUE=DATE:' + row.date.replaceAll('-', '')));
+   const matching = events.filter(block => !block.includes('STATUS:CANCELLED') && block.includes('DTSTART;VALUE=DATE:' + row.date.replaceAll('-', '')));
    assert.equal(matching.length, 1, row.date);
-   assert.ok(matching[0].includes('UID:' + (row.publicId ?? row.id) + '-' + row.date + '@santosdodia.com'), row.date);
+   const expectedUid = row.date === '2027-01-03'
+     ? 'calculated:roman-portugal:2027-01-03-2027-01-03@santosdodia.com'
+     : (row.publicId ?? row.id) + '-' + row.date + '@santosdodia.com';
+   assert.ok(matching[0].includes('UID:' + expectedUid), row.date);
    const summary = matching[0].split(/\r?\n/).find(line => line.startsWith('SUMMARY:'));
    assert.equal(feedValue(summary.slice(8)), row.title, row.date);
    checks.push(row.date + ' | ' + row.id + ' | ' + row.title);

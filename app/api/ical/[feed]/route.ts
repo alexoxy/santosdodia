@@ -1,3 +1,4 @@
+import { recoverPortugueseRomanFeed } from "../../../../lib/calendar-feed-recovery";
 import { romanRankLabel } from "../../../../lib/litcal-localization";
 import type { NextRequest } from "next/server";
 import { availableFeeds, parseCategory, parseTradition, traditionLabel, type Tradition } from "../../../../data/observances";
@@ -33,12 +34,29 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
  // An unavailable database must not replace either year with a different calendar.
  if (explicitYear === undefined && tradition === "roman-catholic" && country?.toUpperCase() === "PT" &&
      runtimeYears.some(({ meta }) => meta.d1.status === "unbound" || meta.d1.status === "fallback-error")) {
+  if (feed === "roman-catholic" && locale === "pt" && !query.has("category") &&
+      [...query.keys()].every(key => key === "country" || key === "locale")) {
+   const recovered = await recoverPortugueseRomanFeed(years[0]);
+   if (recovered) return recovered;
+  }
   return new Response("Calendar temporarily unavailable.", {
    status: 503,
    headers: { "Retry-After": "300", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" },
   });
  }
  const items=runtimeYears.flatMap(result=>result.items);
+ // Retire only the two displaced public UIDs in the full national subscription.
+ const retirements = new Map([
+  ["rc:StsBasilGreg-2027-01-02@santosdodia.com", "calculated:roman-portugal:2027-01-02-2027-01-02@santosdodia.com"],
+  ["calculated:roman-portugal:2027-01-06-2027-01-06@santosdodia.com", "epiphany-2027-01-06@santosdodia.com"],
+ ]);
+ const nationalWeek = feed === "roman-catholic" && country?.toUpperCase() === "PT" &&
+  explicitYear === undefined && [...query.keys()].every(key => key === "country" || key === "locale") &&
+  years.includes(2027);
+ const weekUids = new Set(nationalWeek ? items.filter(item => item.dateISO >= "2027-01-02" &&
+  item.dateISO <= "2027-01-07").map(calendarEventUid) : []);
+ const revisedWeek = weekUids.has("calculated:roman-portugal:2027-01-03-2027-01-03@santosdodia.com") &&
+  [...retirements].every(([current, previous]) => weekUids.has(current) && !weekUids.has(previous));
  const withheld=runtimeYears.reduce((total,result)=>total+result.meta.d1.withheldByAdapter,0);
  const calculatedTemporale=runtimeYears.reduce((total,result)=>total+result.meta.calculatedTemporale,0);
  const sourceModes=[...new Set(runtimeYears.map(result=>result.meta.sourceMode))];
@@ -57,7 +75,11 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
   const eventPath = profile
     ? `/saint/${encodeURIComponent(profile.id)}?date=${item.dateISO}`
     : `/day/${item.dateISO}`;
-  lines.push("BEGIN:VEVENT",`UID:${calendarEventUid(item)}`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${compact(item.dateISO)}`,`DTEND;VALUE=DATE:${nextDate(item.dateISO)}`,`SUMMARY:${escapeIcs(name)}`,`DESCRIPTION:${escapeIcs(description)}`,`CATEGORIES:${escapeIcs(copy[item.category])},${escapeIcs(traditions)}`,`URL:${SITE_ORIGIN}${eventPath}`,"TRANSP:TRANSPARENT","END:VEVENT");
+  const uid = calendarEventUid(item);
+  const revision = revisedWeek && weekUids.has(uid) ? ["SEQUENCE:1"] : [];
+  lines.push("BEGIN:VEVENT",`UID:${uid}`,...revision,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${compact(item.dateISO)}`,`DTEND;VALUE=DATE:${nextDate(item.dateISO)}`,`SUMMARY:${escapeIcs(name)}`,`DESCRIPTION:${escapeIcs(description)}`,`CATEGORIES:${escapeIcs(copy[item.category])},${escapeIcs(traditions)}`,`URL:${SITE_ORIGIN}${eventPath}`,"TRANSP:TRANSPARENT","END:VEVENT");
+  const retired = revisedWeek && retirements.get(uid);
+  if (retired) lines.push("BEGIN:VEVENT",`UID:${retired}`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${compact(item.dateISO)}`,`DTEND;VALUE=DATE:${nextDate(item.dateISO)}`,"SEQUENCE:1","STATUS:CANCELLED","TRANSP:TRANSPARENT","END:VEVENT");
  }
  lines.push("END:VCALENDAR");
  let cacheControl = "public, s-maxage=21600, stale-while-revalidate=86400";
