@@ -41,6 +41,7 @@ try {
  }
  // National primary occurrences from the archived SNL projection, spanning two civil years.
  const christmasWeek = [
+   {"date":"2026-12-26","id":"rc:StStephenProtomartyr","occurrence":"snl-pt-2026-12-26-1fdab414ed1c3a0cf8d7b4d4","title":"S. Estêvão, Primeiro Mártir","rank":"feast","category":"saint","english":"Saint Stephen, the First Martyr"},
    {"date":"2026-12-28","id":"rc:HolyInnocents","occurrence":"snl-pt-2026-12-28-cc8c9c88008713c79ab09557","title":"Santos Inocentes, mártires","rank":"feast","category":"feast","english":"The Holy Innocents, Martyrs"},
    {"date":"2026-12-29","id":"rc:ChristmasWeekdayDec29","occurrence":"snl-pt-2026-12-29-d08216b8411703ef050f6d66","title":"Terça-feira, 5.º dia dentro da Oitava do Natal","rank":"weekday","category":"feast","english":"5th Day of the Octave of Christmas"},
    {"date":"2026-12-30","id":"rc:ChristmasWeekdayDec30","occurrence":"snl-pt-2026-12-30-a8b266eedadf42cb7731e0c6","title":"Quarta-feira, 6.º dia dentro da Oitava do Natal","rank":"weekday","category":"feast","english":"6th Day of the Octave of Christmas"},
@@ -136,8 +137,26 @@ try {
  assert.deepEqual(withdrawn.map(block => block.match(/^UID:(.+)$/m)[1].trim()).sort(), [
    'calculated:roman-portugal:2027-01-02-2027-01-02@santosdodia.com',
    'epiphany-2027-01-06@santosdodia.com',
+   'stephen-first-martyr-2026-12-26@santosdodia.com',
  ]);
  assert.ok(withdrawn.every(block => block.includes('SEQUENCE:1')));
+ const stephen = events.filter(block => block.includes('DTSTART;VALUE=DATE:20261226'));
+ const stored = new Set(['stephen-first-martyr-2026-12-26@santosdodia.com', 'rc:StStephenProtomartyr-2026-12-26@santosdodia.com']);
+ for (const block of [...stephen, ...stephen]) {
+   const uid = block.match(/^UID:(.+)$/m)[1].trim();
+   if (block.includes('STATUS:CANCELLED')) stored.delete(uid);
+   else stored.add(uid);
+ }
+ assert.deepEqual([...stored], ['rc:StStephenProtomartyr-2026-12-26@santosdodia.com']);
+ const principal = stephen.find(block => !block.includes('STATUS:CANCELLED'));
+ const backlink = principal.match(/^URL:(.+)$/m)[1].trim();
+ assert.ok(principal.match(/^DESCRIPTION:(.+)$/m)[1].trim().endsWith(backlink));
+ for (const endpoint of ['anglican?country=PT', 'roman-catholic?country=BR', 'roman-catholic?country=PT&year=2026', 'roman-catholic?country=PT&category=saint']) {
+   const scoped = await fetch(base + '/api/ical/' + endpoint);
+   assert.equal(scoped.status, 200);
+   const blocks = (await scoped.text()).replace(/\r?\n[ \t]/g, '').split('BEGIN:VEVENT');
+   assert.ok(!blocks.some(block => block.includes('UID:stephen-first-martyr-2026-12-26@') && block.includes('STATUS:CANCELLED')), endpoint);
+ }
  const feedValue = value => value.replace(/\\([,;\\])/g, '$1');
  for (const row of christmasWeek) {
    await page.clock.setFixedTime(new Date(row.date + 'T12:00:00Z'));

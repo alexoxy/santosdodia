@@ -3,7 +3,7 @@ import { romanRankLabel } from "../../../../lib/litcal-localization";
 import type { NextRequest } from "next/server";
 import { availableFeeds, parseCategory, parseTradition, traditionLabel, type Tradition } from "../../../../data/observances";
 import { getCanonicalPeopleForObservance } from "../../../../data/canonical-person-profiles";
-import { validationStatusLabel } from "../../../../lib/claim-evidence";
+import { escapeIcsText as escapeIcs, serializeIcsLines } from "../../../../lib/ical-serialization";
 import { localizedSummary } from "../../../../lib/content-locale";
 import { normalizeLocale, ui } from "../../../../lib/i18n";
 import { displayObservanceName, displayPatronages } from "../../../../lib/locale-display";
@@ -13,7 +13,7 @@ import { rollingCivilYearWindowForUtcInstant } from "../../../../lib/knowledge/r
 import { calendarEventUid } from "../../../../lib/calendar-public-adapter";
 import { SITE_ORIGIN } from "../../../../lib/site";
 
-const escapeIcs=(value:string|undefined)=>String(value??"").replaceAll("\\","\\\\").replaceAll("\n","\\n").replaceAll(",","\\,").replaceAll(";","\\;");
+
 const compact=(value:string)=>value.replaceAll("-","");
 function nextDate(value:string){const date=new Date(`${value}T00:00:00Z`);date.setUTCDate(date.getUTCDate()+1);return compact(date.toISOString().slice(0,10));}
 function feedTradition(value:string):Tradition|undefined{
@@ -50,35 +50,45 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
   ["rc:StsBasilGreg-2027-01-02@santosdodia.com", "calculated:roman-portugal:2027-01-02-2027-01-02@santosdodia.com"],
   ["calculated:roman-portugal:2027-01-06-2027-01-06@santosdodia.com", "epiphany-2027-01-06@santosdodia.com"],
  ]);
- const nationalWeek = feed === "roman-catholic" && country?.toUpperCase() === "PT" &&
-  explicitYear === undefined && [...query.keys()].every(key => key === "country" || key === "locale") &&
-  years.includes(2027);
+ const fullPortugueseFeed = feed === "roman-catholic" && country?.toUpperCase() === "PT" &&
+  explicitYear === undefined && [...query.keys()].every(key => key === "country" || key === "locale");
+ const nationalWeek = fullPortugueseFeed && years.includes(2027);
  const weekUids = new Set(nationalWeek ? items.filter(item => item.dateISO >= "2027-01-02" &&
   item.dateISO <= "2027-01-07").map(calendarEventUid) : []);
  const revisedWeek = weekUids.has("calculated:roman-portugal:2027-01-03-2027-01-03@santosdodia.com") &&
   [...retirements].every(([current, previous]) => weekUids.has(current) && !weekUids.has(previous));
+ // The old shared UID still belongs to other traditions. Retire it only
+ // in the complete PT Roman feed after the reviewed national row replaces it.
+ const retiredStephen = "stephen-first-martyr-2026-12-26@santosdodia.com";
+ const stephenReplaced = fullPortugueseFeed && !items.some(item =>
+  item.dateISO === "2026-12-26" && calendarEventUid(item) === retiredStephen);
  const withheld=runtimeYears.reduce((total,result)=>total+result.meta.d1.withheldByAdapter,0);
  const calculatedTemporale=runtimeYears.reduce((total,result)=>total+result.meta.calculatedTemporale,0);
  const sourceModes=[...new Set(runtimeYears.map(result=>result.meta.sourceMode))];
  const calendarTitle=tradition?`Santos do Dia — ${traditionLabel(copy,tradition)}`:`Santos do Dia — ${copy.calendarTitle}`;
  const calendarDescription=tradition?`${traditionLabel(copy,tradition)} · ${copy.calendarIntro}`:copy.calendarIntro;
  const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/, "Z");
- const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//santosdodia.com//Christian Calendar//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH",`NAME:${escapeIcs(calendarTitle)}`,`X-WR-CALNAME:${escapeIcs(calendarTitle)}`,`X-WR-CALDESC:${escapeIcs(calendarDescription)}`,"REFRESH-INTERVAL;VALUE=DURATION:PT6H","X-PUBLISHED-TTL:PT6H",`X-SANTOSDIA-FEED-MODE:${explicitYear?"snapshot":"rolling"}`,`X-SANTOSDIA-YEARS:${years.join(",")}`,`X-SANTOSDIA-SOURCE:${sourceModes.join(",")}`,"X-SANTOSDIA-PUBLIC-PROJECTION:public-truth-v1",`X-SANTOSDIA-CALCULATED-TEMPORALE:${calculatedTemporale}`,`X-SANTOSDIA-WITHHELD:${withheld}`];
+ const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//santosdodia.com//Christian Calendar//EN","CALSCALE:GREGORIAN",`NAME:${escapeIcs(calendarTitle)}`,`X-WR-CALNAME:${escapeIcs(calendarTitle)}`,`X-WR-CALDESC:${escapeIcs(calendarDescription)}`,"REFRESH-INTERVAL;VALUE=DURATION:PT6H","X-PUBLISHED-TTL:PT6H",`X-SANTOSDIA-FEED-MODE:${explicitYear?"snapshot":"rolling"}`,`X-SANTOSDIA-YEARS:${years.join(",")}`,`X-SANTOSDIA-SOURCE:${sourceModes.join(",")}`,"X-SANTOSDIA-PUBLIC-PROJECTION:public-truth-v1",`X-SANTOSDIA-CALCULATED-TEMPORALE:${calculatedTemporale}`,`X-SANTOSDIA-WITHHELD:${withheld}`];
  for(const item of items){
   const name=displayObservanceName(item.names,locale,item.name);if(!name)continue;
-  const traditions=item.traditions.map(value=>traditionLabel(copy,value)).join(", "),patronages=displayPatronages(item.patronages,locale),summary=localizedSummary(item,locale)?.text;
+  const traditions=tradition ? traditionLabel(copy,tradition) : item.traditions.map(value=>traditionLabel(copy,value)).join(", "),patronages=displayPatronages(item.patronages,locale),summary=item.id.startsWith("calculated:") ? undefined : localizedSummary(item,locale)?.text;
   const rank = item.traditions.length === 1 && item.traditions[0] === "roman-catholic"
     ? romanRankLabel(item.rankCode, locale) : undefined;
-  const description=[traditions,rank,summary,patronages.length?`${copy.patronage}: ${patronages.join(", ")}`:undefined,`${copy.validation}: ${validationStatusLabel(item.validationStatus,locale)}`,`${copy.navSources}: ${item.sourceIds.join(", ")}`].filter(Boolean).join("\n");
+
   const people = getCanonicalPeopleForObservance(item.id);
   const profile = people.length === 1 && people[0].category === item.category ? people[0] : undefined;
   const eventPath = profile
     ? `/saint/${encodeURIComponent(profile.id)}?date=${item.dateISO}`
     : `/day/${item.dateISO}`;
+  const description = [traditions, rank, summary, patronages.length ? `${copy.patronage}: ${patronages.join(", ")}` : undefined,
+    `${SITE_ORIGIN}${eventPath}`].filter(Boolean).join("\n");
   const uid = calendarEventUid(item);
   const revision = revisedWeek && weekUids.has(uid) ? ["SEQUENCE:1"] : [];
   lines.push("BEGIN:VEVENT",`UID:${uid}`,...revision,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${compact(item.dateISO)}`,`DTEND;VALUE=DATE:${nextDate(item.dateISO)}`,`SUMMARY:${escapeIcs(name)}`,`DESCRIPTION:${escapeIcs(description)}`,`CATEGORIES:${escapeIcs(copy[item.category])},${escapeIcs(traditions)}`,`URL:${SITE_ORIGIN}${eventPath}`,"TRANSP:TRANSPARENT","END:VEVENT");
-  const retired = revisedWeek && retirements.get(uid);
+  const retired = stephenReplaced && uid === "rc:StStephenProtomartyr-2026-12-26@santosdodia.com" &&
+   item.rankCode === "feast" && item.calendarSystem === "gregorian" && item.sourceIds.some(source =>
+    source === "d1:rc-pt-v2-2026-12-26-dd0770576bbd0750" || source === "d1:snl-pt-2026-12-26-1fdab414ed1c3a0cf8d7b4d4")
+   ? retiredStephen : revisedWeek && retirements.get(uid);
   if (retired) lines.push("BEGIN:VEVENT",`UID:${retired}`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${compact(item.dateISO)}`,`DTEND;VALUE=DATE:${nextDate(item.dateISO)}`,"SEQUENCE:1","STATUS:CANCELLED","TRANSP:TRANSPARENT","END:VEVENT");
  }
  lines.push("END:VCALENDAR");
@@ -93,5 +103,5 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
    ? `public, max-age=0, s-maxage=${fresh}, stale-while-revalidate=${stale}`
    : "no-store";
  }
- return new Response(`${lines.join("\r\n")}\r\n`,{headers:{"Content-Type":"text/calendar; charset=utf-8","Content-Disposition":`inline; filename="santos-do-dia-${feed}.ics"`,"Cache-Control":cacheControl,"Access-Control-Allow-Origin":"*"}});
+ return new Response(serializeIcsLines(lines),{headers:{"Content-Type":"text/calendar; charset=utf-8","Content-Disposition":`inline; filename="santos-do-dia-${feed}.ics"`,"Cache-Control":cacheControl,"Access-Control-Allow-Origin":"*"}});
 }
