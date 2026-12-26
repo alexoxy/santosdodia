@@ -101,6 +101,34 @@ try {
   assert(lentSundayVsJoseph.sourceIds.includes('snl-portugal-precedence-table'), 'Precedence decisions must retain their normative source id.');
   assert(lentSundayVsJoseph.sourceIds.includes('holy-see-girm-choice-of-mass-355'), 'Ferial and memorial dispositions must retain the GIRM 355 source id.');
 
+  const readingSource = fs.readFileSync(path.join(root, 'lib/knowledge/roman-reading-policy.ts'), 'utf8');
+  const readingCompiled = ts.transpileModule(readingSource, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } });
+  fs.writeFileSync(path.join(temporaryDirectory, 'roman-reading-policy.js'), readingCompiled.outputText, 'utf8');
+  const reading = await import(`${pathToFileURL(path.join(temporaryDirectory, 'roman-reading-policy.js')).href}?v=${Date.now()}`);
+  const ctx = (date, overrides = {}) => ({date, sundayCycle: 'B', weekdayCycle: 'I', weekdayCycleAppliesToDate: true, principalDay: null, ...overrides});
+  const select = (date, candidates, evidence = {}, overrides = {}, service) => reading.resolveRomanReadingPlan(ctx(date, overrides), precedence.resolveRomanPrecedence(candidates), evidence, service);
+  const ferial = {id:'ferial',precedenceClass:'ordinary-weekday',isSolemnity:false};
+  const sunday = {id:'sunday',precedenceClass:'christmas-or-ordinary-sunday',isSolemnity:false};
+  const memorial = {id:'saint',precedenceClass:'general-obligatory-memorial',isSolemnity:false};
+  const feast = {id:'paul',precedenceClass:'general-marian-or-saint-feast',isSolemnity:false};
+  assert(select('2027-01-25',[ferial,feast],{paul:'strictly-proper'}).primary?.kind === 'occurrence-proper', 'Conversion of Paul must select proper occurrence readings.');
+  assert(select('2027-01-25',[ferial,feast]).status === 'withhold-unresolved', 'Do not invent a proper set where the source has not resolved it.');
+  assert(select('2027-01-26',[ferial,memorial],{saint:'no-strictly-proper'}).primary?.kind === 'temporale-ferial', 'Ordinary memorial without strictly proper readings retains ferial readings.');
+  assert(select('2027-01-26',[ferial,memorial],{saint:'strictly-proper'}).primary?.kind === 'occurrence-proper', 'Strictly proper memorial readings take precedence when verified.');
+  assert(select('2027-01-26',[ferial,memorial]).status === 'withhold-unresolved', 'Unknown memorial policy must not be guessed.');
+  assert(select('2027-02-07',[sunday,{id:'chagas',precedenceClass:'proper-feast',isSolemnity:false}],{}, {weekdayCycleAppliesToDate:false}).primary?.cycle === 'B', 'Portugal proper feast does not replace Ordinary Time Sunday lectionary.');
+  assert(select('2027-02-11',[{id:'lent',precedenceClass:'privileged-weekday',isSolemnity:false},{id:'lourdes',precedenceClass:'optional-memorial',isSolemnity:false}],{lourdes:'strictly-proper'},{weekdayCycleAppliesToDate:false}).primary?.cycle === 'annual', 'Lent weekday uses annual seasonal readings; optional commemoration does not change it.');
+  const optionalPlan = select('2027-01-27',[ferial,{id:'optional',precedenceClass:'optional-memorial',isSolemnity:false}],{optional:'strictly-proper'});
+  assert(optionalPlan.primary?.occurrenceId === 'ferial' && optionalPlan.optional[0]?.kind === 'occurrence-proper', 'Optional memorial must remain an alternative.');
+  assert(select('2027-03-27',[{id:'holy-saturday',precedenceClass:'paschal-triduum',isSolemnity:false}],{}, {principalDay:'holy-saturday',weekdayCycleAppliesToDate:false}, 'principal').status === 'no-mass', 'No Mass on Holy Saturday before the Easter Vigil.');
+  assert(select('2027-03-27',[{id:'holy-saturday',precedenceClass:'paschal-triduum',isSolemnity:false}],{}, {principalDay:'holy-saturday',weekdayCycleAppliesToDate:false}, 'easter-vigil').primary?.kind === 'service-proper', 'Easter Vigil must have its distinct proper readings.');
+  assert(select('2027-03-25',[{id:'holy-thursday',precedenceClass:'paschal-triduum',isSolemnity:false},{id:'annunciation',precedenceClass:'general-calendar-solemnity',isSolemnity:true}],{}, {principalDay:'holy-thursday',weekdayCycleAppliesToDate:false}).transfersPending.includes('annunciation'), 'Annunciation collision must remain a pending annual transfer, not overwrite Holy Thursday.');
+  const facts = {dateISO:'2027-01-25',canonicalOccurrenceId:'paul',jurisdictionId:'PT',service:'principal',colour:'white',readingRefs:['Acts.22.3-16|Acts.9.1-22','Ps.116.1-2','Mark.16.15-18'],disposition:'celebrate'};
+  assert(reading.compareRomanProjection(facts,facts).length === 0, 'Exact independently normalized facts should reconcile.');
+  assert(reading.compareRomanProjection({...facts,colour:'red',readingRefs:['Mark.16.15-18']},facts).join(',') === 'colour,readingRefs', 'Color and readings mismatch must both block publication.');
+  assert(reading.compareRomanProjection({...facts,dateISO:'2027-01-26'},facts).includes('dateISO'), 'Date mismatch must block publication.');
+  assert(reading.compareRomanProjection({...facts,readingRefs:[]},{...facts,readingRefs:[]}).includes('readingRefs'), 'Missing lectionary evidence must not pass merely because both sides are empty.');
+
   console.log('Roman precedence core passed: 13 levels, ferial default/option/commemoration dispositions, celebrate/transfer/omit semantics and fail-closed ties.');
 } finally {
   fs.rmSync(temporaryDirectory, { recursive: true, force: true });

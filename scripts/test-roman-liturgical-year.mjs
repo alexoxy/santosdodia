@@ -113,6 +113,7 @@ try {
   assert(june1.season === 'ordinary-time' && june1.seasonWeek === 9, `2026-06-01 must be Ordinary Time week IX, got ${june1.season}/${june1.seasonWeek}.`);
   const june7 = roman.romanDateContext('2026-06-07', roman.ROMAN_PORTUGAL_POLICY);
   assert(june7.season === 'ordinary-time' && june7.seasonWeek === 10, '2026-06-07 must resolve as Ordinary Time week X.');
+  assert(june7.weekdayCycleAppliesToDate === false && june7.weekdayLectionaryPattern === 'not-weekday', 'An Ordinary Time Sunday must never be treated as an I/II ferial reading day.');
 
   const adventBoundary = roman.romanDateContext('2026-12-01', roman.ROMAN_PORTUGAL_POLICY);
   assert(adventBoundary.liturgicalYear === 2027, 'December 2026 after Advent start must belong to liturgical year 2027.');

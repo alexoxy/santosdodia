@@ -91,7 +91,7 @@ export type RomanDateContext = {
   weekdayCycle: RomanWeekdayCycle;
   afterEpiphanyBeforeBaptism: boolean;
   weekdayCycleAppliesToDate: boolean;
-  weekdayLectionaryPattern: 'ordinary-time-two-year' | 'seasonal-annual';
+  weekdayLectionaryPattern: 'ordinary-time-two-year' | 'seasonal-annual' | 'not-weekday';
   season: RomanSeason;
   seasonWeek: number | null;
   principalDay: RomanPrincipalDay | null;
@@ -301,7 +301,9 @@ export function romanDateContext(
     seasonWeek = ordinaryWeek(date, key['baptism-of-the-lord'], key.pentecost, key['christ-the-king']);
   }
 
-  const weekdayCycleAppliesToDate = season === 'ordinary-time';
+  // This describes the ferial baseline, not the winning celebration's readings.
+  const isWeekday = weekday(date) !== 0;
+  const weekdayCycleAppliesToDate = isWeekday && season === 'ordinary-time';
   return {
     modelVersion: '1.0',
     date: dateISO,
@@ -310,7 +312,7 @@ export function romanDateContext(
     weekdayCycle: year.weekdayCycle,
     afterEpiphanyBeforeBaptism: dateISO > year.keyDates.epiphany && dateISO < year.keyDates['baptism-of-the-lord'],
     weekdayCycleAppliesToDate,
-    weekdayLectionaryPattern: weekdayCycleAppliesToDate ? 'ordinary-time-two-year' : 'seasonal-annual',
+    weekdayLectionaryPattern: !isWeekday ? 'not-weekday' : weekdayCycleAppliesToDate ? 'ordinary-time-two-year' : 'seasonal-annual',
     season,
     seasonWeek,
     principalDay,
