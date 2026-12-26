@@ -22,9 +22,9 @@ function downloadLabel(locale: Locale, fallback: string) {
   return fallback;
 }
 
-export default function AddToCalendar({ feedPath, title = 'Santos do Dia', dateISO }: { feedPath: string; title?: string; dateISO?: string }) {
+export default function AddToCalendar({ feedPath, title = 'Santos do Dia', dateISO, subscriptionOnly = false }: { feedPath: string; title?: string; dateISO?: string; subscriptionOnly?: boolean }) {
   const { copy, locale } = useLanguage();
-  const url = new URL(feedPath, origin()).toString();
+  const url = new URL(feedPath, subscriptionOnly ? SITE_ORIGIN : origin()).toString();
   const webcal = url.replace(/^https?:/, 'webcal:');
   let google = `https://calendar.google.com/calendar/u/0/r?cid=${encodeURIComponent(url)}`;
   let outlook = `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(url)}&name=${encodeURIComponent(title)}`;
@@ -33,5 +33,5 @@ export default function AddToCalendar({ feedPath, title = 'Santos do Dia', dateI
     google = `https://calendar.google.com/calendar/u/0/r/eventedit?dates=${dateISO.replaceAll('-', '')}/${end.replaceAll('-', '')}&text=${encodeURIComponent(title)}&details=${encodeURIComponent(SITE_ORIGIN)}`;
     outlook = `https://outlook.live.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&allday=true&startdt=${dateISO}&enddt=${end}&subject=${encodeURIComponent(title)}`;
   }
-  return <div className="button-row"><a className="btn btn-primary" href={url}>{downloadLabel(locale,copy.downloadIcs)}</a><a className="btn btn-secondary" href={webcal}>{copy.apple}</a><a className="btn btn-secondary" href={google} target="_blank" rel="noreferrer">{copy.google}</a><a className="btn btn-secondary" href={outlook} target="_blank" rel="noreferrer">{copy.outlook}</a></div>;
+  return <div className="button-row">{!subscriptionOnly && <a className="btn btn-primary" href={url}>{downloadLabel(locale,copy.downloadIcs)}</a>}<a className={subscriptionOnly ? "btn btn-primary" : "btn btn-secondary"} href={webcal}>{copy.apple}</a><a className="btn btn-secondary" href={google} target="_blank" rel="noreferrer">{copy.google}</a><a className="btn btn-secondary" href={outlook} target="_blank" rel="noreferrer">{copy.outlook}</a></div>;
 }

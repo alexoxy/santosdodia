@@ -22,6 +22,7 @@ import {
   getExistingProfileId,
   isRuntimePersonProfileEligible,
 } from "../../lib/runtime-profile-link";
+import { calendarRegionOptions } from "../../lib/calendar-region-options";
 import { useLanguage, type ChurchPreference } from "./LanguageProvider";
 
 const categories: Category[] = [
@@ -50,7 +51,6 @@ function shiftISO(dateISO: string, amount: number) {
   date.setUTCDate(date.getUTCDate() + amount);
   return date.toISOString().slice(0, 10);
 }
-type Country = { countryCode: string; name: string };
 type CalendarExplorerProps = {
   initialItems?: Observance[];
   initialYear?: number;
@@ -85,7 +85,6 @@ export default function CalendarExplorer({
   const [year, setYear] = useState(todayYear),
     [month, setMonth] = useState(todayMonth),
     [category, setCategory] = useState<"all" | Category>("all"),
-    [countries, setCountries] = useState<Country[]>([]),
     [loading, setLoading] = useState(false);
   useEffect(() => {
     if (!contextReady) return;
@@ -96,14 +95,7 @@ export default function CalendarExplorer({
   function chooseRegion(value: string) {
     setCalendarRegion(value);
   }
-  useEffect(() => {
-    fetch("/api/v1/religious-holidays?mode=countries")
-      .then((response) => (response.ok ? response.json() : null))
-      .then((payload) => {
-        if (Array.isArray(payload?.data)) setCountries(payload.data);
-      })
-      .catch(() => undefined);
-  }, []);
+  const countries = useMemo(() => calendarRegionOptions(locale, region), [locale, region]);
   const filters = useMemo(
     () => ({
       tradition: church === "all" ? undefined : church,
@@ -185,7 +177,6 @@ export default function CalendarExplorer({
       }).format(new Date(base.getTime() + index * 86400000)),
     );
   }, [locale]);
-  const regionNames = new Intl.DisplayNames([locale], { type: "region" });
   function shift(value: number) {
     const date = new Date(Date.UTC(year, month + value, 1));
     setYear(date.getUTCFullYear());
@@ -278,7 +269,7 @@ export default function CalendarExplorer({
             <option value="GLOBAL">{copy.global}</option>
             {countries.map((value) => (
               <option key={value.countryCode} value={value.countryCode}>
-                {regionNames.of(value.countryCode) ?? value.name}
+                {value.name}
               </option>
             ))}
           </select>
