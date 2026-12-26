@@ -1,18 +1,12 @@
 import type { NextRequest } from "next/server";
 import { getObservanceById } from "../../../../../data/discovery";
 import { traditionLabel } from "../../../../../data/observances";
-import { validationStatusLabel } from "../../../../../lib/claim-evidence";
+import { escapeIcsText as escapeIcs, serializeIcsLines } from "../../../../../lib/ical-serialization";
 import { normalizeLocale, ui } from "../../../../../lib/i18n";
 import { displayObservanceName, displayPatronages } from "../../../../../lib/locale-display";
 import { getPublishedPersonObservanceById } from "../../../../../lib/public-observance-profile";
 import { SITE_ORIGIN } from "../../../../../lib/site";
 
-const escapeIcs = (value: string | undefined) =>
-  String(value ?? "")
-    .replaceAll("\\", "\\\\")
-    .replaceAll("\n", "\\n")
-    .replaceAll(",", "\\,")
-    .replaceAll(";", "\\;");
 const compact = (value: string) => value.replaceAll("-", "");
 function nextDate(value: string) {
   const date = new Date(`${value}T00:00:00Z`);
@@ -65,7 +59,6 @@ export async function GET(
     "VERSION:2.0",
     "PRODID:-//santosdodia.com//Individual Saint Calendar//EN",
     "CALSCALE:GREGORIAN",
-    "METHOD:PUBLISH",
     `NAME:${escapeIcs(name)}`,
     `X-WR-CALNAME:${escapeIcs(name)}`,
     "X-PUBLISHED-TTL:PT24H",
@@ -82,7 +75,6 @@ export async function GET(
       patronages.length
         ? `${copy.patronage}: ${patronages.join(", ")}`
         : undefined,
-      `${copy.validation}: ${validationStatusLabel(item.validationStatus, locale)}`,
     ]
       .filter(Boolean)
       .join("\n");
@@ -100,7 +92,7 @@ export async function GET(
     );
   }
   lines.push("END:VCALENDAR");
-  return new Response(`${lines.join("\r\n")}\r\n`, {
+  return new Response(serializeIcsLines(lines), {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
       "Content-Disposition": `inline; filename="${id}.ics"`,

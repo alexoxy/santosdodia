@@ -26,7 +26,8 @@ export default function AddToCalendar({ feedPath, title = 'Santos do Dia', dateI
   const { copy, locale } = useLanguage();
   const url = new URL(feedPath, subscriptionOnly ? SITE_ORIGIN : origin()).toString();
   const webcal = url.replace(/^https?:/, 'webcal:');
-  let google = `https://calendar.google.com/calendar/u/0/r?cid=${encodeURIComponent(url)}`;
+  // Google documents subscription from URL on a computer; the undocumented cid deep link can fail.
+  let google = subscriptionOnly ? "https://calendar.google.com/calendar/u/0/r/settings/addbyurl" : `https://calendar.google.com/calendar/u/0/r?cid=${encodeURIComponent(url)}`;
   let outlook = `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(url)}&name=${encodeURIComponent(title)}`;
   if (dateISO && /^\d{4}-\d{2}-\d{2}$/.test(dateISO)) {
     const end = nextDate(dateISO);
