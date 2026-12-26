@@ -30,6 +30,14 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
   const curated=getPublicAllObservances(year,locale,filters);
   return mergePublishedCalendarRange(curated,{fromDate:`${year}-01-01`,toDate:`${year}-12-31`,locale,filters});
  }));
+ // A failed annual read cannot replace either half of an existing PT subscription.
+ if (explicitYear === undefined && tradition === "roman-catholic" && country?.toUpperCase() === "PT" &&
+     runtimeYears.some(year => year.meta.d1.status === "fallback-error")) {
+  return new Response("Calendar temporarily unavailable.", {
+   status: 503,
+   headers: { "Retry-After": "300", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" },
+  });
+ }
  const items=runtimeYears.flatMap(result=>result.items);
  const withheld=runtimeYears.reduce((total,result)=>total+result.meta.d1.withheldByAdapter,0);
  const calculatedTemporale=runtimeYears.reduce((total,result)=>total+result.meta.calculatedTemporale,0);
