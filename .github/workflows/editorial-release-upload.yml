@@ -60,6 +60,8 @@ jobs:
             unset SDD_EDITORIAL_PREDECESSOR_JSON SDD_EDITORIAL_PREDECESSOR_SHA256
           fi
           npm run cloudflare:release:build
+      - name: Smoke test the exact bundled Worker without release secrets
+        run: npm run cloudflare:runtime-test
       - name: Upload validated immutable version (no activation)
         env:
           WORKERS_CI_BRANCH: main
