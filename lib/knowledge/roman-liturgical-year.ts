@@ -89,6 +89,7 @@ export type RomanDateContext = {
   liturgicalYear: number;
   sundayCycle: RomanSundayCycle;
   weekdayCycle: RomanWeekdayCycle;
+  afterEpiphanyBeforeBaptism: boolean;
   weekdayCycleAppliesToDate: boolean;
   weekdayLectionaryPattern: 'ordinary-time-two-year' | 'seasonal-annual';
   season: RomanSeason;
@@ -307,6 +308,7 @@ export function romanDateContext(
     liturgicalYear,
     sundayCycle: year.sundayCycle,
     weekdayCycle: year.weekdayCycle,
+    afterEpiphanyBeforeBaptism: dateISO > year.keyDates.epiphany && dateISO < year.keyDates['baptism-of-the-lord'],
     weekdayCycleAppliesToDate,
     weekdayLectionaryPattern: weekdayCycleAppliesToDate ? 'ordinary-time-two-year' : 'seasonal-annual',
     season,

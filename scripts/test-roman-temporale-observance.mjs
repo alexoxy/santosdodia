@@ -50,6 +50,19 @@ try {
   const easter = temporale.calculateRomanTemporaleObservance('2026-04-05', 'en');
   assert(easter.name === 'Easter Sunday', `Gregorian Easter calculation regressed: ${easter.name}`);
 
+  for (const [date, weekday] of [
+    ['2027-01-04', 'Segunda-feira'], ['2027-01-05', 'Terça-feira'],
+    ['2027-01-06', 'Quarta-feira'], ['2027-01-07', 'Quinta-feira'],
+  ]) {
+    const day = temporale.calculateRomanTemporaleObservance(date, 'pt');
+    assert(day.name === weekday + ' depois da Epifania', 'Wrong Portuguese weekday for ' + date);
+    assert(day.id === 'calculated:roman-portugal:' + date, 'Weekday label changed identity for ' + date);
+  }
+  for (const date of ['2027-01-02', '2027-01-03', '2027-01-10', '2027-01-11']) {
+    assert(!temporale.calculateRomanTemporaleObservance(date, 'pt').name.includes('depois da Epifania'),
+      'Epiphany interval escaped its boundaries on ' + date);
+  }
+
   const fullYear = temporale.addCalculatedRomanTemporaleFallback([], {
     fromDate: '2026-01-01',
     toDate: '2026-12-31',
