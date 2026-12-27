@@ -19,3 +19,20 @@ test('release receipt guards changed worker, extra assets, and wrong manifest/br
 test('private preview bundle cannot be deployed on trusted main',async()=>{const d=await mkdtemp(join(tmpdir(),'editorial-test-'));try{await mkdir(join(d,'assets'));await writeFile(join(d,'worker.js'),'export default {}');let e=await compile('private-preview');await finalizeRelease({buildRoot:d,edition:e});let b=manifest();await assert.rejects(verifyReleaseForDeployment({buildRoot:d,approvalBytes:b,approvalDigest:sha256(b),branch:'main'}),/receipt approval mismatch/)}finally{await rm(d,{recursive:true,force:true})}});
 test('source unavailable cannot install another edition or modify last known bundle',async()=>{const d=await mkdtemp(join(tmpdir(),'editorial-test-'));try{let e=await compile();let h=await installEdition(d,e);const original=await readFile(join(d,'pt/santo/santo-ficticio.html'));await assert.rejects(compile(undefined,async()=>{throw new Error('unavailable')}));await assert.rejects(installEdition(d,e),/collision/);assert.deepEqual(await readFile(join(d,'pt/santo/santo-ficticio.html')),original);await verifyEditionAssets(d,h)}finally{await rm(d,{recursive:true,force:true})}});
 test('secret values stripped before Next build; only index is public',()=>{const env=publicBuildEnvironment({SDD_EDITORIAL_APPROVAL_JSON:'private',SDD_EDITORIAL_DROPBOX_REFRESH_TOKEN:'private',DROPBOX_REFRESH_TOKEN:'private',KEEP:'yes'},[entry]);assert.equal(env.SDD_EDITORIAL_APPROVAL_JSON,undefined);assert.equal(env.DROPBOX_REFRESH_TOKEN,undefined);assert.equal(env.KEEP,'yes');assert.equal(env.NEXT_PUBLIC_SDD_EDITORIAL_PUBLIC,'0')});
+
+test('approved biography uses the same generated shared header and footer, without changing body bytes',async()=>{
+ const {applySharedStaticChrome}=await import('./shared-static-chrome.mjs');
+ const d=await mkdtemp(join(tmpdir(),'sdd-shared-chrome-'));
+ try{
+  const dir=join(d,'.next','server','app','pt');await mkdir(dir,{recursive:true});
+  const header='<!--SDD_CHROME_HEADER_START--><header class="site-header">Shared header</header><!--SDD_CHROME_HEADER_END-->';
+  const footer='<!--SDD_CHROME_FOOTER_START--><footer class="site-footer">Shared footer</footer><!--SDD_CHROME_FOOTER_END-->';
+  await writeFile(join(dir,'faq.body'),'<html lang="pt">'+header+'<main>FAQ</main>'+footer+'</html>');
+  const edition=await compile(),key='santo-ficticio.html',before=edition.files.get(key);
+  assert.ok(before.includes('SDD_CHROME_HEADER_START'));assert.ok(before.includes('SDD_CHROME_FOOTER_START'));
+  await applySharedStaticChrome(edition,d);const after=edition.files.get(key);
+  assert.ok(after.includes(header)&&after.includes(footer));
+  const strip=html=>html.replace(/<!--SDD_CHROME_HEADER_START-->[\s\S]*?<!--SDD_CHROME_HEADER_END-->/,'').replace(/<!--SDD_CHROME_FOOTER_START-->[\s\S]*?<!--SDD_CHROME_FOOTER_END-->/,'');
+  assert.equal(strip(before),strip(after));
+ }finally{await rm(d,{recursive:true,force:true})}
+});

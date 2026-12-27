@@ -25,6 +25,7 @@ export async function materializeCrawlerDiscovery(root = process.cwd()) {
 
 export async function materializeInternationalDiscovery(root=process.cwd()) {
   await materializeInternationalPages(root);
+  await materializeSiteChromeStyles(root);
   const sitemapInput=resolve(root,'.next/server/app/sitemap.xml.body');
   const sitemapOutput=resolve(root,'.open-next/assets/sitemap.xml');
   const sitemapStat=await lstat(sitemapInput);
@@ -33,6 +34,17 @@ export async function materializeInternationalDiscovery(root=process.cwd()) {
   if(!sitemap.toString('utf8').includes('<urlset')||!sitemap.toString('utf8').includes('https://www.santosdodia.com/pt/faq'))throw new Error('Missing localized sitemap routes');
   try{await writeFile(sitemapOutput,sitemap,{flag:'wx'})}catch(error){if(error.code!=='EEXIST')throw error;const existing=await lstat(sitemapOutput);if(!existing.isFile()||existing.isSymbolicLink()||!sitemap.equals(await readFile(sitemapOutput)))throw new Error('Conflicting sitemap asset');}
   console.log('Canonical sitemap materialized:',sitemap.length,'bytes');
+}
+
+
+export async function materializeSiteChromeStyles(root=process.cwd()) {
+  const layout=await readFile(resolve(root,'app/layout.tsx'),'utf8');
+  const files=[...layout.matchAll(/import ['"]\.\/([a-z0-9-]+\.css)['"];?/g)].map(match=>match[1]);
+  if(!files.includes('globals.css')||!files.includes('product-v1.css')||files.length<5)throw new Error('Shared chrome CSS import contract missing');
+  const css=(await Promise.all(files.map(file=>readFile(resolve(root,'app',file),'utf8')))).join('\n');
+  if(css.length>1024*1024)throw new Error('Shared chrome CSS exceeds build budget');
+  const out=resolve(root,'.open-next/assets/sdd-site-chrome.css');
+  try{await writeFile(out,css,{flag:'wx'})}catch(error){if(error.code!=='EEXIST')throw error;if((await readFile(out,'utf8'))!==css)throw new Error('Conflicting chrome CSS asset');}
 }
 
 // Reuse the exact Next.js prerendered bytes. Static Assets deliver these public
