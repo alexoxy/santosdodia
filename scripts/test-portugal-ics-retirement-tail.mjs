@@ -51,7 +51,7 @@ try {
       const failed=historic?state.historicalFailed:state.failed;
       return {items:failed?[]:historic?state.historic:state.rows.filter(o=>o.dateISO>=fromDate&&o.dateISO<=toDate),meta:{d1:{status:failed?'fallback-error':'ok',withheldByAdapter:0},calculatedTemporale:0,sourceMode:'published-d1+approved-repository'}};
     }
-    export async function getCloudflareContext(){return {env:{SDD_ICS_ROMAN_PT_PT_2027_SHA256:state.pin,ASSETS:{fetch:async()=>state.asset?new Response(state.asset):new Response('not found',{status:404})}}}}
+    export async function getCloudflareContext(){return {env:{SDD_ICS_ROMAN_PT_PT_2027_SHA256:state.pin,SDD_ICS_ROMAN_PT_PT_2027_POST_TAIL_SHA256:state.postTailPin,ASSETS:{fetch:async request=>{const bytes=state.packaged?.get(new URL(request.url).pathname)??state.asset;return bytes?new Response(bytes):new Response('not found',{status:404})}}}}}
   `);
   const load=name=>import(pathToFileURL(path.join(temp,name)).href);
   const {GET}=await load('route.mjs');
@@ -90,6 +90,23 @@ try {
   state.historic=[st];clock('2027-03-31T23:59:59Z');const terminal=await get();assert.equal(terminal.status,200);assert.equal(terminal.headers.get('cache-control'),'public, max-age=0, s-maxage=1, stale-while-revalidate=0');
   const before=state.historyCalls;clock('2027-04-01T00:00:00Z');
   const april=await (await get()).text();assert.equal(hasStephenCancellation(april),false);assert.equal(state.historyCalls,before);
+  state.failed=true;state.asset=jan;state.pin=await sha(jan);
+  assert.equal((await get()).status,503,'An April outage must not replay the expired January cancellation');
+  const empty=april.replace(/BEGIN:VEVENT[\s\S]*?END:VEVENT\r\n/g,'');
+  const oneYear=april.replace(/BEGIN:VEVENT\r\nUID:future-2028[\s\S]*?END:VEVENT\r\n/,'');
+  for(const invalid of [empty, oneYear, april.replace('END:VCALENDAR',''), april.replace('END:VEVENT','')]){
+    state.asset=invalid;state.pin=await sha(invalid);assert.equal((await get()).status,503);
+  }
+  state.asset=april;state.pin=await sha(april);
+  assert.equal(await (await get()).text(),april,'A current legacy pin stays usable after expiry');
+  state.pin=await sha(jan);state.postTailPin=await sha(april);
+  const releasePath='/calendar/releases/roman-pt/pt/2027-2028/';
+  state.asset=null;
+  state.packaged=new Map([[releasePath+state.pin+'.ics',jan],[releasePath+state.postTailPin+'.ics',april]]);
+  clock('2027-03-31T23:59:59Z');
+  assert.equal(await (await get()).text(),jan,'Use the pinned Q1 bytes until expiry');
+  clock('2027-04-01T00:00:00Z');
+  assert.equal(await (await get()).text(),april,'Use the prepackaged April edition on the same subscription');
   assert.equal(needsStephenRetirementTail(2027,realDate.parse('2027-03-31T23:59:59Z')),true);
   assert.equal(needsStephenRetirementTail(2027,realDate.parse('2027-04-01T00:00:00Z')),false);
   console.log('Exact route and recovery code with isolated fixture data: missed January refresh, bounded history, source proof, scope exclusions, pinned fallback rejection, preserved 2027/28 UIDs and expiry passed. Client model is simulated; no real client retirement claim.');
