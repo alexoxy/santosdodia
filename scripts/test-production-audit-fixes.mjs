@@ -55,7 +55,9 @@ try{
  assert.equal(calculatedChurchDates(2026,'pt','roman-catholic').find(x=>x.id.includes('christmas-')).kind,'fixed');
  assert.equal(calculatedChurchDates(2026,'pt','roman-catholic').find(x=>x.id.includes('goodFriday-')).kind,'movable');
  const chrome=fs.readFileSync('app/components/SiteChrome.tsx','utf8');
- assert.match(chrome,/href="\/calendar\/api">API<\/Link>/);
+ const model=fs.readFileSync('lib/site-navigation.ts','utf8');
+ assert.match(model,/href:'\/calendar\/api',label:'API'/);
+ assert.match(chrome,/model\.footer\.map\(plainLink\)/);
  const home=fs.readFileSync('app/components/HomeExperience.tsx','utf8');
  assert.match(home,/showRomanContent = church === "roman-catholic" \|\| church === "all"/);
  assert.match(home,/showRomanContent \? <ProgressiveVaticanLive/);
