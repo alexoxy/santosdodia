@@ -21,6 +21,9 @@ export async function materializeCrawlerDiscovery(root = process.cwd()) {
     if (!existing.isFile() || existing.isSymbolicLink() || !bytes.equals(await readFile(output))) throw new Error('Conflicting static crawler discovery asset');
   }
   console.log('Canonical crawler discovery materialized:', bytes.length, 'bytes');
+}
+
+export async function materializeInternationalDiscovery(root=process.cwd()) {
   await materializeInternationalPages(root);
   const sitemapInput=resolve(root,'.next/server/app/sitemap.xml.body');
   const sitemapOutput=resolve(root,'.open-next/assets/sitemap.xml');
@@ -57,4 +60,7 @@ export async function materializeInternationalPages(root=process.cwd()) {
   console.log('Localized SEO materialized:',groups.size*4,'HTML assets');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await materializeCrawlerDiscovery();
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  await materializeCrawlerDiscovery();
+  await materializeInternationalDiscovery();
+}
