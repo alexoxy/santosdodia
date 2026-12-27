@@ -81,6 +81,16 @@ assert.deepEqual(principalFacts(simpleReadings), {
     { role: 'gospel', alternatives: ['Mc 16, 15-18'] },
   ],
 });
+const sunday = ['+ Missa própria.', 'L 1  Ez 17, 22-24; Sl 91 (92), 2-3',
+  'L 2  2Cor 5, 6-10', 'Ev  Mc 4, 26-34'].join('\\n');
+assert.deepEqual(principalFacts(sunday).readings, [
+  { role: 'first', alternatives: ['Ez 17, 22-24'] },
+  { role: 'psalm', alternatives: ['Sl 91 (92), 2-3'] },
+  { role: 'second', alternatives: ['2Cor 5, 6-10'] },
+  { role: 'gospel', alternatives: ['Mc 4, 26-34'] },
+]);
+assert.equal(principalFacts(sunday.replace('L 2', 'L 1')).readings, undefined);
+assert.equal(principalFacts(sunday.replace('2Cor 5, 6-10', 'Nota da diocese')).readings, undefined);
 for (const prefix of ['* Nota local', 'À tarde', 'Missa da vigília']) {
   assert.equal(principalFacts(prefix + '\\n' + simpleReadings).readings, undefined);
 }

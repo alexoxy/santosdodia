@@ -83,18 +83,28 @@ function nationalMassFacts(description) {
   const colourCode = { branco: 'white', vermelho: 'red', verde: 'green', roxo: 'violet', rosa: 'rose', preto: 'black' };
   const facts = { service: 'principal', colour: colourCode[colour[1].toLowerCase()] };
   const serviceLines = block.slice(office + 1);
-  const [mass, first, gospel] = serviceLines;
-  if (serviceLines.length !== 3) return facts;
-  if (!/^Missa (?:própria|da féria)\b/iu.test(mass ?? '') || /vigília|vespertina|à tarde/iu.test(mass)) return facts;
-  const lesson = /^L\s*1\s*:?\s+(.+?);\s*(Sl\s+.+)$/u.exec(first ?? '');
-  const evangelium = /^Ev\s*:?\s+((?:Mt|Mc|Lc|Jo)\s+.+)$/u.exec(gospel ?? '');
-  if (!lesson || !evangelium) return facts;
-  const slots = [lesson[1], lesson[2], evangelium[1]].map(value => value.split(/\s+ou\s+/iu));
-  // Accept references only. Additional chapters can follow a semicolon.
-  const reference = /^(?:[1-3]\s*)?\p{Lu}\p{L}{0,5}\s+\d+,\s*\d+[\da-d.,\s–-]*(?:\se\s+\d+[\da-d.,\s–-]*)*(?:;\s*\d+,\s*\d+[\da-d.,\s–-]*)*$/u;
-  if (slots.every(options => options.every(option => reference.test(option)))) {
-    facts.readings = slots.map((alternatives, i) => ({ role: ['first', 'psalm', 'gospel'][i], alternatives }));
+  if (serviceLines.length !== 3 && serviceLines.length !== 4) return facts;
+  const [mass, first] = serviceLines;
+  if (!/^(?:\+\s+)?Missa (?:própria|da féria)\b/iu.test(mass) || /vigília|vespertina|à tarde/iu.test(mass)) return facts;
+  const lesson = /^L\s*1\s*:?\s+(.+?);\s*(Sl\s+.+)$/u.exec(first);
+  const gospel = /^Ev\s*:?\s+((?:Mt|Mc|Lc|Jo)\s+.+)$/u.exec(serviceLines.at(-1));
+  if (!lesson || !gospel) return facts;
+  const slots = [['first', lesson[1]], ['psalm', lesson[2]]];
+  if (serviceLines.length === 4) {
+    const second = /^L\s*2\s*:?\s+(.+)$/u.exec(serviceLines[2]);
+    if (!second) return facts;
+    slots.push(['second', second[1]]);
   }
+  slots.push(['gospel', gospel[1]]);
+  const reference = /^(?:[1-3]\s*)?\p{Lu}\p{L}{0,5}\s+\d+,\s*\d+[\da-d.,\s–-]*(?:\se\s+\d+[\da-d.,\s–-]*)*(?:;\s*\d+,\s*\d+[\da-d.,\s–-]*)*$/u;
+  const readings = slots.map(([role, value]) => ({ role, alternatives: value.split(/\s+ou\s+/iu) }));
+  if (readings.every(({role, alternatives}) => alternatives.every(option => {
+    // Preserve the published numbering in the output, including its equivalent in parentheses.
+    const citation = role === 'psalm'
+      ? option.replace(/^Sl (\d+)(?: [AB])? \(\d+[AB]?\),/u, 'Sl $1,')
+      : option.replace(/ \(gr\. \d+[-–]\d+\)$/u, '');
+    return reference.test(citation);
+  }))) facts.readings = readings;
   return facts;
 }
 
