@@ -129,6 +129,18 @@ try {
   assert(reading.compareRomanProjection({...facts,dateISO:'2027-01-26'},facts).includes('dateISO'), 'Date mismatch must block publication.');
   assert(reading.compareRomanProjection({...facts,readingRefs:[]},{...facts,readingRefs:[]}).includes('readingRefs'), 'Missing lectionary evidence must not pass merely because both sides are empty.');
 
+  for (const [field, value] of [['canonicalOccurrenceId',''], ['jurisdictionId',' '], ['service',''], ['colour',null], ['disposition',''], ['dateISO',''], ['readingRefs',['Acts.22.3-16| ']]]) {
+    const incomplete = {...facts, [field]:value};
+    assert(reading.compareRomanProjection(incomplete,incomplete).includes(field), 'Matching missing evidence must withhold ' + field);
+  }
+  const noMass = {...facts, dateISO:'2027-03-27', canonicalOccurrenceId:'holy-saturday', disposition:'no-mass', colour:null, readingRefs:[]};
+  assert(reading.compareRomanProjection(noMass,noMass).length === 0, 'An explicit no-Mass service can have no colour and no readings.');
+  const stephenPT = {...facts, dateISO:'2026-12-26', canonicalOccurrenceId:'stephen', colour:'red',
+    readingRefs:['Acts.6.8-10;7.54-59','Ps.30.3cd-4.6.8ab.16b-17','Matt.10.17-22']};
+  const stephenFR = {...stephenPT, jurisdictionId:'FR',
+    readingRefs:['Acts.6.8-10;7.54-60','Ps.30.3bc.4b.6.8a.9b.17.20cd','Matt.10.17-22']};
+  assert(reading.compareRomanProjection(stephenPT,stephenFR).join(',') === 'jurisdictionId,readingRefs', 'Matching Gospel cannot establish equality across national lectionaries.');
+
   console.log('Roman precedence core passed: 13 levels, ferial default/option/commemoration dispositions, celebrate/transfer/omit semantics and fail-closed ties.');
 } finally {
   fs.rmSync(temporaryDirectory, { recursive: true, force: true });

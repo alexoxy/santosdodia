@@ -66,10 +66,16 @@ export function resolveRomanReadingPlan(context: RomanDateContext, precedence: R
 export type RomanProjectionFacts = { dateISO: string; canonicalOccurrenceId: string; jurisdictionId: string; service: string; colour: string | null; readingRefs: readonly string[]; disposition: string };
 export function compareRomanProjection(generated: RomanProjectionFacts, authority: RomanProjectionFacts): string[] {
   const differences: string[] = [];
-  for (const key of ['dateISO','canonicalOccurrenceId','jurisdictionId','service','colour','disposition'] as const) {
-    if (generated[key] !== authority[key]) differences.push(key);
-  }
   const noMass = authority.disposition === 'no-mass';
-  if ((noMass ? authority.readingRefs.length !== 0 : !authority.readingRefs.length) || generated.readingRefs.length !== authority.readingRefs.length || generated.readingRefs.some((ref, i) => ref !== authority.readingRefs[i])) differences.push('readingRefs');
+  for (const key of ['dateISO','canonicalOccurrenceId','jurisdictionId','service','colour','disposition'] as const) {
+    const expected = authority[key];
+    const explicitlyAbsent = key === 'colour' && noMass && expected === null;
+    if (generated[key] !== expected || (!explicitlyAbsent && !expected?.trim())) differences.push(key);
+  }
+  const refs = authority.readingRefs;
+  const missingReading = refs.length === 0 || refs.some(ref => ref.split('|').some(option => !option.trim()));
+  if ((noMass ? refs.length !== 0 : missingReading) ||
+      generated.readingRefs.length !== refs.length ||
+      generated.readingRefs.some((ref, i) => ref !== refs[i])) differences.push('readingRefs');
   return differences;
 }
