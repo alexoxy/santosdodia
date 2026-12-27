@@ -48,8 +48,9 @@ try {
     export const calendarEventUid=item=>item.uid, SITE_ORIGIN='https://www.santosdodia.com';
     export async function mergePublishedCalendarRange(_curated,{fromDate,toDate}){
       const historic=fromDate===toDate;if(historic)state.historyCalls++;
+      if(state.stalled === (historic ? 'historical' : fromDate)) return new Promise(()=>{});
       const failed=historic?state.historicalFailed:state.failed;
-      return {items:failed?[]:historic?state.historic:state.rows.filter(o=>o.dateISO>=fromDate&&o.dateISO<=toDate),meta:{d1:{status:failed?'fallback-error':'ok',withheldByAdapter:0},calculatedTemporale:0,sourceMode:'published-d1+approved-repository'}};
+      return {items:failed?[]:historic?state.historic:state.rows.filter(o=>o.dateISO>=fromDate&&o.dateISO<=toDate),meta:{d1:{status:failed?'fallback-error':state.bounded?'bounded':'ok',withheldByAdapter:0},calculatedTemporale:0,sourceMode:'published-d1+approved-repository'}};
     }
     export async function getCloudflareContext(){return {env:{SDD_ICS_ROMAN_PT_PT_2027_SHA256:state.pin,SDD_ICS_ROMAN_PT_PT_2027_POST_TAIL_SHA256:state.postTailPin,ASSETS:{fetch:async request=>{const bytes=state.packaged?.get(new URL(request.url).pathname)??state.asset;return bytes?new Response(bytes):new Response('not found',{status:404})}}}}}
   `);
@@ -81,6 +82,19 @@ try {
   assert.equal(state.historyCalls,1,'Unapproved scopes must not read historical day');
   const sha=async text=>Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))).toString('hex');
   state.failed=true;state.asset=jan;state.pin=await sha(jan);const fallback=await get();assert.equal(fallback.status,200);assert.equal(await fallback.text(),jan);
+  state.failed=false;
+  for (const stalled of ['2028-01-01','historical']) {
+    state.stalled=stalled;
+    const recovery=await get();
+    assert.equal(recovery.status,200);
+    assert.equal(await recovery.text(),jan,'One stalled read must recover the full pinned edition');
+  }
+  state.stalled=null;state.bounded=true;
+  assert.equal(await (await get()).text(),jan,'A capped year cannot replace the last complete edition');
+  const filtered=await get('roman-catholic?country=PT&locale=pt&category=saint');
+  assert.equal(filtered.status,503);assert.equal(filtered.headers.get('Cache-Control'),'no-store');
+  assert.equal(filtered.headers.get('Retry-After'),'300');
+  state.bounded=false;state.failed=true;
   const missing=jan.replace(/BEGIN:VEVENT\r\nUID:stephen-first-martyr-2026-12-26@santosdodia\.com[\s\S]*?END:VEVENT\r\n/,'');
   assert.ok(!hasStephenCancellation(missing));state.asset=missing;state.pin=await sha(missing);assert.equal((await get()).status,503);
   state.failed=false;state.historicalFailed=true;state.asset=jan;state.pin=await sha(jan);assert.equal(await (await get()).text(),jan);

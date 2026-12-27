@@ -22,6 +22,21 @@ function feedTradition(value:string):Tradition|undefined{
  if(Object.prototype.hasOwnProperty.call(availableFeeds,value))return availableFeeds[value as keyof typeof availableFeeds] as Tradition|undefined;
  return parseTradition(value);
 }
+// Allow the two parallel year reads and any retirement proof one shared I/O budget.
+const PT_FEED_READ_BUDGET_MS = 3000;
+async function readBeforeDeadline<T>(read: Promise<T>, deadline: number): Promise<T | null> {
+ let timer: ReturnType<typeof setTimeout> | undefined;
+ try {
+  return await Promise.race([
+   read,
+   new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), Math.max(0, deadline - Date.now())); }),
+  ]);
+ } catch {
+  return null;
+ } finally {
+  clearTimeout(timer);
+ }
+}
 export async function GET(request:NextRequest,context:{params:Promise<{feed:string}>}){
  const{feed:raw}=await context.params,feed=raw.toLowerCase(),all=feed==="all",feedSelection=feedTradition(feed);
  if(!all&&!feedSelection)return new Response("Calendar feed not found.",{status:404});
@@ -29,22 +44,23 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
   explicitYear=query.has("year")?Number(query.get("year")):undefined,years=explicitYear?[explicitYear]:rollingCivilYearWindowForUtcInstant(),
   tradition=feedSelection??parseTradition(query.get("tradition")),category=parseCategory(query.get("category")),country=query.get("country")??undefined,filters={tradition,category,country};
  if(years.some(year=>!Number.isInteger(year)||year<1900||year>2200))return new Response("Invalid year.",{status:400});
- const runtimeYears=await Promise.all(years.map(async year=>{
+ const rollingPortuguese = explicitYear === undefined && tradition === "roman-catholic" && country?.toUpperCase() === "PT";
+ const fullPortugueseFeed = rollingPortuguese && feed === "roman-catholic" &&
+  [...query.keys()].every(key => key === "country" || key === "locale");
+ async function recoverOrRetry() {
+  const recovered = fullPortugueseFeed && locale === "pt" ? await recoverPortugueseRomanFeed(years[0]) : null;
+  return recovered ?? new Response("Calendar temporarily unavailable.", {
+   status:503, headers:{"Retry-After":"300","Cache-Control":"no-store","Access-Control-Allow-Origin":"*"}
+  });
+ }
+ const deadline = Date.now() + PT_FEED_READ_BUDGET_MS;
+ const reads = Promise.all(years.map(async year=>{
   const curated=getPublicAllObservances(year,locale,filters);
   return mergePublishedCalendarRange(curated,{fromDate:`${year}-01-01`,toDate:`${year}-12-31`,locale,filters});
  }));
- // An unavailable database must not replace either year with a different calendar.
- if (explicitYear === undefined && tradition === "roman-catholic" && country?.toUpperCase() === "PT" &&
-     runtimeYears.some(({ meta }) => meta.d1.status === "unbound" || meta.d1.status === "fallback-error")) {
-  if (feed === "roman-catholic" && locale === "pt" && !query.has("category") &&
-      [...query.keys()].every(key => key === "country" || key === "locale")) {
-   const recovered = await recoverPortugueseRomanFeed(years[0]);
-   if (recovered) return recovered;
-  }
-  return new Response("Calendar temporarily unavailable.", {
-   status: 503,
-   headers: { "Retry-After": "300", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" },
-  });
+ const runtimeYears = rollingPortuguese ? await readBeforeDeadline(reads, deadline) : await reads;
+ if (!runtimeYears || (rollingPortuguese && runtimeYears.some(({meta}) => meta.d1.status !== "ok"))) {
+  return recoverOrRetry();
  }
  const items=runtimeYears.flatMap(result=>result.items);
  const coptic = copticRetirements({tradition, category, explicitYear, now: Date.now()});
@@ -54,8 +70,6 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
   ["rc:StsBasilGreg-2027-01-02@santosdodia.com", "calculated:roman-portugal:2027-01-02-2027-01-02@santosdodia.com"],
   ["calculated:roman-portugal:2027-01-06-2027-01-06@santosdodia.com", "epiphany-2027-01-06@santosdodia.com"],
  ]);
- const fullPortugueseFeed = feed === "roman-catholic" && country?.toUpperCase() === "PT" &&
-  explicitYear === undefined && [...query.keys()].every(key => key === "country" || key === "locale");
  const nationalWeek = fullPortugueseFeed && years.includes(2027);
  const weekUids = new Set(nationalWeek ? items.filter(item => item.dateISO >= "2027-01-02" &&
   item.dateISO <= "2027-01-07").map(calendarEventUid) : []);
@@ -67,22 +81,16 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
  const stephenReplaced = fullPortugueseFeed && hasReviewedStephenReplacement(items, calendarEventUid);
  let retainedStephenCancellation = false;
  if (fullPortugueseFeed && needsStephenRetirementTail(years[0])) {
-  const historical = await mergePublishedCalendarRange(
+  const historical = await readBeforeDeadline(mergePublishedCalendarRange(
     getPublicObservancesForDate(STEPHEN_RETIREMENT_DATE, locale, filters),
     {fromDate:STEPHEN_RETIREMENT_DATE,toDate:STEPHEN_RETIREMENT_DATE,locale,filters}
-  );
-  retainedStephenCancellation = historical.meta.d1.status === "ok" &&
+  ), deadline);
+  retainedStephenCancellation = historical?.meta.d1.status === "ok" &&
     hasReviewedStephenReplacement(historical.items, calendarEventUid);
   // One bounded historical day, never a full expired year. If it cannot
   // prove the reviewed retirement, use only a digest-pinned corrected
   // fallback. Do not invent a cancellation from missing rows.
-  if (!retainedStephenCancellation) {
-   const recovered = locale === "pt" ? await recoverPortugueseRomanFeed(years[0]) : null;
-   if (recovered) return recovered;
-   return new Response("Calendar temporarily unavailable.", {
-    status:503,headers:{"Retry-After":"300","Cache-Control":"no-store","Access-Control-Allow-Origin":"*"}
-   });
-  }
+  if (!retainedStephenCancellation) return recoverOrRetry();
  }
  const withheld=runtimeYears.reduce((total,result)=>total+result.meta.d1.withheldByAdapter,0);
  const calculatedTemporale=runtimeYears.reduce((total,result)=>total+result.meta.calculatedTemporale,0);
