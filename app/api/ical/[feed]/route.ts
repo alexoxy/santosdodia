@@ -10,7 +10,7 @@ import { normalizeLocale, ui } from "../../../../lib/i18n";
 import { displayObservanceName, displayPatronages } from "../../../../lib/locale-display";
 import { getPublicAllObservances, getPublicObservancesForDate } from "../../../../lib/public-observances";
 import { mergePublishedCalendarRange } from "../../../../lib/public-calendar-runtime";
-import { rollingCivilYearWindowForUtcInstant } from "../../../../lib/knowledge/rolling-materialization";
+import { previousDecemberBridge, rollingCivilYearWindowForUtcInstant } from "../../../../lib/knowledge/rolling-materialization";
 import { calendarEventUid } from "../../../../lib/calendar-public-adapter";
 import { hasReviewedStephenReplacement, needsStephenRetirementTail, stephenCancellationLines, STEPHEN_CANONICAL_UID, STEPHEN_RETIREMENT_DATE, STEPHEN_RETIREMENT_TAIL_END } from "../../../../lib/portugal-ics-retirement";
 import { SITE_ORIGIN } from "../../../../lib/site";
@@ -62,6 +62,18 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
  if (!runtimeYears || (rollingPortuguese && runtimeYears.some(({meta}) => meta.d1.status !== "ok"))) {
   return recoverOrRetry();
  }
+ const bridge = fullPortugueseFeed ? previousDecemberBridge(years[0]) : [];
+ if (bridge.length) {
+  const prior = await readBeforeDeadline(mergePublishedCalendarRange(
+   bridge.flatMap(day => getPublicObservancesForDate(day, locale, filters)),
+   {fromDate:bridge[0], toDate:bridge[bridge.length - 1], locale, filters}
+  ), deadline);
+  if (!prior || prior.meta.d1.status !== "ok") return recoverOrRetry();
+  const dates = new Set(prior.items.map(item => item.dateISO));
+  if (!bridge.every(day => dates.has(day)) ||
+      (needsStephenRetirementTail(years[0]) && !hasReviewedStephenReplacement(prior.items, calendarEventUid))) return recoverOrRetry();
+  runtimeYears.unshift(prior);
+ }
  const items=runtimeYears.flatMap(result=>result.items);
  const coptic = copticRetirements({tradition, category, explicitYear, now: Date.now()});
  const retiredCopticUids = new Set(coptic.map(item => item.uid));
@@ -77,10 +89,10 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
   [...retirements].every(([current, previous]) => weekUids.has(current) && !weekUids.has(previous));
  // The old shared UID belongs to other traditions. The complete PT Roman
  // feed alone may retire it. A client missing the December refresh must
- // still receive the cancellation in Q1, without adding active 2026 rows.
+ // still receive the cancellation in Q1, including after the January bridge expires.
  const stephenReplaced = fullPortugueseFeed && hasReviewedStephenReplacement(items, calendarEventUid);
  let retainedStephenCancellation = false;
- if (fullPortugueseFeed && needsStephenRetirementTail(years[0])) {
+ if (fullPortugueseFeed && !bridge.length && needsStephenRetirementTail(years[0])) {
   const historical = await readBeforeDeadline(mergePublishedCalendarRange(
     getPublicObservancesForDate(STEPHEN_RETIREMENT_DATE, locale, filters),
     {fromDate:STEPHEN_RETIREMENT_DATE,toDate:STEPHEN_RETIREMENT_DATE,locale,filters}
@@ -128,7 +140,7 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
  let cacheControl = "public, s-maxage=21600, stale-while-revalidate=86400";
  if (explicitYear === undefined && tradition === "roman-catholic" && country?.toUpperCase() === "PT") {
   // The URL stays the same when the first year of the rolling feed expires.
-  const windowEnd = fullPortugueseFeed && needsStephenRetirementTail(years[0])
+  const windowEnd = bridge.length ? Date.UTC(years[0], 0, 8) : fullPortugueseFeed && needsStephenRetirementTail(years[0])
    ? STEPHEN_RETIREMENT_TAIL_END : Date.UTC(years[0] + 1, 0, 1);
   const secondsLeft = Math.floor((windowEnd - Date.now()) / 1000);
   const fresh = Math.min(21600, Math.max(0, secondsLeft));

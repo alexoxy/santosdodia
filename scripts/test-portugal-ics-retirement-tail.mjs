@@ -23,6 +23,7 @@ try {
   compile('lib/ical-serialization.ts','ical.mjs');
   compile('lib/knowledge/rolling-materialization.ts','rolling.mjs');
   compile('lib/calendar-feed-recovery.ts','recovery.mjs', [
+    ["from './knowledge/rolling-materialization'", "from './rolling.mjs'"],
     ["from './portugal-ics-retirement'", "from './retirement.mjs'"],
     ["from '@opennextjs/cloudflare'", "from './fixtures.mjs'"],
   ]);
@@ -47,10 +48,10 @@ try {
     export const getPublicAllObservances=()=>[], getPublicObservancesForDate=()=>[];
     export const calendarEventUid=item=>item.uid, SITE_ORIGIN='https://www.santosdodia.com';
     export async function mergePublishedCalendarRange(_curated,{fromDate,toDate}){
-      const historic=fromDate===toDate;if(historic)state.historyCalls++;
+      const historic=fromDate===toDate || fromDate==='2026-12-25';if(historic)state.historyCalls++;
       if(state.stalled === (historic ? 'historical' : fromDate)) return new Promise(()=>{});
       const failed=historic?state.historicalFailed:state.failed;
-      return {items:failed?[]:historic?state.historic:state.rows.filter(o=>o.dateISO>=fromDate&&o.dateISO<=toDate),meta:{d1:{status:failed?'fallback-error':state.bounded?'bounded':'ok',withheldByAdapter:0},calculatedTemporale:0,sourceMode:'published-d1+approved-repository'}};
+      return {items:failed?[]:historic?[...state.historic,...state.bridge].filter(o=>o.dateISO>=fromDate&&o.dateISO<=toDate):state.rows.filter(o=>o.dateISO>=fromDate&&o.dateISO<=toDate),meta:{d1:{status:failed?'fallback-error':state.bounded?'bounded':'ok',withheldByAdapter:0},calculatedTemporale:0,sourceMode:'published-d1+approved-repository'}};
     }
     export async function getCloudflareContext(){return {env:{SDD_ICS_ROMAN_PT_PT_2027_SHA256:state.pin,SDD_ICS_ROMAN_PT_PT_2027_POST_TAIL_SHA256:state.postTailPin,ASSETS:{fetch:async request=>{const bytes=state.packaged?.get(new URL(request.url).pathname)??state.asset;return bytes?new Response(bytes):new Response('not found',{status:404})}}}}}
   `);
@@ -62,7 +63,8 @@ try {
   const make=(uid,dateISO,extras={})=>({uid,id:uid.split('@')[0],dateISO,name:uid,names:{pt:uid,en:uid},traditions:['roman-catholic'],category:'saint',calendarSystem:'gregorian',rankCode:'feast',sourceIds:[],...extras});
   const st=make(canonical,'2026-12-26',{sourceIds:['d1:snl-pt-2026-12-26-1fdab414ed1c3a0cf8d7b4d4']});
   const future=[make('future-2027@santosdodia.com','2027-02-01'),make('future-2028@santosdodia.com','2028-02-01')];
-  state.rows=[st,...future];state.historic=[st];
+  state.bridge=[25,27,28,29,30,31].map(day=>make('dec-'+day+'@santosdodia.com','2026-12-'+day));
+  state.rows=[st,...state.bridge,...future];state.historic=[st];
   const base='https://www.santosdodia.com/api/ical/';
   async function get(feed='roman-catholic?locale=pt&country=PT'){const nextUrl=new URL(base+feed);return GET({nextUrl,headers:new Headers()},{params:Promise.resolve({feed:nextUrl.pathname.split('/').at(-1)})})}
   const events=text=>text.replace(/\r?\n[ \t]/g,'').split('BEGIN:VEVENT').slice(1).map(block=>block.split('END:VEVENT')[0]);
@@ -73,7 +75,7 @@ try {
   clock('2027-01-01T00:00:00Z');
   const janResponse=await get();assert.equal(janResponse.status,200);const jan=await janResponse.text();
   assert.ok(jan.includes('X-SANTOSDIA-YEARS:2027,2028'));assert.ok(hasStephenCancellation(jan));
-  assert.deepEqual(uids(jan).sort(),[old,...future.map(o=>o.uid)].sort());assert.equal(state.historyCalls,1);
+  assert.deepEqual(uids(jan).sort(),[old,canonical,...state.bridge.map(o=>o.uid),...future.map(o=>o.uid)].sort());assert.equal(state.historyCalls,1);
   const stored=new Set([old,canonical]);for(const event of events(jan)){const uid=event.match(/^UID:(.+)$/m)[1].trim();if(event.includes('STATUS:CANCELLED'))stored.delete(uid);else stored.add(uid)}
   assert.ok(!stored.has(old));assert.ok(future.every(o=>stored.has(o.uid)));
   for(const feed of ['anglican?locale=pt&country=PT','roman-catholic?locale=pt&country=BR','roman-catholic?locale=pt&country=PT&year=2027','roman-catholic?locale=pt&country=PT&category=saint']){
@@ -82,7 +84,10 @@ try {
   assert.equal(state.historyCalls,1,'Unapproved scopes must not read historical day');
   const sha=async text=>Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))).toString('hex');
   state.failed=true;state.asset=jan;state.pin=await sha(jan);const fallback=await get();assert.equal(fallback.status,200);assert.equal(await fallback.text(),jan);
-  state.failed=false;
+  const incompleteBridge=jan.replace(/BEGIN:VEVENT\r\nUID:dec-25@[^]*?END:VEVENT\r\n/,'');
+  state.asset=incompleteBridge;state.pin=await sha(incompleteBridge);
+  assert.equal((await get()).status,503,'Even a pinned edition must cover every bridge date');
+  state.asset=jan;state.pin=await sha(jan);state.failed=false;
   for (const stalled of ['2028-01-01','historical']) {
     state.stalled=stalled;
     const recovery=await get();
@@ -101,7 +106,14 @@ try {
   state.asset=null;state.pin=null;assert.equal((await get()).status,503);
   state.historicalFailed=false;state.historic=[make(old,'2026-12-26'),st];assert.equal((await get()).status,503);
   state.historic=[{...st,sourceIds:['unverified']}];assert.equal((await get()).status,503);
-  state.historic=[st];clock('2027-03-31T23:59:59Z');const terminal=await get();assert.equal(terminal.status,200);assert.equal(terminal.headers.get('cache-control'),'public, max-age=0, s-maxage=1, stale-while-revalidate=0');
+  state.historic=[st];
+  clock('2027-01-07T23:59:59Z');
+  assert.match((await get()).headers.get('cache-control'), /s-maxage=1, stale-while-revalidate=0/);
+  clock('2027-01-08T00:00:00Z');
+  const q1=await (await get()).text();
+  assert.ok(hasStephenCancellation(q1,true));assert.ok(!uids(q1).includes(canonical));
+  state.failed=true;assert.equal((await get()).status,503,'January bridge must expire');
+  state.failed=false;clock('2027-03-31T23:59:59Z');const terminal=await get();assert.equal(terminal.status,200);assert.equal(terminal.headers.get('cache-control'),'public, max-age=0, s-maxage=1, stale-while-revalidate=0');
   const before=state.historyCalls;clock('2027-04-01T00:00:00Z');
   const april=await (await get()).text();assert.equal(hasStephenCancellation(april),false);assert.equal(state.historyCalls,before);
   state.failed=true;state.asset=jan;state.pin=await sha(jan);
@@ -113,12 +125,12 @@ try {
   }
   state.asset=april;state.pin=await sha(april);
   assert.equal(await (await get()).text(),april,'A current legacy pin stays usable after expiry');
-  state.pin=await sha(jan);state.postTailPin=await sha(april);
+  state.pin=await sha(q1);state.postTailPin=await sha(april);
   const releasePath='/calendar/releases/roman-pt/pt/2027-2028/';
   state.asset=null;
-  state.packaged=new Map([[releasePath+state.pin+'.ics',jan],[releasePath+state.postTailPin+'.ics',april]]);
+  state.packaged=new Map([[releasePath+state.pin+'.ics',q1],[releasePath+state.postTailPin+'.ics',april]]);
   clock('2027-03-31T23:59:59Z');
-  assert.equal(await (await get()).text(),jan,'Use the pinned Q1 bytes until expiry');
+  assert.equal(await (await get()).text(),q1,'Use the pinned Q1 bytes until expiry');
   clock('2027-04-01T00:00:00Z');
   assert.equal(await (await get()).text(),april,'Use the prepackaged April edition on the same subscription');
   assert.equal(needsStephenRetirementTail(2027,realDate.parse('2027-03-31T23:59:59Z')),true);
