@@ -1,4 +1,5 @@
 import type { Locale } from './i18n';
+import { italianInstitutionalCopy } from './institutional-copy-it';
 
 export type InstitutionalPageKind='privacy'|'terms'|'faq'|'corrections';
 type Section={title:string;body:string[];items?:string[]};
@@ -31,7 +32,7 @@ const en:InstitutionalCopy={
    {question:'How are my place and tradition used?',answer:'Your approximate country helps suggest relevant observances. Your chosen tradition filters the experience. You can change both without creating an account.'},
    {question:'Is page content shown in my selected language?',answer:'The interface and reviewed editorial fields are localised. Original-language names and source titles may be retained for accuracy, and any fallback must be identified.'},
    {question:'Are the live streams hosted here?',answer:'No. Santos do Dia links to or embeds verified official Church and institutional channels. The original institution hosts and controls the broadcast.'},
-   {question:'How do calendar subscriptions work?',answer:'ICS feeds can be opened in Apple Calendar, Google Calendar, Outlook and other compatible clients. Updates are delivered through the same subscription URL.'},
+   {question:'How do calendar subscriptions work?',answer:'Subscribe using the address in the calendar guide rather than importing a one-time copy. The same address delivers updates in Apple Calendar, Google Calendar, Outlook and other compatible clients; each client chooses when to refresh. Only the reviewed Roman Catholic calendar for Portugal is currently presented as ready for subscription.'},
    {question:'Does lighting a candle publish anything?',answer:'No. A virtual candle is free and remains only in your browser on that device.'},
    {question:'How can I report an error or rights concern?',answer:'Use the Corrections page and include the exact page URL, the issue and a reliable source. Do not post private personal information.'}
   ]},
@@ -63,7 +64,7 @@ const pt:InstitutionalCopy={
    {question:'Como são usados o meu local e a tradição?',answer:'O país aproximado ajuda a sugerir celebrações relevantes. A tradição escolhida filtra a experiência. Pode alterar ambos sem criar conta.'},
    {question:'O conteúdo aparece no idioma selecionado?',answer:'A interface e os campos editoriais revistos são localizados. Nomes e títulos de fontes podem manter o idioma original por rigor; qualquer fallback deve ser identificado.'},
    {question:'As transmissões são alojadas aqui?',answer:'Não. O Santos do Dia liga ou incorpora canais oficiais verificados. A instituição de origem aloja e controla a transmissão.'},
-   {question:'Como funcionam as subscrições de calendário?',answer:'Os feeds ICS abrem no Apple Calendar, Google Calendar, Outlook e clientes compatíveis. As atualizações chegam pelo mesmo endereço de subscrição.'},
+   {question:'Como funcionam as subscrições de calendário?',answer:'Subscreva o endereço apresentado no guia de calendários, em vez de importar uma cópia pontual. As atualizações chegam pelo mesmo endereço no Apple Calendar, Google Calendar, Outlook e outros clientes compatíveis; cada aplicação decide quando atualiza. De momento, apenas o calendário católico romano de Portugal é apresentado como pronto para subscrição.'},
    {question:'Acender uma vela publica alguma coisa?',answer:'Não. A vela virtual é gratuita e permanece apenas no navegador desse dispositivo.'},
    {question:'Como comunico um erro ou problema de direitos?',answer:'Use a página Correções e indique o endereço exato, o problema e uma fonte fiável. Não publique informação pessoal privada.'}
   ]},
@@ -95,7 +96,7 @@ const es:InstitutionalCopy={
    {question:'¿Cómo se usan mi lugar y tradición?',answer:'El país aproximado ayuda a sugerir celebraciones. La tradición elegida filtra la experiencia. Ambos pueden cambiarse sin cuenta.'},
    {question:'¿El contenido aparece en el idioma elegido?',answer:'La interfaz y los campos editoriales revisados se localizan. Los nombres y títulos originales pueden conservarse por precisión; todo fallback debe identificarse.'},
    {question:'¿Los directos se alojan aquí?',answer:'No. Santos do Dia enlaza o integra canales oficiales verificados. La institución original aloja y controla la emisión.'},
-   {question:'¿Cómo funcionan las suscripciones?',answer:'Los feeds ICS funcionan con Apple Calendar, Google Calendar, Outlook y clientes compatibles, usando siempre la misma URL.'},
+   {question:'¿Cómo funcionan las suscripciones?',answer:'Suscríbase a la dirección de la guía de calendarios en lugar de importar una copia puntual. Las actualizaciones llegan por la misma dirección en Apple Calendar, Google Calendar, Outlook y otros clientes compatibles; cada aplicación decide cuándo actualizar. Actualmente solo el calendario católico romano de Portugal se presenta como listo para suscripción.'},
    {question:'¿Encender una vela publica algo?',answer:'No. La vela virtual es gratuita y permanece solo en el navegador de ese dispositivo.'},
    {question:'¿Cómo comunico un error o problema de derechos?',answer:'Use Correcciones e indique la URL exacta, el problema y una fuente fiable. No publique información privada.'}
   ]},
@@ -158,6 +159,7 @@ const fallbackNotices:Record<keyof typeof partial,string>={
 };
 
 export function getInstitutionalCopy(locale:Locale):InstitutionalCopy&{fallbackNotice?:string}{
+ if(locale==='it')return italianInstitutionalCopy;
  if(locale==='pt')return pt;
  if(locale==='es')return es;
  if(locale==='fr')return fr;
