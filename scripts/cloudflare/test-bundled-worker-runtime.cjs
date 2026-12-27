@@ -53,6 +53,53 @@ async function main() {
     assert.match(discoveryText, /https:\/\/www\.santosdodia\.com\/calendar\/subscribe/);
     const directAsset = path.join(openNextDirectory, 'assets', 'llms.txt');
     if (fs.existsSync(directAsset)) assert.equal(fs.readFileSync(directAsset, 'utf8'), discoveryText, 'Direct static asset shadows crawler discovery');
+    const manifest=JSON.parse(fs.readFileSync(path.join(root,'.next','prerender-manifest.json'),'utf8'));
+    const localized=Object.keys(manifest.routes).filter(p=>/^\/(en|es|pt|it)\/(faq|calendar\/subscribe|guides(?:\/[a-z0-9-]+)?)$/.test(p));
+    assert.ok(localized.length>=36,'Missing localized SEO assets');
+    const sitemap=await miniflare.dispatchFetch('http://localhost/sitemap.xml');
+    assert.equal(sitemap.status,200);const xml=await sitemap.text();
+    const chromePart=(html,name)=>{const a=html.indexOf(`<!--SDD_CHROME_${name}_START-->`),b=html.indexOf(`<!--SDD_CHROME_${name}_END-->`);assert.ok(a>=0&&b>a,`Missing shared chrome ${name}`);return html.slice(a,b);};
+    const sharedCss=await miniflare.dispatchFetch('http://localhost/sdd-site-chrome.css');
+    assert.equal(sharedCss.status,200);assert.match(await sharedCss.text(),/\.site-header\{/);
+    const staticScript=await miniflare.dispatchFetch('http://localhost/sdd-static-chrome.js');assert.equal(staticScript.status,200);
+    const chromeByLocale=new Map();
+    for(const p of localized){
+      const locale=p.split('/')[1];
+      const response=await miniflare.dispatchFetch(`http://localhost${p}`,{headers:{'accept-language':'fr','cookie':'sdd-locale=fr'}});
+      assert.equal(response.status,200,`${p}: public localized route`);
+      assert.match(response.headers.get('content-type')||'',/text\/html/);
+      const html=await response.text();
+      assert.ok(html.includes(`<html lang="${locale}">`));
+      assert.ok(html.includes(`<link rel="canonical" href="https://www.santosdodia.com${p}">`));
+      assert.ok(html.includes('application/ld+json'));
+      assert.ok(html.includes('href="/sdd-site-chrome.css"'));
+      const chrome={header:chromePart(html,'HEADER'),footer:chromePart(html,'FOOTER')};
+      if(chromeByLocale.has(locale)) assert.deepEqual(chrome,chromeByLocale.get(locale),'Localized pages must have identical header/footer for a language');
+      else chromeByLocale.set(locale,chrome);
+      assert.ok(xml.includes(`<loc>https://www.santosdodia.com${p}</loc>`),`${p}: sitemap`);
+      assert.ok(discoveryText.includes(`https://www.santosdodia.com${p}`),`${p}: llms`);
+      const asset=path.join(openNextDirectory,'assets',p.slice(1)+'.html');
+      assert.equal(fs.readFileSync(asset,'utf8'),html,'Localized asset must match served HTML');
+    }
+    const hrefs=(html,selector)=>{const a=html.indexOf(`class="${selector}"`);assert.ok(a>=0,`Missing ${selector}`);const tag=selector==='footer-links'||selector==='footer-legal-links'?'div':'nav';const b=html.indexOf(`</${tag}>`,a);return [...html.slice(a,b).matchAll(/href="([^"]+)"/g)].map(m=>m[1]).filter(x=>!x.includes('privacy#advertising-privacy-title'));};
+    const dynamicPage=await worker.fetch('http://localhost/',{headers:{'accept-language':'pt-PT','cookie':'sdd-locale=pt'}});
+    assert.equal(dynamicPage.status,200);const dynamicHtml=await dynamicPage.text(), staticPt=chromeByLocale.get('pt');
+    for(const cls of ['main-nav','mobile-product-nav','footer-links','footer-legal-links']){
+      const staticPart=cls==='main-nav'?staticPt.header:staticPt.footer;
+      assert.deepEqual(hrefs(dynamicHtml,cls),hrefs(staticPart,cls),`${cls}: dynamic and static navigation differ`);
+    }
+    // The pinned editorial release may contain one or more exact approved static biographies.
+    for(const dir of ['pt/santo','en/saint','es/santo','it/santo']){
+      const directory=path.join(openNextDirectory,'assets',dir);if(!fs.existsSync(directory))continue;
+      for(const name of fs.readdirSync(directory).filter(n=>n.endsWith('.html'))){
+        const body=fs.readFileSync(path.join(directory,name),'utf8'),locale=dir.split('/')[0];
+        assert.deepEqual({header:chromePart(body,'HEADER'),footer:chromePart(body,'FOOTER')},chromeByLocale.get(locale),'Approved biography shell must match localized pages');
+      }
+    }
+    const invalid=await miniflare.dispatchFetch('http://localhost/fr/faq');
+    assert.equal(invalid.status,404,'Unlaunched locale must not be indexable');
+    console.log('International SEO routes:',localized.length,'all HTTP 200, canonical, locale, sitemap, llms, static asset.');
+
   } finally {
     await miniflare.dispose();
   }

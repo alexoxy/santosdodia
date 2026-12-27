@@ -83,7 +83,7 @@ export function readApproval(bytes,expected,purpose='production') {
   }
   return a;
 }
-const css='body{margin:0;background:#faf8f3;color:#202b3b;font:17px/1.65 system-ui,sans-serif}main,header{max-width:760px;margin:auto;padding:1.5rem}header{font-weight:700}h1{font-size:clamp(2rem,6vw,3rem);line-height:1.16;font-family:Georgia,serif}h2{font-size:1.2rem}a{color:#193d71}a:focus-visible{outline:3px solid #193d71;outline-offset:3px}.action{display:inline-block;background:#193d71;color:white;padding:.75rem 1rem;border-radius:.35rem;text-decoration:none}.source{overflow-wrap:anywhere}footer{margin-top:2rem;color:#425466}';
+const css='.sdd-static-content{max-width:760px;margin:auto;padding:1.5rem;font:17px/1.65 var(--sans)}.sdd-static-content h1{font-size:clamp(2rem,6vw,3rem);line-height:1.16;font-family:var(--serif)}.sdd-static-content h2{font-size:1.2rem}.sdd-static-content a{color:var(--navy-700);text-decoration:underline}.sdd-static-content .action{display:inline-block;background:var(--navy-800);color:white;padding:.75rem 1rem;border-radius:.35rem;text-decoration:none}.sdd-static-content .source{overflow-wrap:anywhere}.sdd-static-content .byline{margin-top:2rem;color:var(--muted)}';
 const htmlLink=(url,label)=>'<a href="'+quote(url)+'">'+quote(label)+'</a>';
 function validateEditorialDepth(d,e){
   const words=[...new Intl.Segmenter(e.locale,{granularity:'word'}).segment(d.paragraphs.join(' '))].filter(x=>x.isWordLike).length;
@@ -97,11 +97,16 @@ function render(d,e,preview,alternates,version){
   const subscribe='/calendar/subscribe?'+query.toString();
   const links=alternates.map(a=>'<link rel="alternate" hreflang="'+quote(a.locale)+'" href="'+origin+routeFor(a)+'">').join('');
   const nav=alternates.length>1?'<nav aria-label="Languages">'+alternates.map(a=>'<a lang="'+quote(a.locale)+'" hreflang="'+quote(a.locale)+'" href="'+routeFor(a)+'">'+quote(a.locale)+'</a> ').join('')+'</nav>':'';
+  const canonical=origin+routeFor(e);
+  const summary=d.paragraphs[0].replace(/\*+/g,'');
+  const description=summary.length<=158?summary:summary.slice(0,157).replace(/\s+\S*$/u,'')+'…';
+  const structured=JSON.stringify({'@context':'https://schema.org','@type':'Article','@id':canonical,url:canonical,headline:d.title,description,inLanguage:e.locale,author:{'@type':'Organization',name:'Santos do Dia',url:origin},publisher:{'@type':'Organization',name:'Santos do Dia',url:origin},citation:d.sources.map(source=>source.url)}).replaceAll('&','\\u0026').replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('\u2028','\\u2028').replaceAll('\u2029','\\u2029');
   return ['<!doctype html><html lang="'+quote(e.locale)+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
-    '<title>'+quote(d.title)+' | Santos do Dia</title>','<link rel="canonical" href="'+origin+routeFor(e)+'">',links,preview?'<meta name="robots" content="noindex,nofollow">':'',
-    '<style>'+css+'</style></head><body>','<header><a href="/">Santos do Dia</a></header><main>',nav,'<article><h1>'+quote(d.title)+'</h1>',...d.paragraphs.map(p=>'<p>'+format(p)+'</p>'),
+    '<title>'+quote(d.title)+' | Santos do Dia</title>','<link rel="canonical" href="'+origin+routeFor(e)+'">',links,preview?'<meta name="robots" content="noindex,nofollow">':'<meta name="robots" content="index,follow">',
+    '<meta name="description" content="'+quote(description)+'">','<meta property="og:type" content="article">','<meta property="og:title" content="'+quote(d.title)+'">','<meta property="og:description" content="'+quote(description)+'">','<meta property="og:url" content="'+canonical+'">','<meta property="og:site_name" content="Santos do Dia">','<meta name="twitter:card" content="summary">','<link rel="icon" href="/favicon.ico">','<script type="application/ld+json">'+structured+'</script>',
+    '<link rel="stylesheet" href="/sdd-site-chrome.css"><script src="/sdd-static-chrome.js" defer></script><style>'+css+'</style></head><body><div class="site-shell">','<!--SDD_CHROME_HEADER_START--><header class="site-header"><a href="/">Santos do Dia</a></header><!--SDD_CHROME_HEADER_END--><main class="site-main" id="main-content" tabindex="-1"><div class="site-monetized-grid"><div class="site-content-frame">',nav,'<article class="sdd-static-content"><h1>'+quote(d.title)+'</h1>',...d.paragraphs.map(p=>'<p>'+format(p)+'</p>'),
     '<h2>'+quote(l.sources)+'</h2><ul class="source">',...d.sources.map(s=>'<li>'+htmlLink(s.url,s.label)+(s.note?': '+quote(s.note):'')+'</li>'),
-    '</ul><p><a class="action" href="'+quote(subscribe)+'">'+quote(version===1?'Subscrever calendário católico português':l.subscribe)+'</a></p><p>'+htmlLink('/calendar',l.all)+'</p><footer>'+quote(l.byline)+'</footer></article></main></body></html>\n'].join('\n');
+    '</ul><p><a class="action" href="'+quote(subscribe)+'">'+quote(version===1?'Subscrever calendário católico português':l.subscribe)+'</a></p><p>'+htmlLink('/calendar',l.all)+'</p><p class="byline">'+quote(l.byline)+'</p></article></div></div></main><!--SDD_CHROME_FOOTER_START--><footer class="site-footer">Santos do Dia</footer><!--SDD_CHROME_FOOTER_END--></div></body></html>\n'].join('\n');
 }
 export async function compileEdition({approvalBytes,approvalDigest,purpose='production',fetchRevision}) {
   const a=readApproval(approvalBytes,approvalDigest,purpose);

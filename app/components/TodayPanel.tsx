@@ -1,5 +1,6 @@
 "use client";
 import { romanRankLabel } from "../../lib/litcal-localization";
+import Link from "next/link";
 import { approvedStaticProfileHref } from "../../lib/static-editorial-profile";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -269,9 +270,9 @@ export default function TodayPanel({ initialToday }: { initialToday: PublicToday
         )}
 
         <div className="today-actions">
-          <a className="btn btn-primary" href="/calendar">
+          <Link prefetch={false} className="btn btn-primary" href="/calendar">
             {copy.viewCalendar}
-          </a>
+          </Link>
           {calendarCountry && isPublicCalendarSubscriptionReady(church, calendarCountry) ? (
             <a className="btn btn-secondary" href={`/calendar/subscribe?tradition=${encodeURIComponent(church)}&country=${encodeURIComponent(calendarCountry)}`}>
               {getFeatureCopy(locale).subscribe}

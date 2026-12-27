@@ -3,10 +3,7 @@
 import { ADSENSE_CODE_ENABLED } from '../../lib/adsense';
 import { useLanguage } from './LanguageProvider';
 
-const labels = {
-  en: 'Privacy and cookie settings', es: 'Privacidad y cookies', pt: 'Privacidade e cookies', it: 'Privacy e cookie', fr: 'Confidentialité et cookies',
-  de: 'Datenschutz und Cookies', pl: 'Prywatność i pliki cookie', ru: 'Конфиденциальность и cookie', fil: 'Privacy at cookies', sw: 'Faragha na vidakuzi',
-} as const;
+import { privacyChoiceLabels as labels } from '../../lib/site-navigation';
 
 type GoogleFc = { callbackQueue: Array<() => void>; showRevocationMessage?: () => void };
 declare global { interface Window { googlefc?: GoogleFc } }

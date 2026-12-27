@@ -6,7 +6,8 @@ import { createApprovedArchiveReader,readArchivePin } from './approved-archive.m
 import { finalizeRelease,publicBuildEnvironment,verifyReleaseForDeployment } from './release-package.mjs';
 import { refreshDropboxAccessToken } from '../dropbox/oauth.mjs';
 import {readRecoveryPin,readApprovedRecoveryArchive,installRecoveryAssets} from './calendar-recovery-archive.mjs';
-import { materializeCrawlerDiscovery } from '../cloudflare/materialize-crawler-discovery.mjs';
+import { materializeCrawlerDiscovery, materializeInternationalDiscovery } from '../cloudflare/materialize-crawler-discovery.mjs';
+import { applySharedStaticChrome } from './shared-static-chrome.mjs';
 const command=process.argv[2];
 const buildRoot=resolve('.open-next');
 const approvalBytes=Buffer.from(process.env.SDD_EDITORIAL_APPROVAL_JSON??'');
@@ -34,6 +35,8 @@ if(command==='build'){
   openNext('build',publicBuildEnvironment(process.env,edition.index,"production",recovery.index));
   await installRecoveryAssets(resolve(buildRoot,'assets'),recovery);
   await materializeCrawlerDiscovery();
+  await materializeInternationalDiscovery();
+  await applySharedStaticChrome(edition);
   const result=await finalizeRelease({buildRoot,edition,archivePinDigest,continuityDigest,calendarRecoveryPinDigest});
   console.log('Approved static edition ready:',result.edition,'assets',Object.keys(result.assetHashes).length);
 }else if(command==='deploy'||command==='upload'){

@@ -74,7 +74,11 @@ expect(annualDatePage.includes('robots: { index: Boolean(editorial), follow: tru
 expect(rootLayout.includes("encodingFormat: 'text/calendar', contentUrl: `${SITE_ORIGIN}/api/ical/all`"), 'Dataset structured data must advertise the actual ICS feed as its text/calendar distribution');
 expect(!rootLayout.includes("encodingFormat: 'text/calendar', contentUrl: `${SITE_ORIGIN}/calendar`"), 'Dataset structured data must not mislabel the HTML calendar page as a text/calendar download');
 expect(rollingIcsRoute.includes('"Content-Type":"text/calendar; charset=utf-8"'), 'The structured-data ICS distribution target must continue to emit text/calendar');
-expect(sitemap.includes('EDITORIAL_GUIDES.map'), 'Reviewed editorial guides must remain represented in the sitemap');
+const intlRegistry = text('lib/international-seo.ts');
+expect(intlRegistry.includes('EDITORIAL_GUIDES.map') && sitemap.includes('SEO_PATHS.flatMap') && sitemap.includes('SEO_LOCALES.map') && sitemap.includes('localizedAlternates(path)'), 'Reviewed editorial guides must appear at each launched language URL with reciprocal alternates');
+expect(intlRegistry.includes("'/faq', '/guides', '/calendar/subscribe'") && !intlRegistry.includes("'/calendar',"), 'Localized discovery must list substantive guides, not unreviewed utility variants');
+const localizedSmoke=text('scripts/cloudflare/test-bundled-worker-runtime.cjs');
+expect(localizedSmoke.includes('localized.length>=36') && localizedSmoke.includes('sitemap') && localizedSmoke.includes('Localized asset must match served HTML'), 'Actual localized HTML, sitemap and static asset publication must be protected by the release smoke test');
 expect(sitemap.includes('path: "/about"') && sitemap.includes('path: "/copyright"') && sitemap.includes('path: "/corrections"'), 'Transparency and canonical provenance pages must remain discoverable');
 expect(!sitemap.includes('path: "/sources"') && !sitemap.includes('path: "/developers"'), 'Redirect aliases must not consume sitemap entries');
 expect(sourcesAlias.includes("permanentRedirect('/copyright')"), 'Legacy /sources alias must permanently consolidate on /copyright');

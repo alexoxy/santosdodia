@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
@@ -63,7 +64,7 @@ export default function ProgressiveVaticanLive() {
       </div>
       <div className="button-row">
         <button className="btn btn-secondary" type="button" onClick={() => setReady(true)}>{copy.openLive}</button>
-        <a className="text-link" href="/live">{vatican.otherLives} →</a>
+        <Link prefetch={false} className="text-link" href="/live">{vatican.otherLives} →</Link>
       </div>
     </section>}
   </div>;
