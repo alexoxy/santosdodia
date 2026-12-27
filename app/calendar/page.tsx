@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CALENDAR_REGION_COOKIE, parseCalendarRegion } from "../../lib/calendar-preferences";
 import { cookies, headers } from "next/headers";
 import { parseTradition } from "../../data/observances";
+import CalendarSubscriptionContext from "../components/CalendarSubscriptionContext";
 import CalendarProductNav from "../components/CalendarProductNav";
 import CalendarExplorerProgressive from "../components/CalendarExplorerProgressive";
 import TraditionFeeds from "../components/TraditionFeeds";
@@ -96,6 +97,7 @@ export default async function CalendarPage() {
               ☼
             </div>
           </section>
+          <CalendarSubscriptionContext selection={{church:tradition ?? "all",country:region,category:"all",locale}} locale={locale} action/>
           <section className="calendar-card" aria-label={copy.calendarTitle}>
             <div className="calendar-toolbar">
               <h2>{monthTitle}</h2>

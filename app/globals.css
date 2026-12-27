@@ -13,3 +13,25 @@
 .personal-calendar-api summary{cursor:pointer;font-weight:700}
 @media(max-width:960px){.personal-calendar-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.personal-calendar-filters{grid-template-columns:1fr}}
+
+/* The subscription scope belongs beside the filters, not in the footer. */
+.personal-calendar-hero.page-hero{min-height:0;padding:clamp(16px,3vw,30px)}
+.personal-calendar-hero h1{margin-top:8px}
+.calendar-selection-context{display:grid;gap:12px;padding:clamp(16px,3vw,24px);border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+.calendar-selection-context h2{margin:0;font-family:var(--serif);font-size:clamp(1.3rem,2vw,1.65rem)}
+.calendar-selection-context p{margin:0;color:var(--muted);font-size:.92rem}
+.calendar-selection-context .calendar-selection-status{font-weight:700;color:var(--ink);margin-top:4px}
+.calendar-selection-context dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0}
+.calendar-selection-context dt{font-size:.8rem;color:var(--muted)}
+.calendar-selection-context dd{margin:4px 0 0;font-weight:600;overflow-wrap:anywhere}
+.calendar-selection-context .btn{justify-self:start}
+.personal-calendar-subscription>h2{margin-top:0}
+@media(max-width:680px){.calendar-selection-context dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){
+  .page-hero.compact-hero.personal-calendar-hero{display:flex;min-height:0;padding:16px}
+  .personal-calendar-hero h1{font-size:clamp(1.7rem,7vw,2.4rem);margin-bottom:8px}
+  .personal-calendar-hero p{font-size:.9rem}
+  .filter-panel.personal-calendar-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .personal-calendar-filters .filter-group:last-of-type{grid-column:auto}
+  .personal-calendar-filters select{padding-inline:10px 24px}
+}

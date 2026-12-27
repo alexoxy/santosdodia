@@ -6,10 +6,10 @@ import type { Locale } from '../../lib/i18n';
 import { useLanguage } from './LanguageProvider';
 
 const labels: Partial<Record<Locale,{label:string;browse:string;calculator:string;sync:string;api:string}>> = {
-  en:{label:'Liturgical calendar',browse:'Explore',calculator:'Calculator',sync:'Sync',api:'API'},
-  pt:{label:'Calendário litúrgico',browse:'Explorar',calculator:'Calculadora',sync:'Sincronizar',api:'API'},
-  es:{label:'Calendario litúrgico',browse:'Explorar',calculator:'Calculadora',sync:'Sincronizar',api:'API'},
-  it:{label:'Calendario liturgico',browse:'Esplora',calculator:'Calcolatore',sync:'Sincronizza',api:'API'},
+  en:{label:'Liturgical calendar',browse:'Explore',calculator:'Calculator',sync:'Subscribe',api:'API'},
+  pt:{label:'Calendário litúrgico',browse:'Explorar',calculator:'Calculadora',sync:'Subscrever',api:'API'},
+  es:{label:'Calendario litúrgico',browse:'Explorar',calculator:'Calculadora',sync:'Suscribirse',api:'API'},
+  it:{label:'Calendario liturgico',browse:'Esplora',calculator:'Calcolatore',sync:'Abbonati',api:'API'},
 };
 
 export default function CalendarProductNav(){
