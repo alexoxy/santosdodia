@@ -97,7 +97,7 @@ export default function CalendarSyncCenter(){
   }
 
   return <div className="page-stack">
-    <section className="page-hero compact-hero personal-calendar-hero">
+    <section className="personal-calendar-hero">
       <div><span className="eyebrow">{text.eyebrow}</span><h1>{text.title}</h1><p>{text.intro}</p></div>
     </section>
 
@@ -108,10 +108,10 @@ export default function CalendarSyncCenter(){
       <div className="filter-group"><label htmlFor="sync-language">{text.language}</label><select id="sync-language" value={feedLocale} onChange={event=>setChosenLocale(event.target.value as Locale)}>{READY_PUBLIC_LOCALES.map(value=><option key={value} value={value}>{new Intl.DisplayNames([value],{type:'language'}).of(value)}</option>)}</select></div>
     </section>
 
-    {initialized && <CalendarSubscriptionContext selection={selection} locale={locale}/>}
-    {subscriptionReady ? <section className="institutional-card personal-calendar-subscription">
+    {subscriptionReady ? <section className="personal-calendar-subscription">
+      <CalendarSubscriptionContext selection={selection} locale={locale}><AddToCalendar subscriptionOnly feedPath={feedPath} title={text.calendarName}/></CalendarSubscriptionContext>
+      <div className="institutional-card calendar-subscription-details">
       <h2>{text.liveTitle}</h2>
-      <AddToCalendar subscriptionOnly feedPath={feedPath} title={text.calendarName}/>
       <p>{text.liveBody}</p>
       <div className="filter-group"><label htmlFor="sync-address">{text.subscriptionUrl}</label><input ref={addressRef} id="sync-address" value={subscriptionUrl} readOnly onFocus={event=>event.target.select()}/></div>
       <div className="button-row"><button className="btn btn-primary" type="button" onClick={()=>copyValue('subscription',subscriptionUrl)}>{copied==='subscription'?text.copied:text.copy}</button></div>
@@ -119,7 +119,8 @@ export default function CalendarSyncCenter(){
       <p>{text.instructions}</p><small>{text.refreshNote}</small>
       <CalendarMonthPreview key={apiPath} apiPath={apiPath} locale={feedLocale} text={text} year={year} years={rollingYears} onYear={setYear} month={month} onMonth={setMonth}/>
       <details className="personal-calendar-api"><summary>{text.machineTitle}</summary><p>{text.machineBody}</p><p><strong>{text.apiUrl}</strong></p><p className="machine-url"><code>{apiUrl}</code></p><div className="button-row"><a className="btn btn-secondary" href={apiPath} target="_blank" rel="noreferrer">{text.openJson}</a><a className="btn btn-secondary" href="/calendar/api">{text.openApi}</a><button className="btn btn-tertiary" type="button" onClick={()=>copyValue('api',apiUrl)}>{copied==='api'?text.copied:text.copy}</button></div></details>
-    </section> : null}
+      </div>
+    </section> : initialized ? <CalendarSubscriptionContext selection={selection} locale={locale}/> : null}
   </div>;
 }
 

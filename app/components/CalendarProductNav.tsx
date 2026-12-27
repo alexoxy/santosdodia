@@ -22,7 +22,7 @@ export default function CalendarProductNav(){
     {href:'/calendar/subscribe',label:copy.sync,active:pathname.startsWith('/calendar/subscribe')},
     {href:'/calendar/api',label:copy.api,active:pathname.startsWith('/calendar/api')},
   ];
-  return <nav className="button-row" aria-label={copy.label} style={{justifyContent:'flex-start'}}>
+  return <nav className="button-row calendar-product-nav" aria-label={copy.label} style={{justifyContent:'flex-start'}}>
     {items.map(item=><Link className={`btn ${item.active?'btn-primary':'btn-secondary'}`} href={item.href} key={item.href}>{item.label}</Link>)}
   </nav>;
 }
