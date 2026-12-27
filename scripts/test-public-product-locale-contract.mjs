@@ -91,7 +91,12 @@ assert.doesNotMatch(chrome,/SUPPORTED_LOCALES\.map/,'Incomplete locales must not
 
 const institutionalPage=source('app/components/InstitutionalPage.tsx');
 const italianInstitutional=source('lib/institutional-copy-it.ts');
-assert.match(institutionalPage,/locale==='it'\?italianInstitutionalCopy/);
+assert.match(institutionalPage,/getInstitutionalCopy\(locale\)/);
+assert.match(source('lib/institutional-copy.ts'),/if\(locale==='it'\)return italianInstitutionalCopy/);
+for(const kind of ['privacy','terms','faq','corrections']){const route=source(`app/${kind}/page.tsx`);assert.match(route,/getInstitutionalCopy\(await requestPublicLocale\(\)\)/);assert.match(route,/alternates:\{canonical:/);}
+assert.match(institutionalPage,/document.title=/);
+assert.match(institutionalPage,/href="\/calendar\/subscribe"/);
+assert.doesNotMatch(source('app/advertising/page.tsx'),/may also manage Auto ads|pode também gerir Auto Ads|también puede gestionar Auto ads|può anche gestire Auto ads/);
 for(const phrase of ['Termini di utilizzo','Domande frequenti','Correzioni e richieste relative ai diritti','Tutto il contenuto appare nella lingua selezionata?'])assert.ok(italianInstitutional.includes(phrase),`Missing Italian institutional product copy: ${phrase}`);
 
 const localeCoverage=source('lib/locale-coverage.ts');

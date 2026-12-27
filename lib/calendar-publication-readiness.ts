@@ -21,7 +21,7 @@ export const PLANNED_CALENDAR_TRADITIONS = [
 
 // Increment when the public calendar projection changes. Client requests include
 // this value so a deployment cannot remain pinned to an older edge-cached payload.
-export const PUBLIC_CALENDAR_RUNTIME_VERSION = 'roman-portugal-v1';
+export const PUBLIC_CALENDAR_RUNTIME_VERSION = 'tradition-scope-v2';
 
 export function isPublicCalendarSubscriptionReady(tradition: string, country: string): boolean {
   return PUBLIC_CALENDAR_CONTEXTS.some(

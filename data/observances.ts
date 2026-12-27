@@ -1,5 +1,7 @@
 import type { Locale, LocalizedText, UiCopy } from '../lib/i18n';
 import { localize } from '../lib/i18n';
+import { resolveDateRule } from '../lib/knowledge/calendar-engine';
+import type { FixedDateRule } from '../lib/knowledge/model';
 
 export const TRADITIONS = [
   'roman-catholic','greek-orthodox','eastern-orthodox','anglican',
@@ -27,6 +29,7 @@ export type ObservanceDefinition={
  id:string;month:number;day:number;traditions:Tradition[];category:Category;calendarSystem:CalendarSystem;
  names:LocalizedText;summaries?:Partial<Record<Locale,string>>;patronages?:string[];countries?:string[];
  summarySourceIds?:string[];summaryTranslationStatus?:'editorial'|'assisted'|'source';
+ nativeFixedDate?:FixedDateRule;
  sourceIds:string[];translationStatus:'editorial'|'assisted'|'official-name'|'source';
  validationStatus:ValidationStatus;lastVerified?:string;externalId?:string
 };
@@ -70,7 +73,7 @@ const EDITORIAL_REVIEWS:Record<string,EditorialReview>={
  epiphany:{summaries:{en:'Western Christian feast of the Epiphany of the Lord, observed on 6 January.',pt:'Festa cristã ocidental da Epifania do Senhor, celebrada a 6 de janeiro.'},sourceIds:['vatican-ddw','litcal-api','cofe-calendar'],lastVerified:VERIFIED_AT},
  'nativity-julian':{summaries:{en:'Nativity of Christ observance kept on 7 January by the listed Julian-calendar traditions.',pt:'Celebração da Natividade de Cristo a 7 de janeiro nas tradições indicadas que seguem o calendário juliano.'},sourceIds:['oca-lives','suscopts-synaxarium','ethiopian-church'],lastVerified:VERIFIED_AT},
  'theophany-coptic-ethiopian':{summaries:{en:'Coptic and Ethiopian celebration of the Theophany, including Timkat, listed on 19 January.',pt:'Celebração copta e etíope da Teofania, incluindo o Timkat, indicada a 19 de janeiro.'},sourceIds:['suscopts-synaxarium','ethiopian-church'],lastVerified:VERIFIED_AT},
- 'anthony-great':{summaries:{en:'Commemoration of Saint Anthony the Great across the listed Catholic, Byzantine and Coptic calendars on 17 January.',pt:'Comemoração de Santo Antão nos calendários católico, bizantino e copta indicados, a 17 de janeiro.'},sourceIds:['litcal-api','oca-lives','suscopts-synaxarium'],lastVerified:VERIFIED_AT},
+ 'anthony-great':{summaries:{en:'Commemoration of Saint Anthony the Great across the listed Catholic and Byzantine calendars on 17 January.',pt:'Comemoração de Santo Antão nos calendários católico e bizantino indicados, a 17 de janeiro.'},sourceIds:['litcal-api','oca-lives'],lastVerified:VERIFIED_AT},
  'conversion-paul':{summaries:{en:'Catholic and Anglican feast of the Conversion of Saint Paul the Apostle on 25 January.',pt:'Festa católica e anglicana da Conversão de São Paulo Apóstolo a 25 de janeiro.'},sourceIds:['litcal-api','cofe-calendar'],lastVerified:VERIFIED_AT},
  'presentation-lord':{summaries:{en:'Feast of the Presentation of the Lord, observed on 2 February in Western and Byzantine calendars.',pt:'Festa da Apresentação do Senhor, celebrada a 2 de fevereiro nos calendários ocidentais e bizantinos.'},sourceIds:['litcal-api','goarch-planner','cofe-calendar'],lastVerified:VERIFIED_AT},
  'presentation-armenia':{summaries:{en:'Armenian Apostolic celebration of the Presentation of the Lord, Tearnndarach, on 14 February.',pt:'Celebração apostólica arménia da Apresentação do Senhor, Tearnndarach, a 14 de fevereiro.'},sourceIds:['armenian-mother-see'],lastVerified:VERIFIED_AT},
@@ -78,15 +81,15 @@ const EDITORIAL_REVIEWS:Record<string,EditorialReview>={
  joseph:{summaries:{en:'Catholic and Anglican commemoration of Saint Joseph, spouse of the Blessed Virgin Mary, on 19 March.',pt:'Comemoração católica e anglicana de São José, esposo da Virgem Maria, a 19 de março.'},sourceIds:['litcal-api','cofe-calendar'],lastVerified:VERIFIED_AT},
  annunciation:{summaries:{en:'Feast of the Annunciation of the Lord, observed on 25 March in Western and Byzantine calendars.',pt:'Festa da Anunciação do Senhor, celebrada a 25 de março nos calendários ocidentais e bizantinos.'},sourceIds:['litcal-api','goarch-planner','cofe-calendar'],lastVerified:VERIFIED_AT},
  'annunciation-armenia':{summaries:{en:'Armenian Apostolic feast of the Annunciation to the Holy Mother of God on 7 April.',pt:'Festa apostólica arménia da Anunciação à Santa Mãe de Deus a 7 de abril.'},sourceIds:['armenian-mother-see'],lastVerified:VERIFIED_AT},
- george:{summaries:{en:'Commemoration of Saint George the Great Martyr on 23 April across the listed Christian traditions.',pt:'Comemoração de São Jorge, grande mártir, a 23 de abril nas tradições cristãs indicadas.'},sourceIds:['litcal-api','oca-lives','cofe-calendar','suscopts-synaxarium'],lastVerified:VERIFIED_AT},
- 'mark-evangelist':{summaries:{en:'Commemoration of Saint Mark the Evangelist on 25 April across the listed Christian traditions.',pt:'Comemoração de São Marcos Evangelista a 25 de abril nas tradições cristãs indicadas.'},sourceIds:['litcal-api','oca-lives','cofe-calendar','suscopts-synaxarium'],lastVerified:VERIFIED_AT},
+ george:{summaries:{en:'Commemoration of Saint George the Great Martyr on 23 April across the listed Christian traditions.',pt:'Comemoração de São Jorge, grande mártir, a 23 de abril nas tradições cristãs indicadas.'},sourceIds:['litcal-api','oca-lives','cofe-calendar'],lastVerified:VERIFIED_AT},
+ 'mark-evangelist':{summaries:{en:'Commemoration of Saint Mark the Evangelist on 25 April across the listed Christian traditions.',pt:'Comemoração de São Marcos Evangelista a 25 de abril nas tradições cristãs indicadas.'},sourceIds:['litcal-api','oca-lives','cofe-calendar'],lastVerified:VERIFIED_AT},
  'julian-norwich':{summaries:{en:'Anglican commemoration of Julian of Norwich as a spiritual writer on 8 May.',pt:'Comemoração anglicana de Juliana de Norwich como escritora espiritual a 8 de maio.'},sourceIds:['cofe-lesser'],lastVerified:VERIFIED_AT},
  fatima:{summaries:{en:'Roman Catholic observance of Our Lady of Fátima on 13 May.',pt:'Celebração católica romana de Nossa Senhora de Fátima a 13 de maio.'},sourceIds:['litcal-api','fatima-shrine'],lastVerified:VERIFIED_AT},
  'constantine-helena':{summaries:{en:'Byzantine commemoration of Saints Constantine and Helen, Equal-to-the-Apostles, on 21 May.',pt:'Comemoração bizantina dos Santos Constantino e Helena, iguais aos Apóstolos, a 21 de maio.'},sourceIds:['oca-lives','goarch-planner'],lastVerified:VERIFIED_AT},
  'entry-egypt':{summaries:{en:'Coptic feast of the Entry of the Lord Christ into Egypt, listed on 1 June.',pt:'Festa copta da Entrada do Senhor Jesus Cristo no Egito, indicada a 1 de junho.'},sourceIds:['suscopts-synaxarium','sttakla-synaxarium'],lastVerified:VERIFIED_AT},
  'anthony-lisbon':{summaries:{en:'Roman Catholic commemoration of Saint Anthony of Lisbon and Padua on 13 June, a solemnity in Lisbon.',pt:'Comemoração católica romana de Santo António de Lisboa e Pádua a 13 de junho, solenidade na cidade de Lisboa.'},sourceIds:['litcal-api','lisbon-patriarchate'],lastVerified:VERIFIED_AT},
  'nativity-john-baptist':{summaries:{en:'Feast of the Nativity of Saint John the Baptist on 24 June in Western and Byzantine calendars.',pt:'Festa da Natividade de São João Batista a 24 de junho nos calendários ocidentais e bizantinos.'},sourceIds:['litcal-api','oca-lives','cofe-calendar'],lastVerified:VERIFIED_AT},
- 'peter-paul':{summaries:{en:'Feast of Saints Peter and Paul, Apostles, on 29 June across the listed Christian traditions.',pt:'Festa de São Pedro e São Paulo, apóstolos, a 29 de junho nas tradições cristãs indicadas.'},sourceIds:['litcal-api','goarch-planner','cofe-calendar','suscopts-synaxarium'],lastVerified:VERIFIED_AT},
+ 'peter-paul':{summaries:{en:'Feast of Saints Peter and Paul, Apostles, on 29 June across the listed Christian traditions.',pt:'Festa de São Pedro e São Paulo, apóstolos, a 29 de junho nas tradições cristãs indicadas.'},sourceIds:['litcal-api','goarch-planner','cofe-calendar'],lastVerified:VERIFIED_AT},
  'apostles-feast-coptic':{summaries:{en:'Coptic Feast of the Apostles, listed on 12 July.',pt:'Festa copta dos Apóstolos, indicada a 12 de julho.'},sourceIds:['suscopts-synaxarium','sttakla-synaxarium'],lastVerified:VERIFIED_AT},
  'our-lady-carmel':{summaries:{en:'Roman Catholic observance of Our Lady of Mount Carmel on 16 July.',pt:'Celebração católica romana de Nossa Senhora do Carmo a 16 de julho.'},sourceIds:['litcal-api','carmelite-order'],lastVerified:VERIFIED_AT},
  'prophet-elijah':{summaries:{en:'Byzantine commemoration of the Holy Prophet Elijah on 20 July.',pt:'Comemoração bizantina do Santo Profeta Elias a 20 de julho.'},sourceIds:['oca-lives','goarch-planner'],lastVerified:VERIFIED_AT},
@@ -94,7 +97,7 @@ const EDITORIAL_REVIEWS:Record<string,EditorialReview>={
  'anne-joachim':{summaries:{en:'Catholic and Anglican commemoration of Saints Anne and Joachim on 26 July.',pt:'Comemoração católica e anglicana dos Santos Ana e Joaquim a 26 de julho.'},sourceIds:['litcal-api','cofe-lesser'],lastVerified:VERIFIED_AT},
  transfiguration:{summaries:{en:'Feast of the Transfiguration of the Lord on 6 August across the listed Christian traditions.',pt:'Festa da Transfiguração do Senhor a 6 de agosto nas tradições cristãs indicadas.'},sourceIds:['litcal-api','goarch-planner','cofe-calendar','armenian-mother-see'],lastVerified:VERIFIED_AT},
  'assumption-dormition':{summaries:{en:'Catholic Assumption and Byzantine Dormition observance of the Mother of God on 15 August.',pt:'Celebração católica da Assunção e bizantina da Dormição da Mãe de Deus a 15 de agosto.'},sourceIds:['litcal-api','goarch-planner'],lastVerified:VERIFIED_AT},
- nayrouz:{summaries:{en:'Coptic observance of Nayrouz, the Coptic New Year and Feast of the Martyrs, on 11 September.',pt:'Celebração copta do Nayrouz, Ano Novo Copta e Festa dos Mártires, a 11 de setembro.'},sourceIds:['suscopts-synaxarium','sttakla-synaxarium'],lastVerified:VERIFIED_AT},
+ nayrouz:{summaries:{en:'Coptic observance of Nayrouz, the Coptic New Year and Feast of the Martyrs, on the first day of Tout.',pt:'Celebração copta do Nayrouz, Ano Novo Copta e Festa dos Mártires, no primeiro dia de Tout.'},sourceIds:['suscopts-synaxarium','sttakla-synaxarium'],lastVerified:VERIFIED_AT},
  'nativity-mary':{summaries:{en:'Feast of the Nativity of the Mother of God on 8 September in Western and Byzantine calendars.',pt:'Festa da Natividade da Mãe de Deus a 8 de setembro nos calendários ocidentais e bizantinos.'},sourceIds:['litcal-api','goarch-planner','cofe-calendar'],lastVerified:VERIFIED_AT},
  'exaltation-cross':{summaries:{en:'Feast of the Exaltation of the Holy Cross on 14 September across the listed Christian traditions.',pt:'Festa da Exaltação da Santa Cruz a 14 de setembro nas tradições cristãs indicadas.'},sourceIds:['litcal-api','goarch-planner','cofe-calendar','armenian-mother-see','ethiopian-church'],lastVerified:VERIFIED_AT},
  meskel:{summaries:{en:'Ethiopian Meskel observance is listed for 27 September but remains withheld pending independent official corroboration.',pt:'A celebração etíope de Meskel está indicada a 27 de setembro, mas permanece retida até existir confirmação oficial independente.'},sourceIds:['ethiopian-church'],lastVerified:VERIFIED_AT},
@@ -127,7 +130,7 @@ const D:ObservanceDefinition[]=[
  entry('epiphany',1,6,WEST,'feast','gregorian',{en:'Epiphany of the Lord',pt:'Epifania do Senhor',es:'Epifanía del Señor',fr:'Épiphanie du Seigneur',it:'Epifania del Signore',de:'Erscheinung des Herrn',pl:'Objawienie Pańskie'},['vatican-ddw','litcal-api','cofe-calendar'],{countries:['GLOBAL']}),
  entry('nativity-julian',1,7,[...EO,...CO,...ET],'feast','julian',{en:'Nativity of Christ — Julian calendar observance',pt:'Natal do Senhor — calendário juliano',ru:'Рождество Христово'},['oca-lives','suscopts-synaxarium','ethiopian-church'],{countries:['GLOBAL']}),
  entry('theophany-coptic-ethiopian',1,19,[...CO,...ET],'feast','coptic',{en:'Theophany / Timkat',pt:'Teofania / Timkat'},['suscopts-synaxarium','ethiopian-church'],{countries:['EG','ET','GLOBAL'],validationStatus:'cross-checked'}),
- entry('anthony-great',1,17,[...RC,...BYZ,...CO],'saint','mixed',{en:'Saint Anthony the Great',pt:'Santo Antão',es:'San Antonio Abad',ru:'Преподобный Антоний Великий'},['litcal-api','oca-lives','suscopts-synaxarium'],{countries:['GLOBAL']}),
+ entry('anthony-great',1,17,[...RC,...BYZ],'saint','mixed',{en:'Saint Anthony the Great',pt:'Santo Antão',es:'San Antonio Abad',ru:'Преподобный Антоний Великий'},['litcal-api','oca-lives'],{countries:['GLOBAL']}),
  entry('conversion-paul',1,25,[...RC,...AN],'apostle','gregorian',{en:'The Conversion of Saint Paul the Apostle',pt:'Conversão de São Paulo Apóstolo',es:'Conversión de San Pablo Apóstol'},['litcal-api','cofe-calendar'],{countries:['GLOBAL']}),
  entry('presentation-lord',2,2,[...WEST,...BYZ],'feast','mixed',{en:'Presentation of the Lord',pt:'Apresentação do Senhor',es:'Presentación del Señor',fr:'Présentation du Seigneur',it:'Presentazione del Signore',ru:'Сретение Господне'},['litcal-api','goarch-planner','cofe-calendar'],{countries:['GLOBAL']}),
  entry('presentation-armenia',2,14,AR,'feast','armenian',{en:'Presentation of the Lord — Tearnndarach',pt:'Apresentação do Senhor — Tearnndarach'},['armenian-mother-see'],{countries:['AM','GLOBAL'],validationStatus:'verified'}),
@@ -135,15 +138,15 @@ const D:ObservanceDefinition[]=[
  entry('joseph',3,19,[...RC,...AN],'saint','gregorian',{en:'Saint Joseph, Spouse of the Blessed Virgin Mary',pt:'São José, Esposo da Virgem Maria',es:'San José, esposo de la Virgen María',it:'San Giuseppe',pl:'Święty Józef, Oblubieniec Najświętszej Maryi Panny'},['litcal-api','cofe-calendar'],{countries:['GLOBAL']}),
  entry('annunciation',3,25,[...WEST,...BYZ],'marian','mixed',{en:'Annunciation of the Lord',pt:'Anunciação do Senhor',es:'Anunciación del Señor',fr:'Annonciation du Seigneur',it:'Annunciazione del Signore',ru:'Благовещение Пресвятой Богородицы'},['litcal-api','goarch-planner','cofe-calendar'],{countries:['GLOBAL']}),
  entry('annunciation-armenia',4,7,AR,'marian','armenian',{en:'Annunciation to the Holy Mother of God',pt:'Anunciação à Santa Mãe de Deus'},['armenian-mother-see'],{countries:['AM','GLOBAL'],validationStatus:'verified'}),
- entry('george',4,23,[...RC,...BYZ,...AN,...CO],'martyr','mixed',{en:'Saint George the Great Martyr',pt:'São Jorge, mártir',es:'San Jorge, mártir',ru:'Великомученик Георгий Победоносец'},['litcal-api','oca-lives','cofe-calendar','suscopts-synaxarium'],{countries:['GB','GE','GR','PT','GLOBAL']}),
- entry('mark-evangelist',4,25,[...RC,...BYZ,...AN,...CO],'apostle','mixed',{en:'Saint Mark the Evangelist',pt:'São Marcos Evangelista',es:'San Marcos Evangelista',fr:'Saint Marc évangéliste',it:'San Marco Evangelista'},['litcal-api','oca-lives','cofe-calendar','suscopts-synaxarium'],{countries:['EG','IT','GLOBAL']}),
+ entry('george',4,23,[...RC,...BYZ,...AN],'martyr','mixed',{en:'Saint George the Great Martyr',pt:'São Jorge, mártir',es:'San Jorge, mártir',ru:'Великомученик Георгий Победоносец'},['litcal-api','oca-lives','cofe-calendar'],{countries:['GB','GE','GR','PT','GLOBAL']}),
+ entry('mark-evangelist',4,25,[...RC,...BYZ,...AN],'apostle','mixed',{en:'Saint Mark the Evangelist',pt:'São Marcos Evangelista',es:'San Marcos Evangelista',fr:'Saint Marc évangéliste',it:'San Marco Evangelista'},['litcal-api','oca-lives','cofe-calendar'],{countries:['EG','IT','GLOBAL']}),
  entry('julian-norwich',5,8,AN,'saint','gregorian',{en:'Julian of Norwich, Spiritual Writer',pt:'Juliana de Norwich, escritora espiritual'},['cofe-lesser'],{countries:['GB','GLOBAL'],validationStatus:'verified'}),
  entry('fatima',5,13,RC,'marian','gregorian',{en:'Our Lady of Fátima',pt:'Nossa Senhora de Fátima',es:'Nuestra Señora de Fátima',fr:'Notre-Dame de Fátima',it:'Nostra Signora di Fátima',pl:'Matka Boża Fatimska'},['litcal-api','fatima-shrine'],{countries:['PT','GLOBAL']}),
  entry('constantine-helena',5,21,BYZ,'saint','mixed',{en:'Saints Constantine and Helen, Equal-to-the-Apostles',pt:'Santos Constantino e Helena',ru:'Равноапостольные Константин и Елена'},['oca-lives','goarch-planner'],{countries:['GR','CY','RU','GLOBAL']}),
  entry('entry-egypt',6,1,CO,'feast','coptic',{en:'Entry of the Lord Christ into Egypt',pt:'Entrada do Senhor Jesus Cristo no Egito'},['suscopts-synaxarium','sttakla-synaxarium'],{countries:['EG','GLOBAL'],validationStatus:'cross-checked'}),
  entry('anthony-lisbon',6,13,RC,'saint','gregorian',{en:'Saint Anthony of Lisbon and Padua',pt:'Santo António de Lisboa',es:'San Antonio de Padua',fr:'Saint Antoine de Padoue',it:'Sant’Antonio di Padova',de:'Heiliger Antonius von Padua',pl:'Święty Antoni z Padwy'},['litcal-api','lisbon-patriarchate'],{countries:['PT','IT','GLOBAL']}),
  entry('nativity-john-baptist',6,24,[...WEST,...BYZ],'feast','mixed',{en:'Nativity of Saint John the Baptist',pt:'Natividade de São João Batista',es:'Natividad de San Juan Bautista',ru:'Рождество Иоанна Предтечи'},['litcal-api','oca-lives','cofe-calendar'],{countries:['GLOBAL']}),
- entry('peter-paul',6,29,[...WEST,...BYZ,...CO],'apostle','mixed',{en:'Saints Peter and Paul, Apostles',pt:'São Pedro e São Paulo, apóstolos',es:'Santos Pedro y Pablo, apóstoles',ru:'Апостолы Пётр и Павел'},['litcal-api','goarch-planner','cofe-calendar','suscopts-synaxarium'],{countries:['GLOBAL']}),
+ entry('peter-paul',6,29,[...WEST,...BYZ],'apostle','mixed',{en:'Saints Peter and Paul, Apostles',pt:'São Pedro e São Paulo, apóstolos',es:'Santos Pedro y Pablo, apóstoles',ru:'Апостолы Пётр и Павел'},['litcal-api','goarch-planner','cofe-calendar'],{countries:['GLOBAL']}),
  entry('apostles-feast-coptic',7,12,CO,'apostle','coptic',{en:'Feast of the Apostles',pt:'Festa dos Apóstolos'},['suscopts-synaxarium','sttakla-synaxarium'],{countries:['EG','GLOBAL'],validationStatus:'cross-checked'}),
  entry('our-lady-carmel',7,16,RC,'marian','gregorian',{en:'Our Lady of Mount Carmel',pt:'Nossa Senhora do Carmo',es:'Nuestra Señora del Carmen',it:'Beata Vergine Maria del Monte Carmelo'},['litcal-api','carmelite-order'],{countries:['GLOBAL']}),
  entry('prophet-elijah',7,20,BYZ,'saint','mixed',{en:'Holy Prophet Elijah',pt:'Santo Profeta Elias',ru:'Пророк Илия'},['oca-lives','goarch-planner'],{countries:['GLOBAL']}),
@@ -151,7 +154,7 @@ const D:ObservanceDefinition[]=[
  entry('anne-joachim',7,26,[...RC,...AN],'saint','gregorian',{en:'Saints Anne and Joachim, Parents of the Blessed Virgin Mary',pt:'Santos Ana e Joaquim, pais da Virgem Maria'},['litcal-api','cofe-lesser'],{countries:['GLOBAL']}),
  entry('transfiguration',8,6,[...WEST,...BYZ,...AR],'feast','mixed',{en:'Transfiguration of the Lord',pt:'Transfiguração do Senhor',es:'Transfiguración del Señor',ru:'Преображение Господне'},['litcal-api','goarch-planner','cofe-calendar','armenian-mother-see'],{countries:['GLOBAL']}),
  entry('assumption-dormition',8,15,[...RC,...BYZ],'marian','mixed',{en:'Assumption / Dormition of the Mother of God',pt:'Assunção / Dormição da Mãe de Deus',es:'Asunción / Dormición de la Madre de Dios',ru:'Успение Пресвятой Богородицы'},['litcal-api','goarch-planner'],{countries:['GLOBAL']}),
- entry('nayrouz',9,11,CO,'feast','coptic',{en:'Nayrouz — Coptic New Year and Feast of the Martyrs',pt:'Nayrouz — Ano Novo Copta e Festa dos Mártires'},['suscopts-synaxarium','sttakla-synaxarium'],{countries:['EG','GLOBAL'],validationStatus:'cross-checked'}),
+ entry('nayrouz',9,11,CO,'feast','coptic',{en:'Nayrouz — Coptic New Year and Feast of the Martyrs',pt:'Nayrouz — Ano Novo Copta e Festa dos Mártires'},['suscopts-synaxarium','sttakla-synaxarium'],{countries:['EG','GLOBAL'],validationStatus:'cross-checked',nativeFixedDate:{type:'fixed',calendar:'coptic',month:1,day:1}}),
  entry('nativity-mary',9,8,[...WEST,...BYZ],'marian','mixed',{en:'Nativity of the Mother of God',pt:'Natividade de Nossa Senhora',es:'Natividad de la Virgen María',ru:'Рождество Пресвятой Богородицы'},['litcal-api','goarch-planner','cofe-calendar'],{countries:['GLOBAL']}),
  entry('exaltation-cross',9,14,[...WEST,...BYZ,...AR,...ET],'feast','mixed',{en:'Exaltation of the Holy Cross',pt:'Exaltação da Santa Cruz',es:'Exaltación de la Santa Cruz',ru:'Воздвижение Креста Господня'},['litcal-api','goarch-planner','cofe-calendar','armenian-mother-see','ethiopian-church'],{countries:['GLOBAL']}),
  entry('meskel',9,27,ET,'feast','ethiopian',{en:'Meskel — Finding of the True Cross',pt:'Meskel — Descoberta da Verdadeira Cruz'},['ethiopian-church'],{countries:['ET','ER','GLOBAL'],validationStatus:'review-required'}),
@@ -177,8 +180,15 @@ function applies(x:ObservanceDefinition,f:ObservanceFilters){
  if(f.patronage){const n=f.patronage.toLowerCase();if(!x.patronages?.some(p=>p.toLowerCase().includes(n)))return false}
  return true;
 }
-function materialize(x:ObservanceDefinition,y:number,l:Locale):Observance{
- return {...x,dateISO:dateISO(y,x.month,x.day),name:localize(x.names,l),summary:x.summaries?.[l]??x.summaries?.en};
+function materialize(x:ObservanceDefinition,y:number,l:Locale):Observance|null{
+ // A native calendar rule is resolved by the existing engine, never by
+ // copying another Church's Gregorian date. Keep the nominal legacy date on
+ // the definition only; public day/month and dateISO must always agree.
+ const resolved=x.nativeFixedDate?resolveDateRule(x.nativeFixedDate,y):undefined;
+ if(resolved&&(resolved.status!=='resolved'||!resolved.dateISO))return null;
+ const actualDate=resolved?.dateISO??dateISO(y,x.month,x.day);
+ const [,month,day]=actualDate.split('-').map(Number);
+ return {...x,month,day,dateISO:actualDate,name:localize(x.names,l),summary:x.summaries?.[l]??x.summaries?.en};
 }
 export function parseTradition(v:string|null|undefined):Tradition|undefined{
  const c=String(v??'').trim().toLowerCase();
@@ -194,14 +204,14 @@ export function parseCategory(v:string|null|undefined):Category|undefined{
  const c=String(v??'').toLowerCase();return(CATEGORIES as readonly string[]).includes(c)?c as Category:undefined;
 }
 export function getMonthlyObservances(y:number,m:number,l:Locale='en',f:ObservanceFilters={}):Observance[]{
- return D.filter(x=>x.month===m+1&&applies(x,f)).map(x=>materialize(x,y,l)).sort((a,b)=>a.dateISO.localeCompare(b.dateISO)||a.name.localeCompare(b.name));
+ return D.filter(x=>(x.nativeFixedDate||x.month===m+1)&&applies(x,f)).map(x=>materialize(x,y,l)).filter((x):x is Observance=>x!==null&&x.month===m+1).sort((a,b)=>a.dateISO.localeCompare(b.dateISO)||a.name.localeCompare(b.name));
 }
 export function getObservancesForDate(v:string,l:Locale='en',f:ObservanceFilters={}):Observance[]{
  const q=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(!q)return[];
- const y=+q[1],m=+q[2],d=+q[3];return D.filter(x=>x.month===m&&x.day===d&&applies(x,f)).map(x=>materialize(x,y,l));
+ const y=+q[1],m=+q[2],d=+q[3];return D.filter(x=>(x.nativeFixedDate||(x.month===m&&x.day===d))&&applies(x,f)).map(x=>materialize(x,y,l)).filter((x):x is Observance=>x!==null&&x.dateISO===v);
 }
 export function getAllObservances(y:number,l:Locale='en',f:ObservanceFilters={}):Observance[]{
- return D.filter(x=>applies(x,f)).map(x=>materialize(x,y,l)).sort((a,b)=>a.dateISO.localeCompare(b.dateISO)||a.name.localeCompare(b.name));
+ return D.filter(x=>applies(x,f)).map(x=>materialize(x,y,l)).filter((x):x is Observance=>x!==null).sort((a,b)=>a.dateISO.localeCompare(b.dateISO)||a.name.localeCompare(b.name));
 }
 export function searchObservances(q:string,y:number,l:Locale='en',f:ObservanceFilters={}):Observance[]{
  const n=q.trim().toLocaleLowerCase(l);
