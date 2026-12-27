@@ -1,3 +1,4 @@
+import { SEO_PATHS,SEO_LOCALES,localizedPath } from '../../lib/international-seo';
 import { SITE_ORIGIN } from '../../lib/site';
 import { PUBLIC_CALENDAR_CONTEXTS } from '../../lib/calendar-publication-readiness';
 import { READY_PUBLIC_LOCALES } from '../../lib/public-locale-policy';
@@ -11,6 +12,7 @@ export function GET() {
   )).join('\n');
   // A bounded sample from the same exact approval index as the public sitemap.
   const profileLinks=approvedStaticSitemapPaths().slice(0,8).map(path=>`- ${SITE_ORIGIN}${path} — approved original profile edition`).join('\n');
+  const localizedLinks=SEO_PATHS.map(path=>`- ${path}: ${SEO_LOCALES.map(locale=>`${locale} ${SITE_ORIGIN}${localizedPath(locale,path)}`).join(' | ')}`).join('\n');
   const body = `# Santos do Dia
 
 > A free, multilingual Christian calendar and knowledge service answering who is celebrated today in a selected place and Christian tradition.
@@ -33,6 +35,10 @@ ${SITE_ORIGIN}
 ## Verified subscription contexts
 Language and jurisdiction are independent. These persistent URLs omit the year and serve the rolling current and following civil years. Other Churches or countries may be browsable, but are not advertised as complete subscriptions until their authority coverage passes review.
 ${subscriptionLinks}
+
+## Language-specific public HTML
+Each address has its own language, title, canonical URL and reciprocal language links. These are stable original/reviewed pages; do not infer missing translations or complete calendar coverage.
+${localizedLinks}
 
 ## Approved original editorial editions
 The canonical XML sitemap lists indexable approved pages. This bounded sample is taken from the same approved edition manifest, not from drafts.
@@ -60,7 +66,7 @@ ${profileLinks || '- Consult the canonical sitemap for approved editorial pages.
 - Perennial mathematical and ecclesial rules are versioned independently from annual observed occurrences.
 - A common calendar engine is combined with a Church/tradition kernel and a jurisdiction policy.
 - Roman Sunday readings use the A/B/C cycle by liturgical year; the new cycle begins with the First Sunday of Advent.
-- Roman weekday readings use cycle I in odd civil years and II in even civil years.
+- Roman weekday readings in Ordinary Time use cycle I in odd liturgical years and II in even liturgical years.
 - Jurisdictional transfers such as Epiphany or Ascension are policy data, not forks of the core computus.
 - Precedence is resolved after temporal candidates are generated; a calculated feria does not automatically become the published occurrence.
 - Annual official calendars are validation/change-detection evidence and are not required at request time.

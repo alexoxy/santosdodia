@@ -1,11 +1,10 @@
 import Link from 'next/link';
 import { getAnnualDateEditorial } from '../../data/date-editorial-registry';
 import { getEditorialGuideCopy, getEditorialGuide, type EditorialGuide } from '../../data/editorial-guides';
-import { SOURCE_CATALOG } from '../../data/observances';
 import { getSaintBiography, getSaintBiographyRecord } from '../../data/saint-biography-registry';
 import { isSaintBiographyIndexable } from '../../lib/editorial-profile-quality';
 import type { Locale } from '../../lib/i18n';
-import { getPublicAllObservances } from '../../lib/public-observances';
+import { guideSources } from '../../lib/editorial-guide-sources';
 import styles from './EditorialGuideView.module.css';
 
 const guideUi={
@@ -21,13 +20,6 @@ function dateLabel(monthDay:string,locale:Locale){
  return new Intl.DateTimeFormat(locale,{month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(year,month-1,day)));
 }
 
-function guideSources(guide:EditorialGuide,locale:Locale,ui:typeof guideUi.en){
- const year=new Date().getUTCFullYear();
- const observances=getPublicAllObservances(year,locale).filter(item=>guide.observanceIds.includes(item.id));
- const calendarSources=observances.flatMap(item=>item.sourceIds).map(id=>SOURCE_CATALOG.find(source=>source.id===id)).filter((source):source is NonNullable<typeof source>=>Boolean(source)).map(source=>({name:source.name,url:source.url,publisher:source.authority,kind:ui.calendarSource}));
- const biographySources=guide.profileIds.flatMap(id=>getSaintBiographyRecord(id)?.sources??[]).map(source=>({name:source.name,url:source.url,publisher:source.publisher,kind:ui.biographySource}));
- return [...new Map([...calendarSources,...biographySources].map(source=>[source.url,source])).values()];
-}
 
 export default function EditorialGuideView({guide,locale}:{guide:EditorialGuide;locale:Locale}){
  const copy=getEditorialGuideCopy(guide,locale);

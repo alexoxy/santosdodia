@@ -97,8 +97,13 @@ function render(d,e,preview,alternates,version){
   const subscribe='/calendar/subscribe?'+query.toString();
   const links=alternates.map(a=>'<link rel="alternate" hreflang="'+quote(a.locale)+'" href="'+origin+routeFor(a)+'">').join('');
   const nav=alternates.length>1?'<nav aria-label="Languages">'+alternates.map(a=>'<a lang="'+quote(a.locale)+'" hreflang="'+quote(a.locale)+'" href="'+routeFor(a)+'">'+quote(a.locale)+'</a> ').join('')+'</nav>':'';
+  const canonical=origin+routeFor(e);
+  const summary=d.paragraphs[0].replace(/\*+/g,'');
+  const description=summary.length<=158?summary:summary.slice(0,157).replace(/\s+\S*$/u,'')+'…';
+  const structured=JSON.stringify({'@context':'https://schema.org','@type':'Article','@id':canonical,url:canonical,headline:d.title,description,inLanguage:e.locale,author:{'@type':'Organization',name:'Santos do Dia',url:origin},publisher:{'@type':'Organization',name:'Santos do Dia',url:origin},citation:d.sources.map(source=>source.url)}).replaceAll('&','\\u0026').replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('\u2028','\\u2028').replaceAll('\u2029','\\u2029');
   return ['<!doctype html><html lang="'+quote(e.locale)+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
-    '<title>'+quote(d.title)+' | Santos do Dia</title>','<link rel="canonical" href="'+origin+routeFor(e)+'">',links,preview?'<meta name="robots" content="noindex,nofollow">':'',
+    '<title>'+quote(d.title)+' | Santos do Dia</title>','<link rel="canonical" href="'+origin+routeFor(e)+'">',links,preview?'<meta name="robots" content="noindex,nofollow">':'<meta name="robots" content="index,follow">',
+    '<meta name="description" content="'+quote(description)+'">','<meta property="og:type" content="article">','<meta property="og:title" content="'+quote(d.title)+'">','<meta property="og:description" content="'+quote(description)+'">','<meta property="og:url" content="'+canonical+'">','<meta property="og:site_name" content="Santos do Dia">','<meta name="twitter:card" content="summary">','<link rel="icon" href="/favicon.ico">','<script type="application/ld+json">'+structured+'</script>',
     '<style>'+css+'</style></head><body>','<header><a href="/">Santos do Dia</a></header><main>',nav,'<article><h1>'+quote(d.title)+'</h1>',...d.paragraphs.map(p=>'<p>'+format(p)+'</p>'),
     '<h2>'+quote(l.sources)+'</h2><ul class="source">',...d.sources.map(s=>'<li>'+htmlLink(s.url,s.label)+(s.note?': '+quote(s.note):'')+'</li>'),
     '</ul><p><a class="action" href="'+quote(subscribe)+'">'+quote(version===1?'Subscrever calendário católico português':l.subscribe)+'</a></p><p>'+htmlLink('/calendar',l.all)+'</p><footer>'+quote(l.byline)+'</footer></article></main></body></html>\n'].join('\n');

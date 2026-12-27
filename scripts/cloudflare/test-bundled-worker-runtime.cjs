@@ -53,6 +53,29 @@ async function main() {
     assert.match(discoveryText, /https:\/\/www\.santosdodia\.com\/calendar\/subscribe/);
     const directAsset = path.join(openNextDirectory, 'assets', 'llms.txt');
     if (fs.existsSync(directAsset)) assert.equal(fs.readFileSync(directAsset, 'utf8'), discoveryText, 'Direct static asset shadows crawler discovery');
+    const manifest=JSON.parse(fs.readFileSync(path.join(root,'.next','prerender-manifest.json'),'utf8'));
+    const localized=Object.keys(manifest.routes).filter(p=>/^\/(en|es|pt|it)\/(faq|calendar\/subscribe|guides(?:\/[a-z0-9-]+)?)$/.test(p));
+    assert.ok(localized.length>=36,'Missing localized SEO assets');
+    const sitemap=await miniflare.dispatchFetch('http://localhost/sitemap.xml');
+    assert.equal(sitemap.status,200);const xml=await sitemap.text();
+    for(const p of localized){
+      const locale=p.split('/')[1];
+      const response=await miniflare.dispatchFetch(`http://localhost${p}`,{headers:{'accept-language':'fr','cookie':'sdd-locale=fr'}});
+      assert.equal(response.status,200,`${p}: public localized route`);
+      assert.match(response.headers.get('content-type')||'',/text\/html/);
+      const html=await response.text();
+      assert.ok(html.includes(`<html lang="${locale}">`));
+      assert.ok(html.includes(`<link rel="canonical" href="https://www.santosdodia.com${p}">`));
+      assert.ok(html.includes('application/ld+json'));
+      assert.ok(xml.includes(`<loc>https://www.santosdodia.com${p}</loc>`),`${p}: sitemap`);
+      assert.ok(discoveryText.includes(`https://www.santosdodia.com${p}`),`${p}: llms`);
+      const asset=path.join(openNextDirectory,'assets',p.slice(1)+'.html');
+      assert.equal(fs.readFileSync(asset,'utf8'),html,'Localized asset must match served HTML');
+    }
+    const invalid=await miniflare.dispatchFetch('http://localhost/fr/faq');
+    assert.equal(invalid.status,404,'Unlaunched locale must not be indexable');
+    console.log('International SEO routes:',localized.length,'all HTTP 200, canonical, locale, sitemap, llms, static asset.');
+
   } finally {
     await miniflare.dispose();
   }

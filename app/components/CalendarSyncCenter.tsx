@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, TRADITIONS, traditionLabel, type Category, type Tradition } from '../../data/observances';
@@ -118,7 +119,7 @@ export default function CalendarSyncCenter(){
       <p role="status">{copyFailed?text.copyFailed:copied==='subscription'?text.copied:''}</p>
       <p>{text.instructions}</p><small>{text.refreshNote}</small>
       <CalendarMonthPreview key={apiPath} apiPath={apiPath} locale={feedLocale} text={text} year={year} years={rollingYears} onYear={setYear} month={month} onMonth={setMonth}/>
-      <details className="personal-calendar-api"><summary>{text.machineTitle}</summary><p>{text.machineBody}</p><p><strong>{text.apiUrl}</strong></p><p className="machine-url"><code>{apiUrl}</code></p><div className="button-row"><a className="btn btn-secondary" href={apiPath} target="_blank" rel="noreferrer">{text.openJson}</a><a className="btn btn-secondary" href="/calendar/api">{text.openApi}</a><button className="btn btn-tertiary" type="button" onClick={()=>copyValue('api',apiUrl)}>{copied==='api'?text.copied:text.copy}</button></div></details>
+      <details className="personal-calendar-api"><summary>{text.machineTitle}</summary><p>{text.machineBody}</p><p><strong>{text.apiUrl}</strong></p><p className="machine-url"><code>{apiUrl}</code></p><div className="button-row"><a className="btn btn-secondary" href={apiPath} target="_blank" rel="noreferrer">{text.openJson}</a><Link prefetch={false} className="btn btn-secondary" href="/calendar/api">{text.openApi}</Link><button className="btn btn-tertiary" type="button" onClick={()=>copyValue('api',apiUrl)}>{copied==='api'?text.copied:text.copy}</button></div></details>
       </div>
     </section> : initialized ? <CalendarSubscriptionContext selection={selection} locale={locale}/> : null}
   </div>;
