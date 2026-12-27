@@ -18,7 +18,8 @@ function compile(file, name, rewrites = []) {
 }
 const realDate = globalThis.Date;
 try {
-  compile('lib/portugal-ics-retirement.ts','retirement.mjs');
+  compile('lib/portugal-ics-retirement.ts','retirement.mjs', [["from './ical-serialization'", "from './ical.mjs'"]]);
+  compile('lib/coptic-ics-retirement.ts','coptic.mjs');
   compile('lib/ical-serialization.ts','ical.mjs');
   compile('lib/knowledge/rolling-materialization.ts','rolling.mjs');
   compile('lib/calendar-feed-recovery.ts','recovery.mjs', [
@@ -27,6 +28,7 @@ try {
   ]);
   const route=fs.readFileSync('app/api/ical/[feed]/route.ts','utf8');
   const imports = [
+    ['lib/coptic-ics-retirement','coptic.mjs'],
     ['lib/calendar-feed-recovery','recovery.mjs'],
     ['lib/ical-serialization','ical.mjs'],
     ['lib/knowledge/rolling-materialization','rolling.mjs'],

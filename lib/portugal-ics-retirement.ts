@@ -1,3 +1,4 @@
+import { cancelledAllDayEventLines } from './ical-serialization';
 import type { Observance } from '../data/observances';
 
 export const STEPHEN_RETIRED_UID = 'stephen-first-martyr-2026-12-26@santosdodia.com';
@@ -27,9 +28,7 @@ export function hasReviewedStephenReplacement(
 }
 
 export function stephenCancellationLines(stamp: string): string[] {
-  return ['BEGIN:VEVENT', `UID:${STEPHEN_RETIRED_UID}`, `DTSTAMP:${stamp}`,
-    'DTSTART;VALUE=DATE:20261226', 'DTEND;VALUE=DATE:20261227',
-    'SEQUENCE:1', 'STATUS:CANCELLED', 'TRANSP:TRANSPARENT', 'END:VEVENT'];
+  return cancelledAllDayEventLines(STEPHEN_RETIRED_UID, STEPHEN_RETIREMENT_DATE, stamp);
 }
 
 // Validate the immutable, digest-pinned fallback rather than rewriting its

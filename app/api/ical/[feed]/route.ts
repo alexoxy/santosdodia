@@ -1,9 +1,10 @@
+import { copticRetirements } from "../../../../lib/coptic-ics-retirement";
 import { recoverPortugueseRomanFeed } from "../../../../lib/calendar-feed-recovery";
 import { romanRankLabel } from "../../../../lib/litcal-localization";
 import type { NextRequest } from "next/server";
 import { availableFeeds, parseCategory, parseTradition, traditionLabel, type Tradition } from "../../../../data/observances";
 import { getCanonicalPeopleForObservance } from "../../../../data/canonical-person-profiles";
-import { escapeIcsText as escapeIcs, serializeIcsLines } from "../../../../lib/ical-serialization";
+import { cancelledAllDayEventLines, observanceIcsIdentity, escapeIcsText as escapeIcs, serializeIcsLines } from "../../../../lib/ical-serialization";
 import { localizedSummary } from "../../../../lib/content-locale";
 import { normalizeLocale, ui } from "../../../../lib/i18n";
 import { displayObservanceName, displayPatronages } from "../../../../lib/locale-display";
@@ -46,6 +47,8 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
   });
  }
  const items=runtimeYears.flatMap(result=>result.items);
+ const coptic = copticRetirements({tradition, category, explicitYear, now: Date.now()});
+ const retiredCopticUids = new Set(coptic.map(item => item.uid));
  // Retire only the two displaced public UIDs in the full national subscription.
  const retirements = new Map([
   ["rc:StsBasilGreg-2027-01-02@santosdodia.com", "calculated:roman-portugal:2027-01-02-2027-01-02@santosdodia.com"],
@@ -89,6 +92,10 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
  const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/, "Z");
  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//santosdodia.com//Christian Calendar//EN","CALSCALE:GREGORIAN",`NAME:${escapeIcs(calendarTitle)}`,`X-WR-CALNAME:${escapeIcs(calendarTitle)}`,`X-WR-CALDESC:${escapeIcs(calendarDescription)}`,"REFRESH-INTERVAL;VALUE=DURATION:PT6H","X-PUBLISHED-TTL:PT6H",`X-SANTOSDIA-FEED-MODE:${explicitYear?"snapshot":"rolling"}`,`X-SANTOSDIA-YEARS:${years.join(",")}`,`X-SANTOSDIA-SOURCE:${sourceModes.join(",")}`,"X-SANTOSDIA-PUBLIC-PROJECTION:public-truth-v1",`X-SANTOSDIA-CALCULATED-TEMPORALE:${calculatedTemporale}`,`X-SANTOSDIA-WITHHELD:${withheld}`];
  for(const item of items){
+  const {uid, sequence} = observanceIcsIdentity(item, calendarEventUid(item));
+  if (retiredCopticUids.has(uid)) return new Response("Calendar temporarily unavailable.", {
+   status:503, headers:{"Retry-After":"300","Cache-Control":"no-store"}
+  });
   const name=displayObservanceName(item.names,locale,item.name);if(!name)continue;
   const traditions=tradition ? traditionLabel(copy,tradition) : item.traditions.map(value=>traditionLabel(copy,value)).join(", "),patronages=displayPatronages(item.patronages,locale),summary=item.id.startsWith("calculated:") ? undefined : localizedSummary(item,locale)?.text;
   const rank = item.traditions.length === 1 && item.traditions[0] === "roman-catholic"
@@ -101,13 +108,13 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
     : `/day/${item.dateISO}`;
   const description = [traditions, rank, summary, patronages.length ? `${copy.patronage}: ${patronages.join(", ")}` : undefined,
     `${SITE_ORIGIN}${eventPath}`].filter(Boolean).join("\n");
-  const uid = calendarEventUid(item);
-  const revision = revisedWeek && weekUids.has(uid) ? ["SEQUENCE:1"] : [];
+  const revision = sequence === 1 || (revisedWeek && weekUids.has(uid)) ? ["SEQUENCE:1"] : [];
   lines.push("BEGIN:VEVENT",`UID:${uid}`,...revision,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${compact(item.dateISO)}`,`DTEND;VALUE=DATE:${nextDate(item.dateISO)}`,`SUMMARY:${escapeIcs(name)}`,`DESCRIPTION:${escapeIcs(description)}`,`CATEGORIES:${escapeIcs(copy[item.category])},${escapeIcs(traditions)}`,`URL:${SITE_ORIGIN}${eventPath}`,"TRANSP:TRANSPARENT","END:VEVENT");
   if (stephenReplaced && uid === STEPHEN_CANONICAL_UID) lines.push(...stephenCancellationLines(stamp));
   const retired = revisedWeek && retirements.get(uid);
-  if (retired) lines.push("BEGIN:VEVENT",`UID:${retired}`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${compact(item.dateISO)}`,`DTEND;VALUE=DATE:${nextDate(item.dateISO)}`,"SEQUENCE:1","STATUS:CANCELLED","TRANSP:TRANSPARENT","END:VEVENT");
+  if (retired) lines.push(...cancelledAllDayEventLines(retired, item.dateISO, stamp));
  }
+ for (const item of coptic) lines.push(...cancelledAllDayEventLines(item.uid, item.dateISO, stamp));
  if (retainedStephenCancellation) lines.push(...stephenCancellationLines(stamp));
  lines.push("END:VCALENDAR");
  let cacheControl = "public, s-maxage=21600, stale-while-revalidate=86400";
@@ -121,6 +128,11 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
   cacheControl = secondsLeft > 0
    ? `public, max-age=0, s-maxage=${fresh}, stale-while-revalidate=${stale}`
    : "no-store";
+ }
+ if (coptic.length) {
+  const remaining = Math.floor((Math.min(...coptic.map(item => item.expiresAt)) - Date.now()) / 1000);
+  if (remaining <= 108000) cacheControl = remaining > 0
+   ? `public, s-maxage=${Math.min(21600, remaining)}, must-revalidate` : "no-store";
  }
  return new Response(serializeIcsLines(lines),{headers:{"Content-Type":"text/calendar; charset=utf-8","Content-Disposition":`inline; filename="santos-do-dia-${feed}.ics"`,"Cache-Control":cacheControl,"Access-Control-Allow-Origin":"*"}});
 }

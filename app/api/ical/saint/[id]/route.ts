@@ -3,7 +3,7 @@ import { getCanonicalPersonAnchor, getCanonicalPeopleForObservance } from "../..
 import { rollingCivilYearWindowForUtcInstant } from "../../../../../lib/knowledge/rolling-materialization";
 import { getObservanceById } from "../../../../../data/discovery";
 import { traditionLabel } from "../../../../../data/observances";
-import { escapeIcsText as escapeIcs, serializeIcsLines } from "../../../../../lib/ical-serialization";
+import { observanceIcsIdentity, escapeIcsText as escapeIcs, serializeIcsLines } from "../../../../../lib/ical-serialization";
 import { normalizeLocale, ui } from "../../../../../lib/i18n";
 import { displayObservanceName, displayPatronages } from "../../../../../lib/locale-display";
 import { getPublishedPersonObservanceById } from "../../../../../lib/public-observance-profile";
@@ -88,9 +88,11 @@ export async function GET(
     const people = getCanonicalPeopleForObservance(item.id);
     const profileId = people.length === 1 && people[0].category === item.category
       ? people[0].id : item.id;
+    const identity = observanceIcsIdentity(item, calendarEventUid(item));
     lines.push(
       "BEGIN:VEVENT",
-      `UID:${calendarEventUid(item)}`,
+      `UID:${identity.uid}`,
+      ...(identity.sequence === undefined ? [] : [`SEQUENCE:${identity.sequence}`]),
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${compact(item.dateISO)}`,
       `DTEND;VALUE=DATE:${nextDate(item.dateISO)}`,

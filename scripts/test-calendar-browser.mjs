@@ -164,6 +164,13 @@ try {
    const blocks = (await scoped.text()).replace(/\r?\n[ \t]/g, '').split('BEGIN:VEVENT');
    assert.ok(!blocks.some(block => block.includes('UID:stephen-first-martyr-2026-12-26@') && block.includes('STATUS:CANCELLED')), endpoint);
  }
+ const copticSnapshot = await fetch(base + '/api/ical/coptic-orthodox?locale=pt&year=2027');
+ assert.equal(copticSnapshot.status, 200);
+ const snapshot = await copticSnapshot.text();
+ assert.ok(!snapshot.includes('STATUS:CANCELLED'));
+ const nayrouz = snapshot.split('BEGIN:VEVENT').find(block => block.includes('UID:nayrouz-2027-09-11@santosdodia.com'));
+ assert.ok(nayrouz?.includes('DTSTART;VALUE=DATE:20270912') && nayrouz.includes('SEQUENCE:1'));
+ checks.push('Coptic 2027 snapshot retains the published Nayrouz UID on its corrected date and excludes rolling cancellations');
  const feedValue = value => value.replace(/\\([,;\\])/g, '$1');
  for (const row of christmasWeek) {
    await page.clock.setFixedTime(new Date(row.date + 'T12:00:00Z'));
