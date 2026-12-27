@@ -93,7 +93,8 @@ const institutionalPage=source('app/components/InstitutionalPage.tsx');
 const italianInstitutional=source('lib/institutional-copy-it.ts');
 assert.match(institutionalPage,/getInstitutionalCopy\(locale\)/);
 assert.match(source('lib/institutional-copy.ts'),/if\(locale==='it'\)return italianInstitutionalCopy/);
-for(const kind of ['privacy','terms','faq','corrections']){const route=source(`app/${kind}/page.tsx`);assert.match(route,/getInstitutionalCopy\(await requestPublicLocale\(\)\)/);assert.match(route,/alternates:\{canonical:/);}
+for(const kind of ['privacy','terms','corrections']){const route=source(`app/${kind}/page.tsx`);assert.match(route,/getInstitutionalCopy\(await requestPublicLocale\(\)\)/);assert.match(route,/alternates:\{canonical:/);}
+assert.match(source('app/faq/page.tsx'),/localizedMetadata\(locale,'\/faq',page.title,page.intro\)/);
 assert.match(institutionalPage,/document.title=/);
 assert.match(institutionalPage,/href="\/calendar\/subscribe"/);
 assert.doesNotMatch(source('app/advertising/page.tsx'),/may also manage Auto ads|pode também gerir Auto Ads|también puede gestionar Auto ads|può anche gestire Auto ads/);

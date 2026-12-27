@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getPublicAllObservances } from "../lib/public-observances";
 import { hasAnnualDateEditorial } from "../data/date-editorial-registry";
-import { EDITORIAL_GUIDES } from "../data/editorial-guides";
+import { SEO_LOCALES,SEO_PATHS,localizedPath,localizedAlternates } from "../lib/international-seo";
 import { SAINT_BIOGRAPHIES } from "../data/saint-biography-registry";
 import { getIndexedEditorialProfileObservances } from "../lib/editorial-profile-observances";
 import { isSaintBiographyReadyForLaunchedLocales } from "../lib/editorial-profile-quality";
@@ -19,14 +19,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // but remain outside search until an explicit substantive editorial gate is met.
   const staticRouteDefinitions = [
     { path: "", changeFrequency: "daily", priority: 1, lastModified: dailyLastModified },
-    { path: "/guides", changeFrequency: "weekly", priority: 0.88 },
     { path: "/tools/liturgical-calendar", changeFrequency: "monthly", priority: 0.86 },
     { path: "/about", changeFrequency: "monthly", priority: 0.75 },
     { path: "/copyright", changeFrequency: "monthly", priority: 0.6 },
     { path: "/privacy", changeFrequency: "monthly", priority: 0.6 },
     { path: "/advertising", changeFrequency: "monthly", priority: 0.6 },
     { path: "/terms", changeFrequency: "yearly", priority: 0.55 },
-    { path: "/faq", changeFrequency: "monthly", priority: 0.65 },
     { path: "/corrections", changeFrequency: "monthly", priority: 0.6 },
   ] as const;
 
@@ -49,11 +47,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.82,
     lastModified: new Date(`${item.verifiedAt}T00:00:00.000Z`),
   }));
-  const guides: MetadataRoute.Sitemap = EDITORIAL_GUIDES.map(guide => ({
-    url: `${SITE_ORIGIN}/guides/${guide.slug}`,
-    changeFrequency: "monthly",
+  const guides: MetadataRoute.Sitemap = SEO_PATHS.flatMap(path=>SEO_LOCALES.map(locale=>({
+    url: `${SITE_ORIGIN}${localizedPath(locale,path)}`,
+    changeFrequency: 'monthly' as const,
     priority: 0.8,
-  }));
+    alternates: {languages:localizedAlternates(path)},
+  })));
 
   const approvedStatic: MetadataRoute.Sitemap = approvedStaticSitemapPaths().map(path => ({url:`${SITE_ORIGIN}${path}`,changeFrequency:"monthly",priority:0.82}));
   return [...new Map([...staticRoutes, ...annualDays, ...saints, ...guides, ...approvedStatic].map(item => [item.url, item])).values()];

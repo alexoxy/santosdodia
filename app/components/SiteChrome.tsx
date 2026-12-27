@@ -11,6 +11,7 @@ import { getInstitutionalCopy } from '../../lib/institutional-copy';
 import { ADSENSE_SIDEBAR_SLOT, ADSENSE_TOP_SLOT, isAdUnitActive, usesSharedAdFrame } from '../../lib/adsense';
 import AdSlot from './AdSlot';
 import PrivacyChoicesLink from './PrivacyChoicesLink';
+import { localizedPath,seoLocale } from '../../lib/international-seo';
 import { useLanguage, type ChurchPreference } from './LanguageProvider';
 
 const skipLabels: Partial<Record<Locale,string>> = {
@@ -102,6 +103,6 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
   <footer className="site-footer"><div className="footer-grid">
    <div><div className="brand footer-brand"><span className="brand-mark small" aria-hidden="true"><span>✦</span></span><span className="brand-word">santosdodia<span>.com</span></span></div><p>{copy.footer}</p></div>
    <div className="footer-links"><Link href="/explore">{feature.navFind}</Link><Link href="/calendar">{feature.navCalendars}</Link><Link href="/rezar">{pray}</Link><Link href="/guardados">{saved}</Link><Link href="/pilgrimages">{pilgrimage}</Link><Link href="/liturgy">{liturgyLabel(locale)}</Link><Link href="/churches">{churchLabels[locale]??churchLabels.en}</Link><Link href="/leaders">{leaderLabels[locale]??leaderLabels.en}</Link><Link href="/holidays">{feature.navHolidays}</Link><Link href="/live">{feature.navLive}</Link><Link href="/about">{aboutLabels[locale]}</Link><Link href="/calendar/api">API</Link></div>
-  </div><div className="footer-bottom"><span>© {new Date().getFullYear()} santosdodia.com</span><div className="footer-legal-links"><Link href="/copyright">{feature.navCopyright}</Link><Link href="/privacy">{institutional.nav.privacy}</Link><PrivacyChoicesLink/><Link href="/advertising">{advertisingLabels[locale]}</Link><Link href="/terms">{institutional.nav.terms}</Link><Link href="/faq">{institutional.nav.faq}</Link><Link href="/corrections">{institutional.nav.corrections}</Link><span>{copy.disclaimer}</span></div></div></footer>
+  </div><div className="footer-bottom"><span>© {new Date().getFullYear()} santosdodia.com</span><div className="footer-legal-links"><Link href="/copyright">{feature.navCopyright}</Link><Link href="/privacy">{institutional.nav.privacy}</Link><PrivacyChoicesLink/><Link href="/advertising">{advertisingLabels[locale]}</Link><Link href="/terms">{institutional.nav.terms}</Link><a href={localizedPath(seoLocale(locale),'/faq')}>{institutional.nav.faq}</a><Link href="/corrections">{institutional.nav.corrections}</Link><span>{copy.disclaimer}</span></div></div></footer>
  </div>
 }
