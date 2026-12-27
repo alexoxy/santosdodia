@@ -23,6 +23,7 @@ import {
   isRuntimePersonProfileEligible,
 } from "../../lib/runtime-profile-link";
 import { calendarRegionOptions } from "../../lib/calendar-region-options";
+import CalendarSubscriptionContext from "./CalendarSubscriptionContext";
 import { useLanguage, type ChurchPreference } from "./LanguageProvider";
 
 const categories: Category[] = [
@@ -283,6 +284,7 @@ export default function CalendarExplorer({
           </button>
         ) : null}
       </section>
+      <CalendarSubscriptionContext selection={{church,country:region,category,locale}} locale={locale} action/>
       <section className="calendar-card">
         <nav
           className="button-row"
