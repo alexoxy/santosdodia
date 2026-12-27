@@ -22,6 +22,7 @@ try {
   compile('lib/coptic-ics-retirement.ts','coptic.mjs');
   compile('lib/ical-serialization.ts','ical.mjs');
   compile('lib/knowledge/rolling-materialization.ts','rolling.mjs');
+  fs.copyFileSync('lib/calendar-recovery-validation.mjs',path.join(temp,'calendar-recovery-validation.mjs'));
   compile('lib/calendar-feed-recovery.ts','recovery.mjs', [
     ["from './knowledge/rolling-materialization'", "from './rolling.mjs'"],
     ["from './portugal-ics-retirement'", "from './retirement.mjs'"],
@@ -62,9 +63,10 @@ try {
   function clock(iso){const fixed=realDate.parse(iso);globalThis.Date=class extends realDate {constructor(...args){super(...(args.length?args:[fixed]))}static now(){return fixed}}}
   const make=(uid,dateISO,extras={})=>({uid,id:uid.split('@')[0],dateISO,name:uid,names:{pt:uid,en:uid},traditions:['roman-catholic'],category:'saint',calendarSystem:'gregorian',rankCode:'feast',sourceIds:[],...extras});
   const st=make(canonical,'2026-12-26',{sourceIds:['d1:snl-pt-2026-12-26-1fdab414ed1c3a0cf8d7b4d4']});
-  const future=[make('future-2027@santosdodia.com','2027-02-01'),make('future-2028@santosdodia.com','2028-02-01')];
+  const fullYear=(year)=>{const items=[];for(let date=new realDate(Date.UTC(year,0,1));date.getUTCFullYear()===year;date.setUTCDate(date.getUTCDate()+1)){const iso=date.toISOString().slice(0,10);items.push(make('future-'+iso+'@santosdodia.com',iso))}return items};
+  const future=[...fullYear(2027),...fullYear(2028)];
   state.bridge=[25,27,28,29,30,31].map(day=>make('dec-'+day+'@santosdodia.com','2026-12-'+day));
-  state.rows=[st,...state.bridge,...future];state.historic=[st];
+  state.rows=[...fullYear(2026).filter(item=>item.dateISO<'2026-12-25'),st,...state.bridge,...future];state.historic=[st];
   const base='https://www.santosdodia.com/api/ical/';
   async function get(feed='roman-catholic?locale=pt&country=PT'){const nextUrl=new URL(base+feed);return GET({nextUrl,headers:new Headers()},{params:Promise.resolve({feed:nextUrl.pathname.split('/').at(-1)})})}
   const events=text=>text.replace(/\r?\n[ \t]/g,'').split('BEGIN:VEVENT').slice(1).map(block=>block.split('END:VEVENT')[0]);
@@ -120,7 +122,9 @@ try {
   assert.equal((await get()).status,503,'An April outage must not replay the expired January cancellation');
   const empty=april.replace(/BEGIN:VEVENT[\s\S]*?END:VEVENT\r\n/g,'');
   const oneYear=april.replace(/BEGIN:VEVENT\r\nUID:future-2028[\s\S]*?END:VEVENT\r\n/,'');
-  for(const invalid of [empty, oneYear, april.replace('END:VCALENDAR',''), april.replace('END:VEVENT','')]){
+  const duplicate=april.replace('END:VCALENDAR\r\n',april.match(/BEGIN:VEVENT\r\n[\s\S]*?END:VEVENT\r\n/)[0]+'END:VCALENDAR\r\n');
+  const brokenDate=april.replace('DTEND;VALUE=DATE:20270102','DTEND;VALUE=DATE:20270103');
+  for(const invalid of [empty, oneYear, duplicate, brokenDate, april.replace('END:VCALENDAR',''), april.replace('END:VEVENT','')]){
     state.asset=invalid;state.pin=await sha(invalid);assert.equal((await get()).status,503);
   }
   state.asset=april;state.pin=await sha(april);
@@ -133,6 +137,14 @@ try {
   assert.equal(await (await get()).text(),q1,'Use the pinned Q1 bytes until expiry');
   clock('2027-04-01T00:00:00Z');
   assert.equal(await (await get()).text(),april,'Use the prepackaged April edition on the same subscription');
+  const priorIndex=process.env.NEXT_PUBLIC_SDD_CALENDAR_RECOVERY_INDEX;
+  try {
+    process.env.NEXT_PUBLIC_SDD_CALENDAR_RECOVERY_INDEX=JSON.stringify({'2027-tail':state.pin,'2027-post-tail':state.postTailPin});
+    state.pin='0'.repeat(64);state.postTailPin='0'.repeat(64);
+    assert.equal(await (await get()).text(),april,'Protected build index selects exact approved bytes rather than mutable binding');
+    clock('2027-03-31T23:59:59Z');assert.equal(await (await get()).text(),q1);
+    clock('2027-01-01T00:00:00Z');assert.equal((await get()).status,503,'Missing bridge cannot fall back to another packaged edition');
+  } finally { if(priorIndex===undefined)delete process.env.NEXT_PUBLIC_SDD_CALENDAR_RECOVERY_INDEX;else process.env.NEXT_PUBLIC_SDD_CALENDAR_RECOVERY_INDEX=priorIndex; }
   assert.equal(needsStephenRetirementTail(2027,realDate.parse('2027-03-31T23:59:59Z')),true);
   assert.equal(needsStephenRetirementTail(2027,realDate.parse('2027-04-01T00:00:00Z')),false);
   console.log('Exact route and recovery code with isolated fixture data: missed January refresh, bounded history, source proof, scope exclusions, pinned fallback rejection, preserved 2027/28 UIDs and expiry passed. Client model is simulated; no real client retirement claim.');

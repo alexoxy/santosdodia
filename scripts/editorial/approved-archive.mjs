@@ -34,20 +34,28 @@ async function boundedBody(response,size){
   return bytes;
 }
 
+// Shared bounded, revision-exact private archive transport. Callers must
+// validate their specific pin schema and scope before invoking it.
+export async function downloadPinnedDropboxArchive({pin,accessToken,fetchImpl=fetch,maximumBytes=MAX_ARCHIVE}){
+  if(typeof accessToken!=='string'||accessToken.length<8)fail('Missing dedicated archive read token');
+  if(!id(pin?.id)||!revision(pin?.revision)||!hex(pin?.sha256))fail('Invalid archive pin');
+  const response=await fetchImpl('https://content.dropboxapi.com/2/files/download',{method:'POST',headers:{Authorization:'Bearer '+accessToken,'Dropbox-API-Arg':JSON.stringify({path:'rev:'+pin.revision})},redirect:'error',signal:AbortSignal.timeout(60000)});
+  if(!response.ok)fail('Approved archive unavailable (HTTP '+response.status+')');
+  let meta;try{meta=JSON.parse(response.headers.get('dropbox-api-result')??'')}catch{fail('Missing archive metadata')}
+  if(meta.id!==pin.id||meta.rev!==pin.revision||!Number.isInteger(meta.size)||meta.size<1||meta.size>maximumBytes)fail('Archive metadata mismatch');
+  const bytes=await boundedBody(response,meta.size);
+  if(sha256(bytes)!==pin.sha256)fail('Archive digest mismatch');
+  return bytes;
+}
+
 // One revision-exact download, then an in-memory reader with the same strict
 // per-biography contract as the legacy Dropbox reader. No destination writes.
 export async function createApprovedArchiveReader({approvalBytes,approvalDigest,pinJson,accessToken,fetchImpl=fetch}){
   const approval=readApproval(approvalBytes,approvalDigest,'production');
   const pin=readArchivePin(pinJson,approvalDigest);
-  if(typeof accessToken!=='string'||accessToken.length<8)fail('Missing dedicated archive read token');
   const expected=new Map(approval.entries.map(e=>[key(e.snapshotId,e.snapshotRevision),e]));
   if(approval.entries.some(e=>e.sourceId===pin.id||e.snapshotId===pin.id))fail('Archive must be independently pinned');
-  const response=await fetchImpl('https://content.dropboxapi.com/2/files/download',{method:'POST',headers:{Authorization:'Bearer '+accessToken,'Dropbox-API-Arg':JSON.stringify({path:'rev:'+pin.revision})},redirect:'error',signal:AbortSignal.timeout(60000)});
-  if(!response.ok)fail('Approved archive unavailable (HTTP '+response.status+')');
-  let meta;try{meta=JSON.parse(response.headers.get('dropbox-api-result')??'')}catch{fail('Missing archive metadata')}
-  if(meta.id!==pin.id||meta.rev!==pin.revision||!Number.isInteger(meta.size)||meta.size<1||meta.size>MAX_ARCHIVE)fail('Archive metadata mismatch');
-  const bytes=await boundedBody(response,meta.size);
-  if(sha256(bytes)!==pin.sha256)fail('Archive digest mismatch');
+  const bytes=await downloadPinnedDropboxArchive({pin,accessToken,fetchImpl,maximumBytes:MAX_ARCHIVE});
   const archive=JSON.parse(utf8.decode(bytes));
   if(!exact(archive,['schemaVersion','edition','approvalDigest','members'])||archive.schemaVersion!==1||archive.edition!==approval.edition||archive.approvalDigest!==approvalDigest||!Array.isArray(archive.members)||archive.members.length!==expected.size)fail('Archive member inventory mismatch');
   const records=new Map();
