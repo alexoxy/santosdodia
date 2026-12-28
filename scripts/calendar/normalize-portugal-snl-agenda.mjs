@@ -70,7 +70,8 @@ function leadingLiturgicalBlock(description) {
 }
 // Extract only the unambiguous single-service layout. Other layouts stay in
 // the private evidence for review, including readings for vigils and options.
-function nationalMassFacts(description, optionalMemorial) {
+function nationalMassFacts(description, rank) {
+  const optionalMemorial = rank === 'optional-memorial';
   const block = [];
   for (const line of compactLines(description)) {
     if (/^(?:\*|I+\s+Vésp|À tarde|Missa (?:da vigília|vespertina)|Na (?:diocese|ordem)|No patriarcado)/iu.test(line)) break;
@@ -93,7 +94,9 @@ function nationalMassFacts(description, optionalMemorial) {
   const serviceLines = block.slice(office + 1, evening < 0 ? undefined : evening - 1);
   if (serviceLines.length !== 3 && serviceLines.length !== 4) return facts;
   const [mass, first] = serviceLines;
-  if (!/^(?:\+\s+)?Missa (?:(?:própria|da féria)\b|da memória(?=[.,]|$))/iu.test(mass) || /vigília|vespertina|à tarde/iu.test(mass)) return facts;
+  const weekdayChoice = rank == null && /^Verde [–—-] Ofício da féria\.$/iu.test(block[office])
+    && /^Missa à escolha \(cf\. p\. \d+, n\. \d+\)\.$/iu.test(mass);
+  if ((!weekdayChoice && !/^(?:\+\s+)?Missa (?:(?:própria|da féria)\b|da memória(?=[.,]|$))/iu.test(mass)) || /vigília|vespertina|à tarde/iu.test(mass)) return facts;
   const lesson = /^L\s*1\s*:?\s+(.+?);\s*(Sl\s+.+)$/u.exec(first);
   const gospel = /^Ev\s*:?\s+((?:Mt|Mc|Lc|Jo)\s+.+)$/u.exec(serviceLines.at(-1));
   if (!lesson || !gospel) return facts;
@@ -112,7 +115,10 @@ function nationalMassFacts(description, optionalMemorial) {
       ? option.replace(/^Sl (\d+)(?: [AB])? \(\d+[AB]?\),/u, 'Sl $1,')
       : option.replace(/ \(gr\. \d+[-–]\d+\)$/u, '');
     return reference.test(citation);
-  }))) facts.readings = readings;
+  }))) {
+    facts.readings = readings;
+    if (weekdayChoice) facts.service = 'ferial-default';
+  }
   return facts;
 }
 
@@ -229,8 +235,7 @@ export function normalizePortugalSnlAgenda(ics, manifest) {
     seenDays.add(sourceDayKey);
     const [year, month, day] = event.dateISO.split('-').map(Number);
     const sourceObservances = extractSnlObservances(event.summary, event.description);
-    const optionalMemorial = sourceObservances[0]?.rank === 'optional-memorial';
-    const massFacts = sourceObservances.length === 1 ? nationalMassFacts(event.description, optionalMemorial) : null;
+    const massFacts = sourceObservances.length === 1 ? nationalMassFacts(event.description, sourceObservances[0].rank) : null;
     const alternativeGroupId = sourceObservances.length > 1 ? `snl-pt-group-${slugHash(sourceDayKey)}` : null;
     for (const observance of sourceObservances) {
       const occurrenceKey = `${sourceDayKey}|${observance.sourceOrdinal}|${observance.label}|${observance.rank ?? ''}`;
@@ -244,8 +249,8 @@ export function normalizePortugalSnlAgenda(ics, manifest) {
         sourceRecordHash: snlSourceRecordHash(event, observance),
         validationStatus: 'provisional', publicationStatus: 'withheld',
         sourceFacts: {
-          ...(massFacts && !optionalMemorial ? { nationalMass: massFacts } : {}),
-          ...(optionalMemorial && massFacts?.readings ? { ferialDayMass: massFacts } : {}),
+          ...(massFacts?.service === 'principal' ? { nationalMass: massFacts } : {}),
+          ...(massFacts?.service === 'ferial-default' && massFacts.readings ? { ferialDayMass: massFacts } : {}),
           uid: event.uid, sourceDayKey, sourceOrdinal: observance.sourceOrdinal,
           alternativeGroupId, groupedAlternative: sourceObservances.length > 1,
           dayLabel: event.summary, primaryObservance: observance,

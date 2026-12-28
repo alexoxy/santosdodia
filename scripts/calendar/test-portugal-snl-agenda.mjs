@@ -81,6 +81,15 @@ assert.deepEqual(principalFacts(simpleReadings), {
     { role: 'gospel', alternatives: ['Mc 16, 15-18'] },
   ],
 });
+const choiceMass = 'Missa à escolha (cf. p. 19, n. 18).';
+const choiceReadings = simpleReadings.replace('Missa própria.', choiceMass);
+assert.equal(principalFacts(choiceReadings).readings, undefined);
+const weekdaySample = ics.replace(/DESCRIPTION:.*?Branco – Ofício da festa\. Te Deum\./u,
+  'DESCRIPTION:Verde – Ofício da féria.').replace('Missa própria.', () => choiceReadings);
+const weekdayHash = createHash('sha256').update(weekdaySample).digest('hex');
+const weekday = normalizePortugalSnlAgenda(weekdaySample, { ...manifest, sha256: weekdayHash }).events[0].sourceFacts;
+assert.equal(weekday.nationalMass, undefined);
+assert.deepEqual(weekday.ferialDayMass, { ...principalFacts(simpleReadings), service: 'ferial-default', colour: 'green' });
 const daytime = simpleReadings.replace('Missa própria.', 'Missa da memória.');
 const evening = ['FESTA SEGUINTE', 'SOLENIDADE', 'SÁBADO à tarde', 'Missa própria da Vigília.', 'Ev  Mt 2, 1-12'].join('\\n');
 assert.deepEqual(principalFacts(daytime + '\\n' + evening).readings, principalFacts(simpleReadings).readings);
