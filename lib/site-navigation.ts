@@ -7,6 +7,7 @@ import { getFeatureCopy } from './feature-copy';
 import { getInstitutionalCopy } from './institutional-copy';
 import { editorialGuideIndexCopy } from './editorial-guide-index-copy';
 import { localizedPath,seoLocale } from './international-seo';
+import { browserFavoritesCopy } from './browser-favorites-copy';
 
 const skipLabels: Partial<Record<Locale,string>> = {
  en:'Skip to content',pt:'Saltar para o conteúdo',es:'Saltar al contenido',fr:'Aller au contenu',
@@ -59,5 +60,5 @@ export function siteNavigation(locale:Locale){
  const primary:SiteNavLink[]=[{href:'/',label:feature.navToday,icon:'✦'},{href:'/calendar',label:feature.navCalendars,icon:'▦'},{href:'/explore',label:feature.navFind,icon:'⌕'},{href:'/rezar',label:prayLabels[locale],icon:'◇'},{href:'/guardados',label:savedLabels[locale],icon:'☆'}];
  const footer:SiteNavLink[]=[primary[2],primary[1],primary[3],primary[4],{href:localizedPath(seoLocale(locale),'/guides'),label:editorialGuideIndexCopy[seoLocale(locale)].eyebrow,static:true},{href:'/pilgrimages',label:pilgrimageLabels[locale]},{href:'/liturgy',label:liturgyLabel(locale)},{href:'/churches',label:churchLabels[locale]??churchLabels.en!},{href:'/leaders',label:leaderLabels[locale]??leaderLabels.en!},{href:'/holidays',label:feature.navHolidays},{href:'/live',label:feature.navLive},{href:'/about',label:aboutLabels[locale]},{href:'/calendar/api',label:'API'}];
  const legal:SiteNavLink[]=[{href:'/copyright',label:feature.navCopyright},{href:'/privacy',label:institutional.nav.privacy},{href:'/advertising',label:advertisingLabels[locale]},{href:'/terms',label:institutional.nav.terms},{href:localizedPath(seoLocale(locale),'/faq'),label:institutional.nav.faq,static:true},{href:'/corrections',label:institutional.nav.corrections}];
- return { primary,footer,legal,skip:skipLabels[locale]??skipLabels.en!,primaryLabel:primaryNavLabels[locale],mobileLabel:mobileNavLabels[locale],languageLabel:languageLabels[locale],churchLabel:copy.tradition,churches:[{value:'all',label:copy.all},...TRADITIONS.map(value=>({value,label:traditionLabel(copy,value)}))],languages:READY_PUBLIC_LOCALES.map(value=>({value,label:localeOptionLabel(value,localeLabels[value])})),privacyChoice:privacyChoiceLabels[locale],footerDescription:copy.footer,disclaimer:copy.disclaimer };
+ return { primary,footer,legal,favorites:browserFavoritesCopy(locale),skip:skipLabels[locale]??skipLabels.en!,primaryLabel:primaryNavLabels[locale],mobileLabel:mobileNavLabels[locale],languageLabel:languageLabels[locale],churchLabel:copy.tradition,churches:[{value:'all',label:copy.all},...TRADITIONS.map(value=>({value,label:traditionLabel(copy,value)}))],languages:READY_PUBLIC_LOCALES.map(value=>({value,label:localeOptionLabel(value,localeLabels[value])})),privacyChoice:privacyChoiceLabels[locale],footerDescription:copy.footer,disclaimer:copy.disclaimer };
 }
