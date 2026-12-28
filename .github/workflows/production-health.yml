@@ -137,8 +137,37 @@ jobs:
             "$APP_ORIGIN/api/ical/all?year=2026&locale=pt&country=PT")"
           [ "$ics_code" = 200 ] || { echo "Worker ICS endpoint returned HTTP $ics_code"; exit 1; }
           grep -q '^BEGIN:VCALENDAR' "$ics_body" || { echo 'Worker ICS does not begin with BEGIN:VCALENDAR.'; exit 1; }
-          ics_source="$(tr -d '\r' < "$ics_body" | sed -n 's/^X-SANTOSDIA-SOURCE://p' | head -n 1)"
-          [[ "$ics_source" == published-d1+*approved-repository ]] || { echo "Worker ICS is not using published D1 with the approved repository: $ics_source"; exit 1; }
+          ICS_FILE="$ics_body" node - <<'NODE'
+          const fs=require('node:fs');
+          const assert=require('node:assert/strict');
+
+          // RFC 5545 folds long content lines at 75 octets. Unfold before checking
+          // the complete source value, and require exact provenance tokens.
+          function verifySource(ics) {
+            const lines=ics.replace(/\r?\n[ \t]/g,'').split(/\r?\n/);
+            const componentStart=lines.findIndex((line,index)=>index>0&&line.startsWith('BEGIN:'));
+            const envelope=componentStart<0?lines:lines.slice(0,componentStart);
+            const sources=envelope.filter(line=>line.startsWith('X-SANTOSDIA-SOURCE:')).map(line=>line.slice('X-SANTOSDIA-SOURCE:'.length));
+            if(sources.length!==1) throw new Error('Worker ICS must contain exactly one calendar-level source property.');
+            const parts=new Set(sources[0].split('+'));
+            if(!parts.has('published-d1')||!parts.has('approved-repository')) throw new Error('Worker ICS is not using published D1 with the approved repository: '+sources[0]);
+            return sources[0];
+          }
+          const prefix='BEGIN:VCALENDAR\r\nX-SANTOSDIA-SOURCE:';
+          const suffix='\r\nBEGIN:VEVENT\r\nUID:fixture\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n';
+          const folded='published-d1+calculated-roman-temporale+approved-reposit\r\n ory';
+          const expected='published-d1+calculated-roman-temporale+approved-repository';
+          assert.equal(verifySource(prefix+folded+suffix),expected);
+          assert.equal(verifySource(prefix+folded.replace('\r\n ','\r\n\t')+suffix),expected);
+          assert.equal(verifySource(prefix+'published-d1+approved-repository'+suffix),'published-d1+approved-repository');
+          assert.throws(()=>verifySource(prefix+'published-d1+approved-reposit'+suffix));
+          assert.throws(()=>verifySource(prefix+'fallback+approved-repository'+suffix));
+          assert.throws(()=>verifySource(prefix+'published-d1+approved-repository-shadow'+suffix));
+          assert.throws(()=>verifySource(prefix+'published-d1+approved-repository\r\nX-SANTOSDIA-SOURCE:published-d1'+suffix));
+          assert.throws(()=>verifySource('BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nX-SANTOSDIA-SOURCE:published-d1+approved-repository'+suffix));
+          console.log('ICS source verification: 8 regression assertions passed.');
+          console.log('Worker ICS source: '+verifySource(fs.readFileSync(process.env.ICS_FILE,'utf8')));
+          NODE
           grep -q 'END:VCALENDAR' "$ics_body" || { echo 'Worker ICS does not contain END:VCALENDAR.'; exit 1; }
 
       - name: Verify calendar SSR on deployed Worker
