@@ -81,6 +81,24 @@ assert.deepEqual(principalFacts(simpleReadings), {
     { role: 'gospel', alternatives: ['Mc 16, 15-18'] },
   ],
 });
+const daytime = simpleReadings.replace('Missa própria.', 'Missa da memória.');
+const evening = ['FESTA SEGUINTE', 'SOLENIDADE', 'SÁBADO à tarde', 'Missa própria da Vigília.', 'Ev  Mt 2, 1-12'].join('\\n');
+assert.deepEqual(principalFacts(daytime + '\\n' + evening).readings, principalFacts(simpleReadings).readings);
+assert.equal(principalFacts(daytime + '\\n' + evening.replace('SÁBADO à tarde', 'Outra indicação')).readings, undefined);
+function optionalDayFacts(mass) {
+  const sample = ics.replace('– FESTA', '– MF')
+    .replace('Ofício da festa. Te Deum.', 'Ofício da féria ou da memória.')
+    .replace('Missa própria.', () => simpleReadings.replace('Missa própria.', mass));
+  const sha256 = createHash('sha256').update(sample).digest('hex');
+  return normalizePortugalSnlAgenda(sample, { ...manifest, sha256 }).events[0].sourceFacts;
+}
+const optional = optionalDayFacts('Missa da féria ou da memória.');
+assert.equal(optional.nationalMass, undefined);
+assert.equal(optional.primaryObservance.rank, 'optional-memorial');
+assert.equal(optional.ferialDayMass.service, 'ferial-default');
+assert.deepEqual(optional.ferialDayMass.readings, principalFacts(simpleReadings).readings);
+assert.equal(optionalDayFacts('Missa própria da memória.').ferialDayMass, undefined);
+assert.equal(optionalDayFacts('Missa da féria ou da memória.\\nEv  Mt 2, 1-12').ferialDayMass, undefined);
 const sunday = ['+ Missa própria.', 'L 1  Ez 17, 22-24; Sl 91 (92), 2-3',
   'L 2  2Cor 5, 6-10', 'Ev  Mc 4, 26-34'].join('\\n');
 assert.deepEqual(principalFacts(sunday).readings, [

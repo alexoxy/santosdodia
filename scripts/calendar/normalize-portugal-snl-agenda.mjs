@@ -70,7 +70,7 @@ function leadingLiturgicalBlock(description) {
 }
 // Extract only the unambiguous single-service layout. Other layouts stay in
 // the private evidence for review, including readings for vigils and options.
-function nationalMassFacts(description) {
+function nationalMassFacts(description, optionalMemorial) {
   const block = [];
   for (const line of compactLines(description)) {
     if (/^(?:\*|I+\s+Vésp|À tarde|Missa (?:da vigília|vespertina)|Na (?:diocese|ordem)|No patriarcado)/iu.test(line)) break;
@@ -81,11 +81,19 @@ function nationalMassFacts(description) {
   const colour = /^(Branco|Vermelho|Verde|Roxo|Rosa|Preto)\s+[–—-]\s+Ofício\b/iu.exec(block[office]);
   if (!colour) return null;
   const colourCode = { branco: 'white', vermelho: 'red', verde: 'green', roxo: 'violet', rosa: 'rose', preto: 'black' };
-  const facts = { service: 'principal', colour: colourCode[colour[1].toLowerCase()] };
-  const serviceLines = block.slice(office + 1);
+  if (optionalMemorial && !/Ofício da féria ou da memória\.$/iu.test(block[office])) return null;
+  if (optionalMemorial && !/^Missa da féria ou da memória(?:\.|, pf\. [^.;]+\.)$/iu.test(block[office + 1] ?? '')) return null;
+  const facts = { service: optionalMemorial ? 'ferial-default' : 'principal', colour: colourCode[colour[1].toLowerCase()] };
+  // A separately headed Saturday vigil can follow the completed daytime Gospel.
+  // Discard it only when the title, rank and time explicitly identify the boundary.
+  const evening = block.findIndex((line, index) => line === 'SOLENIDADE'
+    && index > office + 2 && /^Ev\s/u.test(block[index - 2])
+    && /^\p{Lu}[\p{Lu} ,–-]+$/u.test(block[index - 1])
+    && /^SÁBADO à tarde$/iu.test(block[index + 1] ?? ''));
+  const serviceLines = block.slice(office + 1, evening < 0 ? undefined : evening - 1);
   if (serviceLines.length !== 3 && serviceLines.length !== 4) return facts;
   const [mass, first] = serviceLines;
-  if (!/^(?:\+\s+)?Missa (?:própria|da féria)\b/iu.test(mass) || /vigília|vespertina|à tarde/iu.test(mass)) return facts;
+  if (!/^(?:\+\s+)?Missa (?:(?:própria|da féria)\b|da memória(?=[.,]|$))/iu.test(mass) || /vigília|vespertina|à tarde/iu.test(mass)) return facts;
   const lesson = /^L\s*1\s*:?\s+(.+?);\s*(Sl\s+.+)$/u.exec(first);
   const gospel = /^Ev\s*:?\s+((?:Mt|Mc|Lc|Jo)\s+.+)$/u.exec(serviceLines.at(-1));
   if (!lesson || !gospel) return facts;
@@ -221,7 +229,8 @@ export function normalizePortugalSnlAgenda(ics, manifest) {
     seenDays.add(sourceDayKey);
     const [year, month, day] = event.dateISO.split('-').map(Number);
     const sourceObservances = extractSnlObservances(event.summary, event.description);
-    const massFacts = sourceObservances.length === 1 && sourceObservances[0].rank !== 'optional-memorial' ? nationalMassFacts(event.description) : null;
+    const optionalMemorial = sourceObservances[0]?.rank === 'optional-memorial';
+    const massFacts = sourceObservances.length === 1 ? nationalMassFacts(event.description, optionalMemorial) : null;
     const alternativeGroupId = sourceObservances.length > 1 ? `snl-pt-group-${slugHash(sourceDayKey)}` : null;
     for (const observance of sourceObservances) {
       const occurrenceKey = `${sourceDayKey}|${observance.sourceOrdinal}|${observance.label}|${observance.rank ?? ''}`;
@@ -235,7 +244,8 @@ export function normalizePortugalSnlAgenda(ics, manifest) {
         sourceRecordHash: snlSourceRecordHash(event, observance),
         validationStatus: 'provisional', publicationStatus: 'withheld',
         sourceFacts: {
-          ...(massFacts ? { nationalMass: massFacts } : {}),
+          ...(massFacts && !optionalMemorial ? { nationalMass: massFacts } : {}),
+          ...(optionalMemorial && massFacts?.readings ? { ferialDayMass: massFacts } : {}),
           uid: event.uid, sourceDayKey, sourceOrdinal: observance.sourceOrdinal,
           alternativeGroupId, groupedAlternative: sourceObservances.length > 1,
           dayLabel: event.summary, primaryObservance: observance,
