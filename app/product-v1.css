@@ -103,4 +103,13 @@
   .pilgrimage-card h2{font-size:1.35rem}
   .pilgrimage-actions{display:grid;grid-template-columns:1fr}
   .pilgrimage-actions .btn{width:100%}
-}
+}/* Native browser bookmark help, separate from saved items and calendar sync. */
+.browser-favorites{margin-top:24px;color:rgba(255,255,255,.82);font-size:.82rem;max-width:680px}
+.browser-favorites summary{cursor:pointer;min-height:44px;display:list-item;padding:12px 0;font-weight:700}
+.browser-favorites summary:focus-visible,.browser-favorites-copy:focus-visible,.browser-favorites input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.browser-favorites-content{padding:0 12px 12px 0;overflow-wrap:anywhere}
+.browser-favorites-content p{margin:0 0 8px;line-height:1.55}
+.browser-favorites-copy{display:none;min-height:44px;background:white;color:#102a43;border:1px solid white;border-radius:6px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer}
+.sdd-copy-ready .browser-favorites-copy{display:inline-block}
+.browser-favorites input:not([hidden]){display:block;width:100%;margin-top:8px;padding:8px;color:#102a43;background:#fff;border-radius:4px;font:inherit}
+.browser-favorites [role="status"]{display:block;margin-top:8px}
