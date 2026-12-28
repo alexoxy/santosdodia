@@ -62,6 +62,22 @@ function resolutionForBlocking(item, decision) {
   throw new Error(`Unsupported prepared decision type ${String(decision.type)}.`);
 }
 
+// Mass facts are review evidence even when the occurrence identity is approved.
+function massEvidence(source) {
+  const { nationalMass, ferialDayMass, groupedAlternative } = source.sourceFacts ?? {};
+  if (groupedAlternative || Boolean(nationalMass) === Boolean(ferialDayMass)) return undefined;
+  const mass = nationalMass ?? ferialDayMass;
+  if (mass.service !== (nationalMass ? 'principal' : 'ferial-default')) return undefined;
+  return {
+    service: mass.service,
+    colour: mass.colour,
+    ...(mass.readings ? { readings: mass.readings.map(({ role, alternatives }) => ({
+      role, alternatives: [...alternatives],
+    })) } : {}),
+    publicationAllowed: false,
+  };
+}
+
 export function buildPortugalEffectiveCalendarPreview({ normalized, reconciliation, reviewPlan }) {
   if (normalized?.run?.publicationAllowed !== false || normalized?.run?.promotionAllowed !== false) throw new Error('Effective Portugal preview requires withheld normalized SNL data.');
   if (reconciliation?.mode !== 'proposal-only' || reconciliation?.productionWriteAllowed !== false) throw new Error('Effective Portugal preview requires proposal-only reconciliation.');
@@ -120,6 +136,7 @@ export function buildPortugalEffectiveCalendarPreview({ normalized, reconciliati
       && item.candidate.canonicalEventId === canonicalEventId
       ? item.candidate.matchedSourceLabel : source.names?.pt?.value ?? item.sourceLabel);
     if (!ptSourceLabel) throw new Error(`${item.sourceOccurrenceId}: missing Portuguese SNL label.`);
+    const mass = massEvidence(source);
     items.push({
       id: `effective-pt:${source.id}`,
       sourceOccurrenceId: source.id,
@@ -133,6 +150,7 @@ export function buildPortugalEffectiveCalendarPreview({ normalized, reconciliati
         id: 'portugal-national-liturgy-secretariat',
         sourceRecordHash: source.sourceRecordHash,
         occurrenceAssertion: true,
+        ...(mass ? { massEvidence: mass } : {}),
       },
       generalRomanBinding: canonicalEventId.startsWith('rc:') ? {
         canonicalEventId,
