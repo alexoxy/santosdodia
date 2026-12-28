@@ -27,14 +27,35 @@ export function inspectRecoveryArchive(bytes,pin){
  const receipt=typeof archive.sourceReceiptBase64==='string'&&archive.sourceReceiptBase64.length<=Math.ceil(256*1024/3)*4?Buffer.from(archive.sourceReceiptBase64,'base64'):null;
  if(!receipt?.length||receipt.length>256*1024||receipt.toString('base64')!==archive.sourceReceiptBase64||sha256(receipt)!==pin.sourceReceiptSha256)fail('Source receipt digest mismatch');
  const index={},files=new Map(),reports={};
+ const revisions = new Map();
  for(const row of archive.members){
   if(!exact(row,['variant','sha256','base64'])||!Object.hasOwn(variants,row.variant)||Object.hasOwn(index,row.variant)||!hex(row.sha256)||typeof row.base64!=='string'||row.base64.length>Math.ceil(MAX_MEMBER/3)*4)fail('Invalid or duplicate recovery member');
   const body=Buffer.from(row.base64,'base64');
   if(!body.length||body.length>MAX_MEMBER||body.toString('base64')!==row.base64||sha256(body)!==row.sha256)fail('Recovery member digest mismatch');
-  const context=variants[row.variant],result=inspectPortugueseRecovery(new TextDecoder('utf-8',{fatal:true}).decode(body),context);
+  const context = variants[row.variant];
+  const events = new Map();
+  const result = inspectPortugueseRecovery(new TextDecoder('utf-8',{fatal:true}).decode(body), context, (uid, lines) => {
+    const stamps = lines.filter(line => line.startsWith('DTSTAMP:'));
+    if (stamps.length !== 1 || !/^DTSTAMP:\d{8}T\d{6}Z$/.test(stamps[0])) fail('Invalid recovery event timestamp');
+    const content = sha256(lines.filter(line => !line.startsWith('DTSTAMP:')).join('\r\n'));
+    events.set(uid, {stamp: stamps[0], content});
+  });
+  revisions.set(row.variant, events);
   if(!result.valid)fail('Incomplete recovery edition: '+row.variant+' ('+result.reason+')');
   const path=`calendar/releases/roman-pt/pt/${context.year}-${context.year+1}/${row.sha256}.ics`;
   index[row.variant]=row.sha256;files.set(path,body);reports[row.variant]=result;
+ }
+ // Inventory order is arbitrary. Compare consecutive effective windows.
+ let previous = new Map();
+ for (const variant of Object.keys(variants)) {
+   const current = revisions.get(variant);
+   for (const [uid, event] of current) {
+     const old = previous.get(uid);
+     if (!old) continue;
+     if (old.content === event.content && old.stamp !== event.stamp) fail('Unchanged recovery event acquired a new timestamp');
+     if (old.content !== event.content && old.stamp >= event.stamp) fail('Changed recovery event needs a later timestamp');
+   }
+   previous = current;
  }
  return {index,files,reports};
 }
