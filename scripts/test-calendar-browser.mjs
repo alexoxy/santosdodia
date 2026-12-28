@@ -109,6 +109,40 @@ try {
  assert.equal(territories.data.length,249);
  assert.equal(new Set(territories.data.map(item=>item.countryCode)).size,249);
  checks.push('249 local territories; country selector independent of public-holiday service');
+ // The native browser help is present on every shared public shell, without
+ // promising to create a bookmark or confusing it with the calendar feed.
+ const labels={pt:'Favoritos do navegador',en:'Browser bookmarks',es:'Favoritos del navegador',it:'Preferiti del browser'};
+ for(const locale of Object.keys(labels)){
+  const path='/'+locale+'/guides/marian-calendar';
+  await page.goto('http://127.0.0.1:3108'+path+'?token=synthetic-secret#test');
+  const help=page.locator('.browser-favorites');
+  assert.equal(await help.locator('summary').innerText(),labels[locale]);
+  assert.equal(await help.locator('button').isVisible(),false);
+  await help.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await help.locator('button').waitFor();
+  await help.locator('button').click();
+  assert.equal(await help.locator('input').inputValue(),'https://www.santosdodia.com'+path);
+  assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'https://www.santosdodia.com'+path);
+  assert.ok(await help.locator('[role=status]').innerText());
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+  assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://www.santosdodia.com'+path);
+  // A URL saved by the user preserves the exact locale on re-opening.
+  await page.goto('http://127.0.0.1:3108'+path);
+  assert.equal(await page.locator('html').getAttribute('lang'),locale);
+ }
+ await page.goto('http://127.0.0.1:3108/guardados?token=synthetic-secret');
+ await page.locator('.browser-favorites summary').click();
+ await page.locator('.browser-favorites button').click();
+ assert.equal(await page.locator('.browser-favorites input').inputValue(),'https://www.santosdodia.com/');
+ await page.goto('http://127.0.0.1:3108/calendar/subscribe?tradition=roman-catholic&country=PT&locale=pt');
+ await page.locator('#sync-address').waitFor();
+ const subscription=await page.locator('#sync-address').inputValue();
+ await page.locator('.browser-favorites summary').click();
+ await page.locator('.browser-favorites button').click();
+ assert.equal(await page.locator('.browser-favorites input').inputValue(),'https://www.santosdodia.com/calendar/subscribe');
+ assert.equal(await page.locator('#sync-address').inputValue(),subscription);
+ checks.push('browser bookmark help: 4 languages, keyboard/mobile clean public URL, private URL fallback, unchanged subscription; no browser-chrome or home-screen test');
  assert.deepEqual(unexpectedRequests,[],'No external calendar dependency (existing ownership script blocked)');
  const report={commit:process.env.GITHUB_SHA??'local',scope:'Chromium against local production build; not deployed production',passed:true,checks};fs.mkdirSync(root+'/staging/calendar-browser',{recursive:true});fs.writeFileSync(root+'/staging/calendar-browser/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
 } finally {await browser?.close();server.kill('SIGTERM');}
