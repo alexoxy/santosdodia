@@ -46,6 +46,13 @@ try {
   assert(ordinarySunday.summary?.includes('ciclo dominical A'), 'Calculated summary must expose the Sunday cycle.');
 
   const epiphany = temporale.calculateRomanTemporaleObservance('2026-01-04', 'pt');
+  for (const date of ['2026-06-04', '2027-05-27', '2028-06-15']) {
+    const corpusChristi = temporale.calculateRomanTemporaleObservance(date, 'pt');
+    assert(corpusChristi.rankCode === 'solemnity', 'Missing Corpus Christi rank on ' + date);
+    assert(corpusChristi.id === 'calculated:roman-portugal:' + date, 'Corpus Christi identity changed.');
+  }
+  assert(temporale.calculateRomanTemporaleObservance('2028-06-18', 'pt').rankCode !== 'solemnity',
+    'Corpus Christi rank must stay on the Portuguese celebration date.');
   assert(epiphany.name === 'Epifania do Senhor', `Portugal Epiphany policy regressed: ${epiphany.name}`);
   const easter = temporale.calculateRomanTemporaleObservance('2026-04-05', 'en');
   assert(easter.name === 'Easter Sunday', `Gregorian Easter calculation regressed: ${easter.name}`);
