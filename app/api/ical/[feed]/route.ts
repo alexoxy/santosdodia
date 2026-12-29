@@ -13,7 +13,7 @@ import { mergePublishedCalendarRange } from "../../../../lib/public-calendar-run
 import { previousDecemberBridge, rollingCivilYearWindowForUtcInstant } from "../../../../lib/knowledge/rolling-materialization";
 import sharedBindings from "../../../../data/portugal-shared-observance-bindings.json";
 import { calendarEventUid } from "../../../../lib/calendar-public-adapter";
-import { hasReviewedStephenReplacement, needsStephenRetirementTail, stephenCancellationLines, STEPHEN_CANONICAL_UID, STEPHEN_RETIREMENT_DATE, STEPHEN_RETIREMENT_TAIL_END } from "../../../../lib/portugal-ics-retirement";
+import { reviewedAnnunciationTransfer, hasReviewedStephenReplacement, needsStephenRetirementTail, stephenCancellationLines, STEPHEN_CANONICAL_UID, STEPHEN_RETIREMENT_DATE, STEPHEN_RETIREMENT_TAIL_END } from "../../../../lib/portugal-ics-retirement";
 import { SITE_ORIGIN } from "../../../../lib/site";
 
 
@@ -87,13 +87,8 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
  const previousAnnunciation = "annunciation-2027-03-25@santosdodia.com";
  const displacedWeekday = "calculated:roman-portugal:2027-04-05-2027-04-05@santosdodia.com";
  const transferBinding = sharedBindings.find(binding => binding.curatedId === "annunciation" && binding.dateISO === "2027-04-05");
- const transferDays = nationalWeek ? items.filter(item => item.dateISO === "2027-03-25" || item.dateISO === "2027-04-05") : [];
- const transferred = transferDays.length === 2 && transferBinding &&
-   transferDays.some(item => calendarEventUid(item) === "calculated:roman-portugal:2027-03-25-2027-03-25@santosdodia.com" && item.dateISO === "2027-03-25")
-   ? transferDays.find(item => item.dateISO === transferBinding.dateISO && item.id === transferBinding.eventId &&
-     item.rankCode === transferBinding.rank && item.calendarSystem === "gregorian" && item.countries?.includes("PT") &&
-     item.traditions.length === 1 && item.traditions[0] === "roman-catholic" &&
-     item.sourceIds.includes("d1:" + transferBinding.occurrenceId))
+ const transferred = nationalWeek && transferBinding
+   ? reviewedAnnunciationTransfer(items, transferBinding, calendarEventUid)
    : undefined;
  const weekUids = new Set(nationalWeek ? items.filter(item => item.dateISO >= "2027-01-02" &&
   item.dateISO <= "2027-01-07").map(calendarEventUid) : []);

@@ -42,3 +42,17 @@ export function hasStephenCancellation(body: string, rejectExpiredActive = false
     matching[0].includes('SEQUENCE:1') && matching[0].includes('DTSTART;VALUE=DATE:20261226') &&
     matching[0].includes('DTEND;VALUE=DATE:20261227');
 }
+
+export function reviewedAnnunciationTransfer(
+  items: readonly Observance[],
+  binding: { dateISO: string; eventId: string; rank: string | null; occurrenceId: string },
+  eventUid: (item: Observance) => string,
+): Observance | undefined {
+  const days = items.filter(item => item.dateISO === '2027-03-25' || item.dateISO === '2027-04-05');
+  if (days.length !== 2 || !days.some(item => item.dateISO === '2027-03-25' &&
+      eventUid(item) === 'calculated:roman-portugal:2027-03-25-2027-03-25@santosdodia.com')) return undefined;
+  return days.find(item => item.dateISO === binding.dateISO && item.id === binding.eventId &&
+    item.rankCode === binding.rank && item.calendarSystem === 'gregorian' && item.countries?.includes('PT') &&
+    item.traditions.length === 1 && item.traditions[0] === 'roman-catholic' &&
+    item.sourceIds.includes('d1:' + binding.occurrenceId));
+}
