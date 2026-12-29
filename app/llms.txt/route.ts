@@ -2,7 +2,7 @@ import { SEO_PATHS,SEO_LOCALES,localizedPath } from '../../lib/international-seo
 import { SITE_ORIGIN } from '../../lib/site';
 import { PUBLIC_CALENDAR_CONTEXTS } from '../../lib/calendar-publication-readiness';
 import { READY_PUBLIC_LOCALES } from '../../lib/public-locale-policy';
-import { approvedStaticSitemapPaths } from '../../lib/static-editorial-profile';
+import { approvedStaticSitemapPaths, approvedStaticWikiPaths } from '../../lib/static-editorial-profile';
 
 export const dynamic = 'force-static';
 
@@ -11,7 +11,8 @@ export function GET() {
     `- ${SITE_ORIGIN}/api/ical/${context.tradition}?locale=${locale}&country=${context.country} — persistent ${context.tradition}, ${context.country}, ${locale} calendar subscription`
   )).join('\n');
   // A bounded sample from the same exact approval index as the public sitemap.
-  const profileLinks=approvedStaticSitemapPaths().slice(0,8).map(path=>`- ${SITE_ORIGIN}${path} — approved original profile edition`).join('\n');
+  const profileLinks=approvedStaticSitemapPaths().filter(path=>!path.includes('/wiki/')).slice(0,8).map(path=>`- ${SITE_ORIGIN}${path} — approved original profile edition`).join('\n');
+  const wikiLinks=approvedStaticWikiPaths().slice(0,8).map(path=>`- ${SITE_ORIGIN}${path} — approved original liturgical glossary`).join('\n');
   const localizedLinks=SEO_PATHS.map(path=>`- ${path}: ${SEO_LOCALES.map(locale=>`${locale} ${SITE_ORIGIN}${localizedPath(locale,path)}`).join(' | ')}`).join('\n');
   const body = `# Santos do Dia
 
@@ -43,6 +44,7 @@ ${localizedLinks}
 ## Approved original editorial editions
 The canonical XML sitemap lists indexable approved pages. This bounded sample is taken from the same approved edition manifest, not from drafts.
 ${profileLinks || '- Consult the canonical sitemap for approved editorial pages.'}
+${wikiLinks}
 
 ## Entity pages
 - ${SITE_ORIGIN}/saint/{id} — saint or observance profile

@@ -11,14 +11,19 @@ const LOCALES=Object.freeze({
 });
 const TRADITIONS=new Set(['roman-catholic','greek-orthodox','eastern-orthodox','coptic-orthodox','armenian-apostolic','ethiopian-orthodox','syriac-orthodox','anglican']);
 const spec=l=>Object.hasOwn(LOCALES,l)?LOCALES[l]:null;
-export const routeFor=e=>'/'+spec(e.locale).route+'/'+e.slug;
-export const sortEntries=entries=>[...entries].sort((a,b)=>a.locale.localeCompare(b.locale,'en')||a.slug.localeCompare(b.slug,'en'));
-export function indexFor(a){return sortEntries(a.entries).map(({observanceId,profileId,locale,slug})=>({observanceId,profileId,locale,slug}));}
-const keyFor=(e,name,version)=>version===1?name:spec(e.locale).route+'/'+name;
+const wiki=e=>e?.kind==='wiki';
+const dirFor=e=>wiki(e)?spec(e.locale).ui+'/wiki':spec(e.locale).route;
+const identity=e=>wiki(e)?'wiki:'+e.conceptId:'saint:'+e.profileId;
+const legacy=e=>e?.legacyVersion===1;
+export const routeFor=e=>'/'+dirFor(e)+'/'+e.slug;
+export const sortEntries=entries=>[...entries].sort((a,b)=>a.locale.localeCompare(b.locale,'en')||a.slug.localeCompare(b.slug,'en')||dirFor(a).localeCompare(dirFor(b),'en'));
+export function indexFor(a){return sortEntries(a.entries).map(e=>wiki(e)?{kind:'wiki',conceptId:e.conceptId,locale:e.locale,slug:e.slug}:{observanceId:e.observanceId,profileId:e.profileId,locale:e.locale,slug:e.slug});}
+const keyFor=(e,name,version)=>version===1?name:dirFor(e)+'/'+name;
 export function expectedEditionNames(a){
   const entries=indexFor(a),names=entries.map(e=>keyFor(e,e.slug+'.html',a.schemaVersion));
-  for (const locale of new Set(entries.map(e=>e.locale))) {
-    names.push(keyFor({locale},'indice.json',a.schemaVersion),keyFor({locale},'sitemap.xml',a.schemaVersion));
+  for (const e of new Map(entries.map(e=>[dirFor(e),e])).values()) {
+    names.push(keyFor(e,'indice.json',a.schemaVersion),keyFor(e,'sitemap.xml',a.schemaVersion));
+    if(wiki(e))names.push(keyFor(e,'indice.html',a.schemaVersion));
   }
   return names.sort();
 }
@@ -55,30 +60,33 @@ export function parseBiography(bytes) {
 export function readApproval(bytes,expected,purpose='production') {
   if(!hex(expected)||!(bytes instanceof Uint8Array)||bytes.length>128*1024||sha256(bytes)!==expected)fail('Approval digest mismatch');
   const a=JSON.parse(utf8.decode(bytes));
-  if(!strict(a,['schemaVersion','edition','scope','entries'])||![1,2].includes(a.schemaVersion)||!slug(a.edition)||
+  if(!strict(a,['schemaVersion','edition','scope','entries'])||![1,2,3].includes(a.schemaVersion)||!slug(a.edition)||
     a.scope!==(purpose==='production'?'approved-for-publication':'private-preview')||!Array.isArray(a.entries)||a.entries.length<1||a.entries.length>100)fail('Invalid edition approval');
   const routes=new Set(),ids=new Set(),people=new Set(),observances=new Set(),snapshots=new Set(),groups=new Map();
   for(const e of a.entries){
-    if(!strict(e,['sourceId','revision','sha256','slug','locale','observanceId','profileId',...(purpose==='production'?['snapshotId','snapshotRevision']:[]),...(a.schemaVersion===2?['masterSha256','calendarContext']:[])])||!/^id:[A-Za-z0-9_-]+$/.test(e.sourceId)||!safeId(e.revision)||!hex(e.sha256)||!slug(e.slug)||!spec(e.locale)||(a.schemaVersion===1&&e.locale!=='pt-PT')||!safeId(e.observanceId)||!safeId(e.profileId))fail('Invalid approved record');
+    if(legacy(e)&&(a.schemaVersion!==3||e.kind!=='saint'||e.locale!=='pt-PT'))fail('Invalid legacy biography');
+    if(wiki(e)&&e.slug==='indice')fail('Reserved Wiki index slug');
+    if(a.schemaVersion===3&&!['saint','wiki'].includes(e?.kind))fail('Invalid editorial kind');
+    if(!strict(e,['sourceId','revision','sha256','slug','locale',...(wiki(e)?['conceptId']:['observanceId','profileId']),...(a.schemaVersion===3?['kind']:[]),...(purpose==='production'?['snapshotId','snapshotRevision']:[]),...(legacy(e)?['legacyVersion']:a.schemaVersion>=2?['masterSha256','calendarContext']:[])])||!/^id:[A-Za-z0-9_-]+$/.test(e.sourceId)||!safeId(e.revision)||!hex(e.sha256)||!slug(e.slug)||!spec(e.locale)||(a.schemaVersion===1&&e.locale!=='pt-PT')||(wiki(e)?!safeId(e.conceptId):!safeId(e.observanceId)||!safeId(e.profileId)))fail('Invalid approved record');
     if(purpose==='production'){
       // Copy approved bytes once into a separate immutable archive; never
       // request the mutable author/draft file on a production build.
       if(!/^id:[A-Za-z0-9_-]+$/.test(e.snapshotId)||!safeId(e.snapshotRevision)||e.snapshotId===e.sourceId||snapshots.has(e.snapshotId))fail('Invalid immutable editorial snapshot');
       snapshots.add(e.snapshotId);
     }
-    const person=e.profileId+'|'+e.locale,obs=e.observanceId+'|'+e.locale,path=routeFor(e);
+    const person=identity(e)+'|'+e.locale,obs=(wiki(e)?identity(e):'saint:'+e.observanceId)+'|'+e.locale,path=routeFor(e);
     if(routes.has(path)||ids.has(e.sourceId)||people.has(person)||observances.has(obs))fail('Duplicate approval record');
     routes.add(path);ids.add(e.sourceId);people.add(person);observances.add(obs);
-    if(a.schemaVersion===2){
+    if(a.schemaVersion>=2&&!legacy(e)){
       const ctx=e.calendarContext;
       if(!hex(e.masterSha256)||!strict(ctx,['tradition','country'])||!TRADITIONS.has(ctx.tradition)||!(ctx.country===null||typeof ctx.country==='string'&&/^[A-Z]{2}$/.test(ctx.country)))fail('Invalid reviewed calendar context');
-      const list=groups.get(e.profileId)??[];list.push(e);groups.set(e.profileId,list);
+      const list=groups.get(identity(e))??[];list.push(e);groups.set(identity(e),list);
     }
   }
   for(const list of groups.values()){
     const master=list.find(e=>e.locale==='pt-PT');
     if(!master||master.sha256!==master.masterSha256)fail('Missing exact Portuguese master');
-    if(list.some(e=>e.masterSha256!==master.sha256||e.observanceId!==master.observanceId||e.calendarContext.tradition!==master.calendarContext.tradition||e.calendarContext.country!==master.calendarContext.country))fail('Translation master or calendar context mismatch');
+    if(list.some(e=>e.masterSha256!==master.sha256||(!wiki(e)&&e.observanceId!==master.observanceId)||e.calendarContext.tradition!==master.calendarContext.tradition||e.calendarContext.country!==master.calendarContext.country))fail('Translation master or calendar context mismatch');
     if(new Set(list.map(e=>e.sha256)).size!==list.length)fail('Duplicate language body');
   }
   return a;
@@ -90,10 +98,15 @@ function validateEditorialDepth(d,e){
   if(d.paragraphs.length!==5||words<220||words>300||new Set(d.sources.map(s=>new URL(s.url).hostname)).size<2)fail('Editorial quality gate failed');
   return words;
 }
+const wikiLabel=e=>({'pt-PT':'Wiki Litúrgica',en:'Liturgical Wiki',es:'Wiki Litúrgica',it:'Wiki Liturgica'})[e.locale];
+function renderWikiIndex(e,entries,preview){
+  const path='/'+dirFor(e)+'/indice',label=wikiLabel(e);
+  return '<!doctype html><html lang="'+quote(e.locale)+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+quote(label)+' | Santos do Dia</title><link rel="canonical" href="'+origin+path+'"><meta name="robots" content="'+(preview?'noindex,nofollow':'index,follow')+'"><link rel="stylesheet" href="/sdd-site-chrome.css"><script src="/sdd-static-chrome.js" defer></script><style>'+css+'</style></head><body><div class="site-shell"><!--SDD_CHROME_HEADER_START--><header class="site-header"><a href="/">Santos do Dia</a></header><!--SDD_CHROME_HEADER_END--><main class="site-main" id="main-content" tabindex="-1"><article class="sdd-static-content"><h1>'+quote(label)+'</h1><ul>'+entries.map(x=>'<li>'+htmlLink(routeFor(x),x.title)+'</li>').join('')+'</ul></article></main><!--SDD_CHROME_FOOTER_START--><footer class="site-footer">Santos do Dia</footer><!--SDD_CHROME_FOOTER_END--></div></body></html>\n';
+}
 function render(d,e,preview,alternates,version){
   const l=spec(e.locale);
   const ctx=version===1?{tradition:'roman-catholic',country:'PT'}:e.calendarContext;
-  const query=new URLSearchParams({tradition:ctx.tradition,country:ctx.country??'GLOBAL',...(version===2?{locale:l.ui}:{})});
+  const query=new URLSearchParams({tradition:ctx.tradition,country:ctx.country??'GLOBAL',...(version>=2?{locale:l.ui}:{})});
   const subscribe='/calendar/subscribe?'+query.toString();
   const links=alternates.map(a=>'<link rel="alternate" hreflang="'+quote(a.locale)+'" href="'+origin+routeFor(a)+'">').join('');
   const nav=alternates.length>1?'<nav aria-label="Languages">'+alternates.map(a=>'<a lang="'+quote(a.locale)+'" hreflang="'+quote(a.locale)+'" href="'+routeFor(a)+'">'+quote(a.locale)+'</a> ').join('')+'</nav>':'';
@@ -105,7 +118,7 @@ function render(d,e,preview,alternates,version){
     '<title>'+quote(d.title)+' | Santos do Dia</title>','<link rel="canonical" href="'+origin+routeFor(e)+'">',links,preview?'<meta name="robots" content="noindex,nofollow">':'<meta name="robots" content="index,follow">',
     '<meta name="description" content="'+quote(description)+'">','<meta property="og:type" content="article">','<meta property="og:title" content="'+quote(d.title)+'">','<meta property="og:description" content="'+quote(description)+'">','<meta property="og:url" content="'+canonical+'">','<meta property="og:site_name" content="Santos do Dia">','<meta name="twitter:card" content="summary">','<link rel="icon" href="/favicon.ico">','<script type="application/ld+json">'+structured+'</script>',
     '<link rel="stylesheet" href="/sdd-site-chrome.css"><script src="/sdd-static-chrome.js" defer></script><style>'+css+'</style></head><body><div class="site-shell">','<!--SDD_CHROME_HEADER_START--><header class="site-header"><a href="/">Santos do Dia</a></header><!--SDD_CHROME_HEADER_END--><main class="site-main" id="main-content" tabindex="-1"><div class="site-monetized-grid"><div class="site-content-frame">',nav,'<article class="sdd-static-content"><h1>'+quote(d.title)+'</h1>',...d.paragraphs.map(p=>'<p>'+format(p)+'</p>'),
-    '<h2>'+quote(l.sources)+'</h2><ul class="source">',...d.sources.map(s=>'<li>'+htmlLink(s.url,s.label)+(s.note?': '+quote(s.note):'')+'</li>'),
+    (wiki(e)?'<p>'+htmlLink('/'+dirFor(e)+'/indice',wikiLabel(e))+'</p>':''),'<h2>'+quote(l.sources)+'</h2><ul class="source">',...d.sources.map(s=>'<li>'+htmlLink(s.url,s.label)+(s.note?': '+quote(s.note):'')+'</li>'),
     '</ul><p><a class="action" href="'+quote(subscribe)+'">'+quote(version===1?'Subscrever calendário católico português':l.subscribe)+'</a></p><p>'+htmlLink('/calendar',l.all)+'</p><p class="byline">'+quote(l.byline)+'</p></article></div></div></main><!--SDD_CHROME_FOOTER_START--><footer class="site-footer">Santos do Dia</footer><!--SDD_CHROME_FOOTER_END--></div></body></html>\n'].join('\n');
 }
 export async function compileEdition({approvalBytes,approvalDigest,purpose='production',fetchRevision}) {
@@ -117,11 +130,12 @@ export async function compileEdition({approvalBytes,approvalDigest,purpose='prod
     const src=await fetchRevision(id,revision);
     if(src?.id!==id||src?.revision!==revision||!(src?.bytes instanceof Uint8Array)||sha256(src.bytes)!==e.sha256)fail('Exact Dropbox source mismatch');
     const d=parseBiography(src.bytes);docs.set(e.sourceId,d);
-    if(a.schemaVersion===2)counts.set(e.sourceId,validateEditorialDepth(d,e));
+    if(a.schemaVersion>=2&&!legacy(e))counts.set(e.sourceId,validateEditorialDepth(d,e));
   }
   for(const e of sortEntries(a.entries)){
-    const same=a.entries.filter(x=>x.profileId===e.profileId&&x.observanceId===e.observanceId);
-    if(a.schemaVersion===2){
+    const same=a.entries.filter(x=>identity(x)===identity(e)&&(wiki(e)||x.observanceId===e.observanceId));
+    if(same.some(legacy)&&same.length!==1)fail('Legacy biography requires independent editorial review before translations');
+    if(a.schemaVersion>=2&&!legacy(e)){
       const master=same.find(x=>x.locale==='pt-PT'),ratio=counts.get(e.sourceId)/counts.get(master.sourceId);
       if(ratio<0.8||ratio>1.2)fail('Translation length differs from reviewed master');
       // Identical actual prose with a different source list is not a translation.
@@ -129,12 +143,13 @@ export async function compileEdition({approvalBytes,approvalDigest,purpose='prod
       const urls=d=>[...new Set(d.sources.map(x=>x.url))].sort().join('\n');
       if(urls(docs.get(e.sourceId))!==urls(docs.get(master.sourceId)))fail('Translation source evidence differs from master');
     }
-    files.set(keyFor(e,e.slug+'.html',a.schemaVersion),render(docs.get(e.sourceId),e,purpose!=='production',sortEntries(same),a.schemaVersion));
+    files.set(keyFor(e,e.slug+'.html',a.schemaVersion),render(docs.get(e.sourceId),e,purpose!=='production',sortEntries(same),legacy(e)?1:a.schemaVersion));
   }
-  for(const locale of new Set(index.map(e=>e.locale))){
-    const rows=index.filter(e=>e.locale===locale);
-    files.set(keyFor({locale},'indice.json',a.schemaVersion),JSON.stringify(rows)+'\n');
-    if(purpose==='production')files.set(keyFor({locale},'sitemap.xml',a.schemaVersion),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+rows.map(e=>'<url><loc>'+origin+routeFor(e)+'</loc></url>').join('')+'</urlset>\n');
+  for(const e of new Map(index.map(e=>[dirFor(e),e])).values()){
+    const rows=index.filter(x=>dirFor(x)===dirFor(e));
+    files.set(keyFor(e,'indice.json',a.schemaVersion),JSON.stringify(rows)+'\n');
+    if(wiki(e))files.set(keyFor(e,'indice.html',a.schemaVersion),renderWikiIndex(e,sortEntries(a.entries.filter(x=>dirFor(x)===dirFor(e))).map(x=>({...x,title:docs.get(x.sourceId).title})),purpose!=='production'));
+    if(purpose==='production')files.set(keyFor(e,'sitemap.xml',a.schemaVersion),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+(wiki(e)?'<url><loc>'+origin+'/'+dirFor(e)+'/indice</loc></url>':'')+rows.map(e=>'<url><loc>'+origin+routeFor(e)+'</loc></url>').join('')+'</urlset>\n');
   }
   return {schemaVersion:a.schemaVersion,purpose,edition:a.edition,approvalDigest,index,files};
 }
@@ -152,7 +167,7 @@ export function createDropboxRevisionReader(accessToken,{fetchImpl=fetch}={}){
   };
 }
 async function ordinaryDir(p){let s=await lstat(p);if(!s.isDirectory()||s.isSymbolicLink())fail('Invalid asset directory')}
-const allowedDirs=Object.values(LOCALES).map(l=>l.route);
+const allowedDirs=Object.values(LOCALES).flatMap(l=>[l.route,l.ui+'/wiki']);
 function assetKey(key,version){
   const rel=version===1?'pt/santo/'+key:key;
   const i=rel.lastIndexOf('/'),dir=rel.slice(0,i),name=rel.slice(i+1);

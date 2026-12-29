@@ -80,3 +80,16 @@ test('crawler asset is derived byte-for-byte from one generated route and confli
     await assert.rejects(materializeCrawlerDiscovery(dir),/ENOENT/);
   }finally{await rm(dir,{recursive:true,force:true})}
 });
+
+test('schema 3 preserves the exact previously published legacy biography and rejects new exemptions',async()=>{
+ const legacy={...p,kind:'saint',legacyVersion:1};
+ const b=Buffer.from(JSON.stringify({schemaVersion:3,edition:'wiki-next',scope:'approved-for-publication',entries:[legacy]}));
+ assert.equal(assertEditionContinuity(args(b)),sha256('retain-published:'+sha256(previous)));
+ assert.throws(()=>assertEditionContinuity({...args(b),mode:'first-edition'}),/published predecessor/);
+ const changed=Buffer.from(JSON.stringify({schemaVersion:3,edition:'wiki-next',scope:'approved-for-publication',entries:[{...legacy,sha256:'f'.repeat(64)}]}));
+ assert.throws(()=>assertEditionContinuity(args(changed)),/legacy biography continuity/);
+ const provider=async(id,revision)=>({id,revision,bytes:body('old-saint')});
+ const old=await compileEdition({approvalBytes:previous,approvalDigest:sha256(previous),fetchRevision:provider});
+ const current=await compileEdition({approvalBytes:b,approvalDigest:sha256(b),fetchRevision:provider});
+ assert.equal(old.files.get('old-saint.html'),current.files.get('pt/santo/old-saint.html'));
+});
