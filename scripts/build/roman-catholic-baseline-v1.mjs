@@ -380,6 +380,20 @@ const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
     primary = candidates.find(item => item.canonicalEventId === weekday.primaryId);
     secondary = candidates.filter(item => item !== primary && !weekday.referenceOnly.includes(item.canonicalEventId));
   }
+  // A single ordinary or Easter weekday remains the default among optional memorials.
+  // Explicit national decisions and days with conflicting source ranks keep their own review.
+  let ferialDefault = false;
+  if (!options && !weekday && secondary.length && primary?.grade.toLowerCase() === 'optional memorial'
+      && sourceItems.every(item => !item.rank || item.rank === 'optional-memorial')) {
+    const candidates = [primary, ...secondary];
+    const weekdays = candidates.filter(event => event.grade.toLowerCase() === 'weekday'
+      && /^(?:OrdWeekday|EasterWeekday)/u.test(event.id));
+    if (weekdays.length === 1 && candidates.every(event => event === weekdays[0] || event.grade.toLowerCase() === 'optional memorial')) {
+      primary = weekdays[0];
+      secondary = candidates.filter(event => event !== primary);
+      ferialDefault = true;
+    }
+  }
   const labels = {};
   if (primary) {
     for (const locale of ['en', 'fr', 'it']) {
@@ -409,6 +423,7 @@ const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
   const alternatives = secondary.map(event => ({
     canonicalEventId: event.canonicalEventId,
     ...(weekday ? { precedenceAction: weekday.actions[event.canonicalEventId] } : {}),
+    ...(ferialDefault ? { precedenceAction: 'offer-as-option' } : {}),
     portugueseLabel: reviewedPortugueseLabel(event, sourceItems, bindings),
   }));
   if (options) {
