@@ -29,7 +29,9 @@ try {
     ["from '@opennextjs/cloudflare'", "from './fixtures.mjs'"],
   ]);
   const route=fs.readFileSync('app/api/ical/[feed]/route.ts','utf8');
+  fs.writeFileSync(path.join(temp,'bindings.mjs'), 'export default ' + fs.readFileSync('data/portugal-shared-observance-bindings.json','utf8'));
   const imports = [
+    ['data/portugal-shared-observance-bindings.json','bindings.mjs'],
     ['lib/coptic-ics-retirement','coptic.mjs'],
     ['lib/calendar-feed-recovery','recovery.mjs'],
     ['lib/ical-serialization','ical.mjs'],
@@ -72,6 +74,26 @@ try {
   const events=text=>text.replace(/\r?\n[ \t]/g,'').split('BEGIN:VEVENT').slice(1).map(block=>block.split('END:VEVENT')[0]);
   const uids=text=>events(text).map(event=>event.match(/^UID:(.+)$/m)[1].trim());
   clock('2026-12-31T23:59:59Z');
+  const beforeTransfer = state.rows;
+  const marchUid = 'calculated:roman-portugal:2027-03-25-2027-03-25@santosdodia.com';
+  const original = 'annunciation-2027-03-25@santosdodia.com';
+  const ferial = 'calculated:roman-portugal:2027-04-05-2027-04-05@santosdodia.com';
+  const replacement = make('rc:Annunciation-2027-04-05@santosdodia.com','2027-04-05',{
+    id:'rc:Annunciation',rankCode:'solemnity',countries:['PT'],sourceIds:['d1:snl-pt-2027-04-05-d3632e378b9ef2af4e9b2d94']
+  });
+  state.rows = beforeTransfer.filter(o=>!['2027-03-25','2027-04-05'].includes(o.dateISO))
+    .concat(make(marchUid,'2027-03-25'),replacement);
+  const transferEvents = events(await (await get()).text());
+  const byUid = (uid) => transferEvents.filter(e=>e.includes('\r\nUID:'+uid+'\r\n'));
+  assert.equal(byUid(original).length,1);
+  assert.match(byUid(original)[0],/DTSTART;VALUE=DATE:20270405/);
+  assert.match(byUid(original)[0],/SEQUENCE:1/);
+  assert.equal(byUid(ferial).length,1);
+  assert.match(byUid(ferial)[0],/STATUS:CANCELLED/);
+  assert.equal(byUid(marchUid).length,1);
+  replacement.sourceIds=[];
+  assert.ok(!uids(await (await get()).text()).includes(original));
+  state.rows = beforeTransfer;
   const dec=await (await get()).text();assert.ok(hasStephenCancellation(dec));assert.ok(uids(dec).includes(canonical));assert.equal(state.historyCalls,0);
   // Subscriber did not refresh in December. Their first corrected feed is January.
   clock('2027-01-01T00:00:00Z');

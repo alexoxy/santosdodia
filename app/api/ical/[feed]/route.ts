@@ -11,6 +11,7 @@ import { displayObservanceName, displayPatronages } from "../../../../lib/locale
 import { getPublicAllObservances, getPublicObservancesForDate } from "../../../../lib/public-observances";
 import { mergePublishedCalendarRange } from "../../../../lib/public-calendar-runtime";
 import { previousDecemberBridge, rollingCivilYearWindowForUtcInstant } from "../../../../lib/knowledge/rolling-materialization";
+import sharedBindings from "../../../../data/portugal-shared-observance-bindings.json";
 import { calendarEventUid } from "../../../../lib/calendar-public-adapter";
 import { hasReviewedStephenReplacement, needsStephenRetirementTail, stephenCancellationLines, STEPHEN_CANONICAL_UID, STEPHEN_RETIREMENT_DATE, STEPHEN_RETIREMENT_TAIL_END } from "../../../../lib/portugal-ics-retirement";
 import { SITE_ORIGIN } from "../../../../lib/site";
@@ -83,6 +84,17 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
   ["calculated:roman-portugal:2027-01-06-2027-01-06@santosdodia.com", "epiphany-2027-01-06@santosdodia.com"],
  ]);
  const nationalWeek = fullPortugueseFeed && years.includes(2027);
+ const previousAnnunciation = "annunciation-2027-03-25@santosdodia.com";
+ const displacedWeekday = "calculated:roman-portugal:2027-04-05-2027-04-05@santosdodia.com";
+ const transferBinding = sharedBindings.find(binding => binding.curatedId === "annunciation" && binding.dateISO === "2027-04-05");
+ const transferDays = nationalWeek ? items.filter(item => item.dateISO === "2027-03-25" || item.dateISO === "2027-04-05") : [];
+ const transferred = transferDays.length === 2 && transferBinding &&
+   transferDays.some(item => calendarEventUid(item) === "calculated:roman-portugal:2027-03-25-2027-03-25@santosdodia.com" && item.dateISO === "2027-03-25")
+   ? transferDays.find(item => item.dateISO === transferBinding.dateISO && item.id === transferBinding.eventId &&
+     item.rankCode === transferBinding.rank && item.calendarSystem === "gregorian" && item.countries?.includes("PT") &&
+     item.traditions.length === 1 && item.traditions[0] === "roman-catholic" &&
+     item.sourceIds.includes("d1:" + transferBinding.occurrenceId))
+   : undefined;
  const weekUids = new Set(nationalWeek ? items.filter(item => item.dateISO >= "2027-01-02" &&
   item.dateISO <= "2027-01-07").map(calendarEventUid) : []);
  const revisedWeek = weekUids.has("calculated:roman-portugal:2027-01-03-2027-01-03@santosdodia.com") &&
@@ -112,7 +124,7 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
  const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/, "Z");
  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//santosdodia.com//Christian Calendar//EN","CALSCALE:GREGORIAN",`NAME:${escapeIcs(calendarTitle)}`,`X-WR-CALNAME:${escapeIcs(calendarTitle)}`,`X-WR-CALDESC:${escapeIcs(calendarDescription)}`,"REFRESH-INTERVAL;VALUE=DURATION:PT6H","X-PUBLISHED-TTL:PT6H",`X-SANTOSDIA-FEED-MODE:${explicitYear?"snapshot":"rolling"}`,`X-SANTOSDIA-YEARS:${years.join(",")}`,`X-SANTOSDIA-SOURCE:${sourceModes.join(",")}`,"X-SANTOSDIA-PUBLIC-PROJECTION:public-truth-v1",`X-SANTOSDIA-CALCULATED-TEMPORALE:${calculatedTemporale}`,`X-SANTOSDIA-WITHHELD:${withheld}`];
  for(const item of items){
-  const {uid, sequence} = observanceIcsIdentity(item, calendarEventUid(item));
+  const {uid, sequence} = item === transferred ? {uid: previousAnnunciation, sequence: 1} : observanceIcsIdentity(item, calendarEventUid(item));
   if (retiredCopticUids.has(uid)) return new Response("Calendar temporarily unavailable.", {
    status:503, headers:{"Retry-After":"300","Cache-Control":"no-store"}
   });
@@ -130,6 +142,7 @@ export async function GET(request:NextRequest,context:{params:Promise<{feed:stri
     `${SITE_ORIGIN}${eventPath}`].filter(Boolean).join("\n");
   const revision = sequence === 1 || (revisedWeek && weekUids.has(uid)) ? ["SEQUENCE:1"] : [];
   lines.push("BEGIN:VEVENT",`UID:${uid}`,...revision,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${compact(item.dateISO)}`,`DTEND;VALUE=DATE:${nextDate(item.dateISO)}`,`SUMMARY:${escapeIcs(name)}`,`DESCRIPTION:${escapeIcs(description)}`,`CATEGORIES:${escapeIcs(copy[item.category])},${escapeIcs(traditions)}`,`URL:${SITE_ORIGIN}${eventPath}`,"TRANSP:TRANSPARENT","END:VEVENT");
+  if (item === transferred) lines.push(...cancelledAllDayEventLines(displacedWeekday, item.dateISO, stamp));
   if (stephenReplaced && uid === STEPHEN_CANONICAL_UID) lines.push(...stephenCancellationLines(stamp));
   const retired = revisedWeek && retirements.get(uid);
   if (retired) lines.push(...cancelledAllDayEventLines(retired, item.dateISO, stamp));
