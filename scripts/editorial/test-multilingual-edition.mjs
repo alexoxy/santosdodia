@@ -4,6 +4,7 @@ import {mkdtemp, mkdir, writeFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {compileEdition,sha256} from './approved-edition.mjs';
+import {applySharedStaticChrome} from './shared-static-chrome.mjs';
 import {finalizeRelease,verifyReleaseForDeployment} from './release-package.mjs';
 
 const locales=['pt-PT','en','es','it'];
@@ -58,4 +59,39 @@ test('private multilingual preview creates no sitemap, noindex, cannot deploy',a
  const root=await mkdtemp(join(tmpdir(),'sdd-multi-'));try{await mkdir(join(root,'assets'));await writeFile(join(root,'worker.js'),'export default {}');await finalizeRelease({buildRoot:root,edition:e});
  const approvalBytes=make([entry('pt-PT'),entry('en')]);await assert.rejects(verifyReleaseForDeployment({buildRoot:root,approvalBytes,approvalDigest:sha256(approvalBytes),branch:'main'}),/receipt approval mismatch/);
  }finally{await rm(root,{recursive:true,force:true})}
+});
+
+test('schema 3 mixed Wiki + saint editions share immutable release pipeline',async()=>{
+ const saint={...entry('pt-PT'),kind:'saint'};
+ const wiki={...entry('pt-PT'),kind:'wiki',conceptId:'concept-fixture',slug:'fictional-term',sourceId:'id:wiki-source',snapshotId:'id:wiki-snapshot'};
+ delete wiki.profileId;delete wiki.observanceId;
+ const manifest3=Buffer.from(JSON.stringify({schemaVersion:3,edition:'fixture-wiki',scope:'approved-for-publication',entries:[saint,wiki]}));
+ const e=await compileEdition({approvalBytes:manifest3,approvalDigest:sha256(manifest3),fetchRevision:async(id,revision)=>({id,revision,bytes:bodies.get('pt-PT')})});
+ assert.equal(e.index.length,2);
+ assert.match(e.files.get('pt/wiki/fictional-term.html'),/\/pt\/wiki\/indice/);
+ assert.match(e.files.get('pt/wiki/indice.html'),/\/pt\/wiki\/fictional-term/);
+ assert.match(e.files.get('pt/wiki/sitemap.xml'),/\/pt\/wiki\/indice/);
+ assert.ok(e.files.has('pt/santo/fictional-person.html'));
+ assert.equal(e.index.find(x=>x.kind==='wiki').profileId,undefined);
+ const root=await mkdtemp(join(tmpdir(),'sdd-wiki-'));try{
+  await mkdir(join(root,'assets'));await writeFile(join(root,'worker.js'),'export default {}');
+  await mkdir(join(root,'.next','server','app','pt'),{recursive:true});
+  await writeFile(join(root,'.next','server','app','pt','faq.body'),'<html lang="pt"><!--SDD_CHROME_HEADER_START--><header class="site-header">Shared fixture</header><!--SDD_CHROME_HEADER_END--><!--SDD_CHROME_FOOTER_START--><footer class="site-footer">Shared fixture</footer><!--SDD_CHROME_FOOTER_END-->');
+  await applySharedStaticChrome(e,root);
+  for(const name of ['pt/wiki/fictional-term.html','pt/wiki/indice.html','pt/santo/fictional-person.html'])assert.match(e.files.get(name),/Shared fixture/);
+  await finalizeRelease({buildRoot:root,edition:e});
+  await verifyReleaseForDeployment({buildRoot:root,approvalBytes:manifest3,approvalDigest:sha256(manifest3),branch:'main'});
+  await writeFile(join(root,'assets','pt','wiki','draft.html'),'unapproved');
+  await assert.rejects(verifyReleaseForDeployment({buildRoot:root,approvalBytes:manifest3,approvalDigest:sha256(manifest3),branch:'main'}),/unexpected|Unexpected/);
+ }finally{await rm(root,{recursive:true,force:true})}
+});
+test('schema 3 refuses draft scope in production and missing master, keeps draft Wiki noindex',async()=>{
+ const w={...entry('pt-PT'),kind:'wiki',conceptId:'concept-fixture',slug:'ficcao'};
+ delete w.profileId;delete w.observanceId;delete w.snapshotId;delete w.snapshotRevision;
+ const b=Buffer.from(JSON.stringify({schemaVersion:3,edition:'fixture-draft',scope:'private-preview',entries:[w]}));
+ const reader=async(id,revision)=>({id,revision,bytes:bodies.get('pt-PT')});
+ await assert.rejects(compileEdition({approvalBytes:b,approvalDigest:sha256(b),fetchRevision:reader}),/approval/);
+ const e=await compileEdition({approvalBytes:b,approvalDigest:sha256(b),purpose:'private-preview',fetchRevision:reader});
+ assert.match(e.files.get('pt/wiki/indice.html'),/noindex,nofollow/);
+ assert.equal(e.files.has('pt/wiki/sitemap.xml'),false);
 });
