@@ -14,6 +14,7 @@ import sharedBindings from '../data/portugal-shared-observance-bindings.json' wi
 import nationalSundayPrecedence from '../data/portugal-national-sunday-precedence-2026.json' with { type: 'json' };
 import curatedDisplayBindings from '../data/portugal-curated-display-bindings-2026.json' with { type: 'json' };
 import temporalBindings from '../data/portugal-snl-temporal-labels.json' with { type: 'json' };
+import weekdays2027 from '../data/portugal-weekday-collisions-2027.json' with { type: 'json' };
 import transfers2027 from '../data/portugal-transfer-days-2027.json' with { type: 'json' };
 import bethanyMemorial from '../data/portugal-bethany-memorial.json' with { type: 'json' };
 import canonicalObservances from '../data/canonical-observance-anchors.json' with { type: 'json' };
@@ -231,24 +232,31 @@ const publishedUidAnchors = new Map<string, (typeof canonicalBridges.bridges)[nu
     : []),
 );
 
-type TransferDay = (typeof transfers2027.pairs)[number]['days'][number];
-const transferredUidAnchors = new Map<string, TransferDay & { publishedUid: string }>();
+type NationalUidAnchor = {canonicalEventId: string; dateISO: string; rank: string | null; publishedUid: string};
+const nationalUidAnchors = new Map<string, NationalUidAnchor>();
 for (const pair of transfers2027.pairs) {
   for (const day of pair.days) {
     if ('publishedUid' in day && typeof day.publishedUid === 'string') {
-      transferredUidAnchors.set(`d1:${day.occurrenceId}`, { ...day, publishedUid: day.publishedUid });
+      nationalUidAnchors.set(`d1:${day.occurrenceId}`, { ...day, publishedUid: day.publishedUid });
     }
+  }
+}
+for (const day of weekdays2027) {
+  if (day.publishedUid && day.sourceEventId === day.primaryId) {
+    nationalUidAnchors.set(`d1:${day.sourceOccurrenceId}`, {
+      canonicalEventId: day.primaryId, dateISO: day.dateISO, rank: 'weekday', publishedUid: day.publishedUid,
+    });
   }
 }
 
 export function calendarEventUid(item: Observance): string {
   for (const source of item.sourceIds) {
-    const transfer = transferredUidAnchors.get(source);
-    if (transfer && transfer.canonicalEventId === item.id &&
-        transfer.dateISO === item.dateISO && transfer.rank === item.rankCode && item.calendarSystem === 'gregorian' &&
+    const national = nationalUidAnchors.get(source);
+    if (national && national.canonicalEventId === item.id &&
+        national.dateISO === item.dateISO && national.rank === item.rankCode && item.calendarSystem === 'gregorian' &&
         item.traditions.length === 1 && item.traditions[0] === 'roman-catholic' &&
         item.countries?.includes('PT')) {
-      return transfer.publishedUid;
+      return national.publishedUid;
     }
     const anchor = publishedUidAnchors.get(source);
     if (anchor && anchor.legacyObservanceId === item.id) {

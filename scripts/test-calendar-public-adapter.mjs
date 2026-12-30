@@ -190,7 +190,6 @@ for (const year of [2026, 2027]) {
 }
 
 await import('./test-calendar-public-surface-contract.mjs');
-console.log('D1 public calendar adapter safeguards passed.');
 
 const epiphany = calendarOccurrenceToObservance(record({
   id: 'snl-pt-2027-01-03-1c2e5751abf71074e0f4ce0f',
@@ -215,3 +214,20 @@ for (const change of [
     throw new Error('The Portuguese Epiphany UID was assigned to a different occurrence.');
   }
 }
+
+for (const [dateISO, occurrenceId, canonicalEventId, pt, en] of [
+  ['2027-01-04', 'snl-pt-2027-01-04-797673dfbae036258a2f492e', 'rc:ChristmasWeekdayJan4', 'Segunda-feira depois da Epifania', 'Monday after Epiphany'],
+  ['2027-01-05', 'snl-pt-2027-01-05-2fad0019fc6cd4143202890c', 'rc:ChristmasWeekdayJan5', 'Terça-feira depois da Epifania', 'Tuesday after Epiphany'],
+]) {
+  const item = calendarOccurrenceToObservance(record({
+    id: occurrenceId, canonicalEventId, dateISO, rankCode: 'weekday', category: 'feast',
+    labels: {pt: {locale: 'pt', name: pt, translationStatus: 'source'}, en: {locale: 'en', name: en, translationStatus: 'reviewed'}},
+  }), 'pt');
+  const uid = `calculated:roman-portugal:${dateISO}-${dateISO}@santosdodia.com`;
+  if (!item || calendarEventUid(item) !== uid) throw new Error('Lost published weekday UID on ' + dateISO);
+  for (const change of [{sourceIds: []}, {rankCode: 'memorial'}, {countries: ['BR']}, {id: 'rc:Other'}]) {
+    if (calendarEventUid({...item, ...change}) === uid) throw new Error('Misassigned weekday UID on ' + dateISO);
+  }
+}
+
+console.log('D1 public calendar adapter safeguards passed.');

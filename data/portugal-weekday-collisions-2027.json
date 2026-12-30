@@ -15,7 +15,8 @@
     ],
     "sourceRecordHash": "c2167f8a30b11cc7f41b881f8320f04201fff4927d13e936a8e2eb427652ab68",
     "sourceOccurrenceId": "snl-pt-2027-01-04-797673dfbae036258a2f492e",
-    "sourceEventId": "rc:ChristmasWeekdayJan4"
+    "sourceEventId": "rc:ChristmasWeekdayJan4",
+    "publishedUid": "calculated:roman-portugal:2027-01-04-2027-01-04@santosdodia.com"
   },
   {
     "dateISO": "2027-01-05",
@@ -33,7 +34,8 @@
     ],
     "sourceRecordHash": "30cd1c1c329b9ac4b61ecca963c4dd313f1dc0d92815631730436da4423ecece",
     "sourceOccurrenceId": "snl-pt-2027-01-05-2fad0019fc6cd4143202890c",
-    "sourceEventId": "rc:ChristmasWeekdayJan5"
+    "sourceEventId": "rc:ChristmasWeekdayJan5",
+    "publishedUid": "calculated:roman-portugal:2027-01-05-2027-01-05@santosdodia.com"
   },
   {
     "dateISO": "2027-01-07",
