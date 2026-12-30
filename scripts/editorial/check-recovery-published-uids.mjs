@@ -11,6 +11,30 @@ function identifiers(bytes) {
   const unfolded = bytes.toString('utf8').replace(/\r\n[ \t]/g, '');
   return [...unfolded.matchAll(/^UID:([^\r\n]+)\r?$/gm)].map(match => match[1]);
 }
+// These two published January events are superseded in the reviewed PT week.
+function checkJanuaryReplacements(bytes, variant) {
+  const unfolded = bytes.toString('utf8').replace(/\r\n[ \t]/g, '');
+  const events = new Map();
+  for (const match of unfolded.matchAll(/^BEGIN:VEVENT\r\n([\s\S]*?)^END:VEVENT\r?$/gm)) {
+    const lines = match[1].split('\r\n');
+    events.set(lines.find(line => line.startsWith('UID:')).slice(4), lines);
+  }
+  for (const [date, retired, replacement] of [
+    ['2027-01-02', 'calculated:roman-portugal:2027-01-02', 'rc:StsBasilGreg'],
+    ['2027-01-06', 'epiphany', 'calculated:roman-portugal:2027-01-06'],
+  ]) {
+    const suffix = '-' + date + '@santosdodia.com';
+    const start = 'DTSTART;VALUE=DATE:' + date.replaceAll('-', '');
+    const old = events.get(retired + suffix);
+    const current = events.get(replacement + suffix);
+    if (!old?.includes(start) || !old.includes('STATUS:CANCELLED') || !old.includes('SEQUENCE:1')) {
+      throw new Error(`Missing reviewed cancellation for ${date} in ${variant}`);
+    }
+    if (!current?.includes(start) || current.includes('STATUS:CANCELLED')) {
+      throw new Error(`Missing active replacement for ${date} in ${variant}`);
+    }
+  }
+}
 function digest(uids) {
   return sha256(uids.sort().join('\n'));
 }
@@ -31,7 +55,9 @@ const archive = inspectRecoveryArchive(await readFile(archivePath), pin);
 for (const [variant, expected] of Object.entries(retained)) {
   const year = Number(variant.slice(0, 4));
   const path = `calendar/releases/roman-pt/pt/${year}-${year + 1}/${archive.index[variant]}.ics`;
-  const present = identifiers(archive.files.get(path)).filter(uid => baseline.has(uid));
+  const bytes = archive.files.get(path);
+  checkJanuaryReplacements(bytes, variant);
+  const present = identifiers(bytes).filter(uid => baseline.has(uid));
   if (digest(present) !== expected) throw new Error(`Published UID set differs in ${variant} (${present.length} retained)`);
   console.log(`${variant}: ${present.length} published UIDs retained`);
 }
