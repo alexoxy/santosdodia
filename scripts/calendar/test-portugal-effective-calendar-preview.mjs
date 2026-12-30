@@ -110,6 +110,17 @@ assert.equal(massFor('rank'), undefined);
 assert.equal(approvedPreview.publicationAllowed, true);
 assert.equal(approvedPreview.productionWriteAllowed, false);
 
+// A matching occurrence count cannot detect a pointer to a different source day.
+for (const sourceId of ['future-unreviewed', 'inherited']) {
+  const mismatched = structuredClone(reconciliation);
+  const inherited = mismatched.items[0];
+  inherited.sourceOccurrenceId = sourceId;
+  inherited.dateISO = '2026-04-30';
+  assert.throws(() => buildPortugalEffectiveCalendarPreview({
+    normalized, reconciliation: mismatched, reviewPlan: approvedPlan,
+  }), /Reconciled date does not match normalized source date/u);
+}
+
 const incompletePlan = structuredClone(pendingPlan);
 incompletePlan.decisions.pop();
 assert.throws(() => buildPortugalEffectiveCalendarPreview({ normalized, reconciliation, reviewPlan: incompletePlan }), /exactly one prepared delta decision|fully consumed/u);

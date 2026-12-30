@@ -104,6 +104,7 @@ export function buildPortugalEffectiveCalendarPreview({ normalized, reconciliati
   for (const item of yearItems) {
     const source = normalizedById.get(item.sourceOccurrenceId);
     if (!source) throw new Error(`Missing normalized SNL occurrence ${item.sourceOccurrenceId}.`);
+    if (source.dateISO !== item.dateISO) throw new Error(`Reconciled date does not match normalized source date for ${source.id}.`);
     let canonicalEventId;
     let rank;
     let resolution;
