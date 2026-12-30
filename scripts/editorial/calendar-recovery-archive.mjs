@@ -38,7 +38,8 @@ export function inspectRecoveryArchive(bytes,pin){
     const stamps = lines.filter(line => line.startsWith('DTSTAMP:'));
     if (stamps.length !== 1 || !/^DTSTAMP:\d{8}T\d{6}Z$/.test(stamps[0])) fail('Invalid recovery event timestamp');
     const content = sha256(lines.filter(line => !line.startsWith('DTSTAMP:')).join('\r\n'));
-    events.set(uid, {stamp: stamps[0], content});
+    const start = lines.find(line => line.startsWith('DTSTART;VALUE=DATE:')).slice(-8);
+    events.set(uid, {stamp: stamps[0], content, start, cancelled: lines.includes('STATUS:CANCELLED')});
   });
   revisions.set(row.variant, events);
   if(!result.valid)fail('Incomplete recovery edition: '+row.variant+' ('+result.reason+')');
@@ -49,6 +50,13 @@ export function inspectRecoveryArchive(bytes,pin){
  let previous = new Map();
  for (const variant of Object.keys(variants)) {
    const current = revisions.get(variant);
+   const {year, bridge} = variants[variant];
+   const bridgeDates = new Set(bridge.map(date => date.replaceAll('-', '')));
+   for (const [uid, event] of previous) {
+     const eventYear = Number(event.start.slice(0, 4));
+     const inWindow = eventYear === year || eventYear === year + 1 || bridgeDates.has(event.start);
+     if (inWindow && !event.cancelled && !current.has(uid)) fail('Active recovery UID disappeared inside the retained window');
+   }
    for (const [uid, event] of current) {
      const old = previous.get(uid);
      if (!old) continue;

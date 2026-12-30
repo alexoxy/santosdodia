@@ -42,3 +42,17 @@ test('overlapping windows preserve event timestamps even with unordered members'
   assert.throws(() => verify(body => body.replace('DTSTAMP:', 'X-REMOVED:')), /Invalid recovery event timestamp/);
   assert.equal(verify(body => changed(later(body))).files.size, 4);
 });
+
+test('a different UID cannot silently replace an active event on a retained date', () => {
+  for (const index of [1, 2, 3]) {
+    const archive = fixture();
+    const row = archive.members[index];
+    const date = index === 1 ? '20261225' : '20270103';
+    const original = 'UID:fixture-' + date + '@santosdodia.com';
+    const body = Buffer.from(row.base64, 'base64').toString();
+    assert.ok(body.includes(original));
+    archive.members[index] = member(row.variant, Buffer.from(body.replace(original, 'UID:replacement@example.test')));
+    const {bytes, pin} = pack(archive);
+    assert.throws(() => inspectRecoveryArchive(bytes, pin), /Active recovery UID disappeared/);
+  }
+});
