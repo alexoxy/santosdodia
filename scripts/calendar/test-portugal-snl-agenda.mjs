@@ -81,6 +81,34 @@ assert.deepEqual(principalFacts(simpleReadings), {
     { role: 'gospel', alternatives: ['Mc 16, 15-18'] },
   ],
 });
+const cycleMarker = 'ou (próprias do Ano B):';
+const cycleReadings = [
+  'Missa própria.',
+  'L 1  Is 42, 1-4; Sl 28 (29), 1-2',
+  'L 2  At 10, 34-38',
+  'Ev  Mc 1, 7-11',
+  cycleMarker,
+  'L 1  Is 55, 1-11; Sl Is 12, 2-3',
+  'L 2  1Jo 5, 1-9',
+  'Ev  Mc 1, 7-11',
+];
+const cycleMass = principalFacts(cycleReadings.join('\\n'));
+assert.equal(cycleMass.readings, undefined);
+assert.deepEqual(cycleMass.readingSets.map(set => [
+  set.sundayCycle, ...set.readings.map(slot => [slot.role, ...slot.alternatives]),
+]), [
+  [undefined, ['first', 'Is 42, 1-4'], ['psalm', 'Sl 28 (29), 1-2'],
+    ['second', 'At 10, 34-38'], ['gospel', 'Mc 1, 7-11']],
+  ['B', ['first', 'Is 55, 1-11'], ['psalm', 'Sl Is 12, 2-3'],
+    ['second', '1Jo 5, 1-9'], ['gospel', 'Mc 1, 7-11']],
+]);
+for (const removed of [1, 2, 3, 5, 6, 7]) {
+  const incomplete = cycleReadings.filter((_, index) => index !== removed);
+  const mass = principalFacts(incomplete.join('\\n'));
+  assert.equal(mass.readings, undefined);
+  assert.equal(mass.readingSets, undefined);
+}
+
 const choiceMass = 'Missa à escolha (cf. p. 19, n. 18).';
 const choiceReadings = simpleReadings.replace('Missa própria.', choiceMass);
 assert.equal(principalFacts(choiceReadings).readings, undefined);
