@@ -55,6 +55,8 @@
     ],
     "sourceRecordHash": "701c71ecb2973a789c823d99e61d766d818427d47dcb7f805684c2483da4cd01",
     "sourceOccurrenceId": "snl-pt-2027-01-07-27af00e668eb9ac452ff567a",
-    "sourceEventId": "rc:StRayPenyafort"
+    "sourceEventId": "rc:StRayPenyafort",
+    "primaryOccurrenceId": "santosdia-rule-pt-2027-01-07-rc:DayAfterEpiphanyJan7",
+    "publishedUid": "calculated:roman-portugal:2027-01-07-2027-01-07@santosdodia.com"
   }
 ]

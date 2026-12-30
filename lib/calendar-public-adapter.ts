@@ -242,8 +242,9 @@ for (const pair of transfers2027.pairs) {
   }
 }
 for (const day of weekdays2027) {
-  if (day.publishedUid && day.sourceEventId === day.primaryId) {
-    nationalUidAnchors.set(`d1:${day.sourceOccurrenceId}`, {
+  const primaryOccurrenceId = day.sourceEventId === day.primaryId ? day.sourceOccurrenceId : day.primaryOccurrenceId;
+  if (day.publishedUid && primaryOccurrenceId) {
+    nationalUidAnchors.set(`d1:${primaryOccurrenceId}`, {
       canonicalEventId: day.primaryId, dateISO: day.dateISO, rank: 'weekday', publishedUid: day.publishedUid,
     });
   }

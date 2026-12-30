@@ -217,6 +217,7 @@ for (const change of [
 
 for (const [dateISO, occurrenceId, canonicalEventId, pt, en] of [
   ['2027-01-04', 'snl-pt-2027-01-04-797673dfbae036258a2f492e', 'rc:ChristmasWeekdayJan4', 'Segunda-feira depois da Epifania', 'Monday after Epiphany'],
+  ['2027-01-07', 'santosdia-rule-pt-2027-01-07-rc:DayAfterEpiphanyJan7', 'rc:DayAfterEpiphanyJan7', 'Quinta-feira depois da Epifania', 'Thursday after Epiphany'],
   ['2027-01-05', 'snl-pt-2027-01-05-2fad0019fc6cd4143202890c', 'rc:ChristmasWeekdayJan5', 'Terça-feira depois da Epifania', 'Tuesday after Epiphany'],
 ]) {
   const item = calendarOccurrenceToObservance(record({
@@ -228,6 +229,18 @@ for (const [dateISO, occurrenceId, canonicalEventId, pt, en] of [
   for (const change of [{sourceIds: []}, {rankCode: 'memorial'}, {countries: ['BR']}, {id: 'rc:Other'}]) {
     if (calendarEventUid({...item, ...change}) === uid) throw new Error('Misassigned weekday UID on ' + dateISO);
   }
+}
+
+const raymond = calendarOccurrenceToObservance(record({
+  id: 'snl-pt-2027-01-07-27af00e668eb9ac452ff567a', canonicalEventId: 'rc:StRayPenyafort',
+  dateISO: '2027-01-07', rankCode: 'optional-memorial', category: 'saint',
+  labels: {
+    pt: {locale: 'pt', name: 'S. Raimundo de Penaforte, presbítero', translationStatus: 'source'},
+    en: {locale: 'en', name: 'Saint Raymond of Penyafort, Priest', translationStatus: 'reviewed'},
+  },
+}), 'pt');
+if (!raymond || calendarEventUid(raymond) !== 'rc:StRayPenyafort-2027-01-07@santosdodia.com') {
+  throw new Error('The optional memorial must keep its own identity.');
 }
 
 console.log('D1 public calendar adapter safeguards passed.');

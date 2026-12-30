@@ -419,6 +419,7 @@ const daily = primaryByDate.map(({ dateISO, primary, secondary }) => {
   if (weekday && weekday.sourceEventId !== primary.canonicalEventId && sourceItems[0].dayLabel) {
     const [item] = sourceItems;
     labels.pt = { label: item.dayLabel, source: 'portugal-national-liturgy-secretariat',
+      ...(weekday.primaryOccurrenceId ? {sourceOccurrenceId: weekday.primaryOccurrenceId} : {}),
       sourceUid: item.sourceUid, sourceRecordHashes: [item.recordHash], sourceUrl: 'https://www.liturgia.pt/agenda/agenda.ics' };
   }
   const primaryLabel = primary && reviewedPortugueseLabel(primary, sourceItems, bindings);
