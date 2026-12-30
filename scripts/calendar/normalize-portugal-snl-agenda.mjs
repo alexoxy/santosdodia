@@ -92,18 +92,41 @@ function nationalMassFacts(description, rank) {
     && /^\p{Lu}[\p{Lu} ,–-]+$/u.test(block[index - 1])
     && /^SÁBADO à tarde$/iu.test(block[index + 1] ?? ''));
   const serviceLines = block.slice(office + 1, evening < 0 ? undefined : evening - 1);
-  if (serviceLines.length !== 3 && serviceLines.length !== 4) return facts;
-  const [mass, first] = serviceLines;
+  const [mass, ...readingLines] = serviceLines;
   const weekdayChoice = rank == null && /^Verde [–—-] Ofício da féria\.$/iu.test(block[office])
     && /^Missa à escolha \(cf\. p\. \d+, n\. \d+\)\.$/iu.test(mass);
   if ((!weekdayChoice && !/^(?:\+\s+)?Missa (?:(?:própria|da féria)\b|da memória(?=[.,]|$))/iu.test(mass)) || /vigília|vespertina|à tarde/iu.test(mass)) return facts;
-  const lesson = /^L\s*1\s*:?\s+(.+?);\s*(Sl\s+.+)$/u.exec(first);
-  const gospel = /^Ev\s*:?\s+((?:Mt|Mc|Lc|Jo)\s+.+)$/u.exec(serviceLines.at(-1));
-  if (!lesson || !gospel) return facts;
+  const marker = /^ou \(próprias do Ano ([ABC])\):$/u;
+  const split = readingLines.findIndex(line => marker.test(line));
+  if (split >= 0) {
+    if (split !== 3 || readingLines.length !== 7 || rank !== 'feast' || !/^\+?\s*Missa própria\b/iu.test(mass)) return facts;
+    const standard = parseMassReadings(readingLines.slice(0, split));
+    const alternative = parseMassReadings(readingLines.slice(split + 1));
+    if (standard && alternative) {
+      facts.readingSets = [
+        { readings: standard },
+        { sundayCycle: marker.exec(readingLines[split])[1], readings: alternative },
+      ];
+    }
+    return facts;
+  }
+  const readings = parseMassReadings(readingLines);
+  if (readings) {
+    facts.readings = readings;
+    if (weekdayChoice) facts.service = 'ferial-default';
+  }
+  return facts;
+}
+
+function parseMassReadings(lines) {
+  if (lines.length !== 2 && lines.length !== 3) return null;
+  const lesson = /^L\s*1\s*:?\s+(.+?);\s*(Sl\s+.+)$/u.exec(lines[0]);
+  const gospel = /^Ev\s*:?\s+((?:Mt|Mc|Lc|Jo)\s+.+)$/u.exec(lines.at(-1));
+  if (!lesson || !gospel) return null;
   const slots = [['first', lesson[1]], ['psalm', lesson[2]]];
-  if (serviceLines.length === 4) {
-    const second = /^L\s*2\s*:?\s+(.+)$/u.exec(serviceLines[2]);
-    if (!second) return facts;
+  if (lines.length === 3) {
+    const second = /^L\s*2\s*:?\s+(.+)$/u.exec(lines[1]);
+    if (!second) return null;
     slots.push(['second', second[1]]);
   }
   slots.push(['gospel', gospel[1]]);
@@ -112,14 +135,13 @@ function nationalMassFacts(description, rank) {
   if (readings.every(({role, alternatives}) => alternatives.every(option => {
     // Preserve the published numbering in the output, including its equivalent in parentheses.
     const citation = role === 'psalm'
-      ? option.replace(/^Sl (\d+)(?: [AB])? \(\d+[AB]?\),/u, 'Sl $1,')
+      ? option.replace(/^Sl Is (?=\d+,)/u, 'Is ').replace(/^Sl (\d+)(?: [AB])? \(\d+[AB]?\),/u, 'Sl $1,')
       : option.replace(/ \(gr\. \d+[-–]\d+\)$/u, '');
     return reference.test(citation);
   }))) {
-    facts.readings = readings;
-    if (weekdayChoice) facts.service = 'ferial-default';
+    return readings;
   }
-  return facts;
+  return null;
 }
 
 function rankedHeadingItems(heading) {
