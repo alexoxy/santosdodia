@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { getDiscoveryTopic, getObservancesForTopic, topicDescription, topicLabel, topicsForObservance, type DiscoveryKind } from '../../data/discovery';
-import { traditionLabel } from '../../data/observances';
+import { getDiscoveryTopic, topicDescription, topicLabel, topicsForObservance, type DiscoveryKind } from '../../data/discovery';
+import { traditionLabel, type Observance } from '../../data/observances';
 import { getFeatureCopy } from '../../lib/feature-copy';
 import { ui, type Locale } from '../../lib/i18n';
 import { displayObservanceName, displayPatronages } from '../../lib/locale-display';
@@ -12,15 +12,13 @@ const TOPIC_COPY = {
   fr: { calendar: 'Explorer le calendrier chrétien', search: 'Rechercher davantage de saints et de patronages' }
 } as const;
 
-export default function PatronageTopicView({ kind, slug, locale }: { kind: Exclude<DiscoveryKind, 'place'>; slug: string; locale: Locale }) {
+export default function PatronageTopicView({ kind, slug, locale, items }: { kind: Exclude<DiscoveryKind, 'place'>; slug: string; locale: Locale; items: readonly Observance[] }) {
   const topic = getDiscoveryTopic(kind, slug);
   if (!topic) return null;
 
   const feature = getFeatureCopy(locale);
   const copy = ui[locale];
   const topicCopy = TOPIC_COPY[locale as keyof typeof TOPIC_COPY] ?? TOPIC_COPY.en;
-  const year = new Date().getFullYear();
-  const items = getObservancesForTopic(topic, year, locale);
   const eyebrow = kind === 'profession' ? feature.byProfession : feature.associatedWith;
 
   return <div className="page-stack">
