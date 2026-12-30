@@ -53,6 +53,32 @@ async function main() {
     assert.match(discoveryText, /https:\/\/www\.santosdodia\.com\/calendar\/subscribe/);
     const directAsset = path.join(openNextDirectory, 'assets', 'llms.txt');
     if (fs.existsSync(directAsset)) assert.equal(fs.readFileSync(directAsset, 'utf8'), discoveryText, 'Direct static asset shadows crawler discovery');
+    // Metadata assets must preserve exact compiled bytes, cache semantics and
+    // security headers through the public asset router (GET and HEAD).
+    const metadataHeaders = {
+      'cache-control': 'public, max-age=0, must-revalidate',
+      'strict-transport-security': 'max-age=31536000',
+      'x-content-type-options': 'nosniff',
+      'x-frame-options': 'SAMEORIGIN',
+      'referrer-policy': 'strict-origin-when-cross-origin',
+      'permissions-policy': 'camera=(), microphone=(), geolocation=(), browsing-topics=()'
+    };
+    for (const [filename, contentType] of [['robots.txt', 'text/plain; charset=utf-8'], ['manifest.webmanifest', 'application/manifest+json']]) {
+      const pathname = '/' + filename;
+      const compiled = fs.readFileSync(path.join(root, '.next/server/app', filename + '.body'));
+      assert.deepEqual(fs.readFileSync(path.join(openNextDirectory, 'assets', filename)), compiled);
+      for (const headers of [{ 'user-agent': 'Googlebot' }, { 'user-agent': 'OAI-SearchBot', 'accept-language': 'pt-PT', cookie: 'sdd-locale=pt' }]) {
+        const response = await miniflare.dispatchFetch('http://localhost' + pathname, { headers });
+        assert.equal(response.status, 200);
+        assert.deepEqual(Buffer.from(await response.arrayBuffer()), compiled);
+        assert.equal(response.headers.get('content-type'), contentType);
+        for (const [key, value] of Object.entries(metadataHeaders)) assert.equal(response.headers.get(key), value, pathname + ' ' + key);
+        const head = await miniflare.dispatchFetch('http://localhost' + pathname, { method: 'HEAD', headers });
+        assert.equal(head.status, 200);
+        assert.equal((await head.arrayBuffer()).byteLength, 0);
+        assert.equal(head.headers.get('content-type'), contentType);
+      }
+    }
     const manifest=JSON.parse(fs.readFileSync(path.join(root,'.next','prerender-manifest.json'),'utf8'));
     const localized=Object.keys(manifest.routes).filter(p=>/^\/(en|es|pt|it)\/(faq|calendar\/subscribe|guides(?:\/[a-z0-9-]+)?)$/.test(p));
     assert.ok(localized.length>=36,'Missing localized SEO assets');
