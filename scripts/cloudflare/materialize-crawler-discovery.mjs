@@ -23,7 +23,47 @@ export async function materializeCrawlerDiscovery(root = process.cwd()) {
   console.log('Canonical crawler discovery materialized:', bytes.length, 'bytes');
 }
 
+
+/** Install only canonical Next build bytes for the two invariant metadata
+ * routes. Never render a second robots policy, nor bake Cloudflare's managed
+ * robots additions into the repository (they belong to the zone). */
+export async function materializeMetadataAssets(root = process.cwd()) {
+  const manifest = JSON.parse(await readFile(resolve(root, '.next/prerender-manifest.json'), 'utf8'));
+  const specs = [
+    ['robots.txt', 16 * 1024, body => {
+      const text = body.toString('utf8');
+      return /^User-Agent: \*$/mi.test(text) &&
+        /^Disallow: \/api\/v1\/context$/m.test(text) &&
+        /^Disallow: \/api\/v1\/system\/$/m.test(text) &&
+        /^Sitemap: https:\/\/www\.santosdodia\.com\/sitemap\.xml$/m.test(text);
+    }],
+    ['manifest.webmanifest', 16 * 1024, body => {
+      const value = JSON.parse(body.toString('utf8'));
+      return value.name === 'Santos do Dia' && value.start_url === '/';
+    }]
+  ];
+  for (const [filename, maxBytes, validate] of specs) {
+    const route = manifest.routes['/' + filename];
+    if (!route || route.initialRevalidateSeconds !== false) throw new Error('Metadata is not static: ' + filename);
+    const input = resolve(root, '.next/server/app', filename + '.body');
+    const output = resolve(root, '.open-next/assets', filename);
+    const stat = await lstat(input);
+    if (!stat.isFile() || stat.isSymbolicLink() || !stat.size || stat.size > maxBytes) throw new Error('Invalid metadata asset: ' + filename);
+    const bytes = await readFile(input);
+    if (!validate(bytes)) throw new Error('Metadata contract missing: ' + filename);
+    try {
+      await writeFile(output, bytes, { flag: 'wx' });
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+      const existing = await lstat(output);
+      if (!existing.isFile() || existing.isSymbolicLink() || !bytes.equals(await readFile(output))) throw new Error('Conflicting static metadata asset: ' + filename);
+    }
+    console.log('Canonical metadata materialized:', filename, bytes.length, 'bytes');
+  }
+}
+
 export async function materializeInternationalDiscovery(root=process.cwd()) {
+  await materializeMetadataAssets(root);
   await materializeInternationalPages(root);
   await materializeSiteChromeStyles(root);
   const sitemapInput=resolve(root,'.next/server/app/sitemap.xml.body');
