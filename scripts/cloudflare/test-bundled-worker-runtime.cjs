@@ -114,6 +114,22 @@ async function main() {
       const staticPart=cls==='main-nav'?staticPt.header:staticPt.footer;
       assert.deepEqual(hrefs(dynamicHtml,cls),hrefs(staticPart,cls),`${cls}: dynamic and static navigation differ`);
     }
+    // Withheld patronage topics must not enter dynamic generation or expose
+    // unreviewed claims. Preserve the existing localized not-found surface.
+    const patronagePage = fs.readFileSync(path.join(root, 'app/patronage/[slug]/page.tsx'), 'utf8');
+    const patronageView = fs.readFileSync(path.join(root, 'app/components/PatronageTopicView.tsx'), 'utf8');
+    assert.match(patronagePage, /export const dynamicParams = false;/);
+    assert.equal((patronagePage.match(/getObservancesForTopic\(/g) || []).length, 1);
+    assert.match(patronagePage, /<PatronageTopicView[^>]*items=\{items\}/);
+    assert.doesNotMatch(patronageView, /getObservancesForTopic|new Date\(\)\.getFullYear\(\)/);
+    for (const locale of ['pt', 'en']) {
+      const withheld = await miniflare.dispatchFetch('http://localhost/patronage/militares', {
+        headers: { 'accept-language': locale === 'pt' ? 'pt-PT' : 'en', cookie: 'sdd-locale=' + locale }
+      });
+      assert.equal(withheld.status, 404, 'Withheld patronage must be a true 404: ' + locale);
+      const html = await withheld.text();
+      assert.doesNotMatch(html, /"termCode":"militares"|class="saint-preview"/);
+    }
     // The pinned editorial release may contain one or more exact approved static biographies.
     for(const dir of ['pt/santo','en/saint','es/santo','it/santo']){
       const directory=path.join(openNextDirectory,'assets',dir);if(!fs.existsSync(directory))continue;
