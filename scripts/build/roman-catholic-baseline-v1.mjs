@@ -328,7 +328,10 @@ function holyWeekDay(row, sourceItems, reference) {
   };
 }
 
-const weekdayDecisions = new Map(readData('portugal-weekday-collisions-2026').map(row => [row.dateISO, row]));
+const weekdayDecisions = new Map([
+  ...readData('portugal-weekday-collisions-2026'),
+  ...readData('portugal-weekday-collisions-2027'),
+].map(row => [row.dateISO, row]));
 const directoryMemorials = readData('portugal-snl-directory-review-2026');
 const properDays = new Map([
   ...readData('portugal-proper-principal-2026'),

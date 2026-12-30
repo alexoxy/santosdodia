@@ -1,0 +1,58 @@
+[
+  {
+    "dateISO": "2027-01-04",
+    "primaryId": "rc:ChristmasWeekdayJan4",
+    "actions": {
+      "rc:ChristmasWeekdayJan4": "celebrate"
+    },
+    "referenceOnly": [],
+    "referenceHashes": [
+      "eedb0a0e7eb768568e39187f7b32410f9b4f60a749d8bde5fb21dd4ae88d234c"
+    ],
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "sourceRecordHash": "c2167f8a30b11cc7f41b881f8320f04201fff4927d13e936a8e2eb427652ab68",
+    "sourceOccurrenceId": "snl-pt-2027-01-04-797673dfbae036258a2f492e",
+    "sourceEventId": "rc:ChristmasWeekdayJan4"
+  },
+  {
+    "dateISO": "2027-01-05",
+    "primaryId": "rc:ChristmasWeekdayJan5",
+    "actions": {
+      "rc:ChristmasWeekdayJan5": "celebrate"
+    },
+    "referenceOnly": [],
+    "referenceHashes": [
+      "1e0866192ae58949bd0a4bb2164fa8035b1af9ced7c3842b45967091b8debb01"
+    ],
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "sourceRecordHash": "30cd1c1c329b9ac4b61ecca963c4dd313f1dc0d92815631730436da4423ecece",
+    "sourceOccurrenceId": "snl-pt-2027-01-05-2fad0019fc6cd4143202890c",
+    "sourceEventId": "rc:ChristmasWeekdayJan5"
+  },
+  {
+    "dateISO": "2027-01-07",
+    "primaryId": "rc:DayAfterEpiphanyJan7",
+    "actions": {
+      "rc:DayAfterEpiphanyJan7": "celebrate",
+      "rc:StRayPenyafort": "offer-as-option"
+    },
+    "referenceOnly": [],
+    "referenceHashes": [
+      "02a5802aa4fcfa93d981867de1b42bc2cd3615dc2f87f354ea9d36f51ea2a90f",
+      "8f5ecf24d0066f36d746f9df19958ea379a548b5b69ebb7851ac977959e1659d"
+    ],
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "sourceRecordHash": "701c71ecb2973a789c823d99e61d766d818427d47dcb7f805684c2483da4cd01",
+    "sourceOccurrenceId": "snl-pt-2027-01-07-27af00e668eb9ac452ff567a",
+    "sourceEventId": "rc:StRayPenyafort"
+  }
+]
