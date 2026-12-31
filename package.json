@@ -19,7 +19,7 @@
     "cloudflare:release:upload": "node scripts/editorial/release.mjs upload",
     "cloudflare:release:deploy": "node scripts/editorial/release.mjs deploy",
     "cloudflare:guardrails-audit": "node scripts/cloudflare-free-guardrails.mjs audit",
-    "cloudflare:guardrails-test": "node scripts/test-cloudflare-free-guardrails.mjs && node scripts/cloudflare/test-worker-analytics.mjs",
+    "cloudflare:guardrails-test": "node scripts/test-cloudflare-free-guardrails.mjs && node scripts/cloudflare/test-worker-analytics.mjs && node --test scripts/cloudflare/test-static-asset-budget.mjs",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "api:validate": "node scripts/validate-api-contracts.mjs",
     "autonomy:plan": "node scripts/autonomy/build-plan.mjs",

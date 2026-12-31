@@ -36,3 +36,20 @@ test('approved biography uses the same generated shared header and footer, witho
   assert.equal(strip(before),strip(after));
  }finally{await rm(d,{recursive:true,force:true})}
 });
+
+test('release preflight and pre-upload both reject an over-size non-editorial static asset',async()=>{
+ const {truncate}=await import('node:fs/promises');
+ const d=await mkdtemp(join(tmpdir(),'editorial-budget-'));
+ try{
+   await mkdir(join(d,'assets'));await writeFile(join(d,'worker.js'),'export default {}');
+   const file=join(d,'assets','large.bin');await writeFile(file,'x');await truncate(file,25*1024*1024+1);
+   const edition=await compile();
+   await assert.rejects(finalizeRelease({buildRoot:d,edition}),/25 MiB/);
+   await assert.rejects(readFile(join(d,'editorial-release-receipt.json')),e=>e.code==='ENOENT');
+   await assert.rejects(readFile(join(d,'assets','pt','santo','santo-ficticio.html')),e=>e.code==='ENOENT');
+   await truncate(file,1);await finalizeRelease({buildRoot:d,edition});
+   await truncate(file,25*1024*1024+1);
+   const approvalBytes=manifest();
+   await assert.rejects(verifyReleaseForDeployment({buildRoot:d,approvalBytes,approvalDigest:sha256(approvalBytes),branch:'main'}),/25 MiB/);
+ }finally{await rm(d,{recursive:true,force:true})}
+});

@@ -1,6 +1,7 @@
 import { lstat, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join,resolve } from 'node:path';
 import { sha256,installEdition,verifyEditionAssets,readApproval,indexFor,expectedEditionNames } from './approved-edition.mjs';
+import { assertStaticAssetBudget } from '../cloudflare/static-asset-budget.mjs';
 const fail=m=>{throw new Error(m)};
 const RECEIPT='editorial-release-receipt.json';
 export async function bundleDigest(root){
@@ -31,7 +32,9 @@ export async function finalizeRelease({buildRoot,edition,archivePinDigest,contin
   if(!worker.isFile()||worker.isSymbolicLink())fail('Build Worker first');
   if(archivePinDigest!==undefined&&!/^[a-f0-9]{64}$/.test(archivePinDigest))fail('Invalid archive pin digest');
   if(continuityDigest!==undefined&&!/^[a-f0-9]{64}$/.test(continuityDigest))fail('Invalid release continuity digest');
+  await assertStaticAssetBudget(join(root,'assets'),{additions:edition.files.values()});
   const hashes=await installEdition(join(root,'assets'),edition);
+  await assertStaticAssetBudget(join(root,'assets'));
   await verifyEditionAssets(join(root,'assets'),hashes,edition.schemaVersion??1);
   const receipt={schemaVersion:edition.schemaVersion??1,purpose:edition.purpose,edition:edition.edition,approvalDigest:edition.approvalDigest,assetHashes:hashes,index:edition.index,...(archivePinDigest===undefined?{}:{archivePinDigest}),...(continuityDigest===undefined?{}:{continuityDigest}),bundleSha256:await bundleDigest(root)};
   await writeFile(join(root,RECEIPT),JSON.stringify(receipt,null,2)+'\n',{flag:'wx',mode:0o600});
@@ -50,6 +53,7 @@ export async function verifyReleaseForDeployment({buildRoot,approvalBytes,approv
   if(JSON.stringify(r.index)!==JSON.stringify(expectedIndex))fail('Release index approval mismatch');
   const expectedNames=expectedEditionNames(approval);
   if(JSON.stringify(Object.keys(r.assetHashes).sort())!==JSON.stringify(expectedNames))fail('Missing or unexpected approved assets');
+  await assertStaticAssetBudget(join(root,'assets'));
   await verifyEditionAssets(join(root,'assets'),r.assetHashes,r.schemaVersion);
   if(r.bundleSha256!==await bundleDigest(root))fail('Release package changed after validation');
   return r;

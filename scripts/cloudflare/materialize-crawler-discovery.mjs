@@ -1,6 +1,7 @@
 import { lstat, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { assertStaticAssetBudget } from './static-asset-budget.mjs';
 
 // One canonical route generates the text. OpenNext places force-static route
 // output in its cache, so explicitly install the same bytes as a public asset.
@@ -115,4 +116,5 @@ export async function materializeInternationalPages(root=process.cwd()) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   await materializeCrawlerDiscovery();
   await materializeInternationalDiscovery();
+  console.log('Static asset budget:', await assertStaticAssetBudget(resolve('.open-next/assets')));
 }
