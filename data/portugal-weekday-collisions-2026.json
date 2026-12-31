@@ -1,0 +1,285 @@
+[
+  {
+    "dateISO": "2026-02-21",
+    "primaryId": "rc:SaturdayAfterAshWednesday",
+    "actions": {
+      "rc:SaturdayAfterAshWednesday": "celebrate",
+      "rc:StPeterDamian": "offer-as-commemoration"
+    },
+    "referenceOnly": [],
+    "referenceHashes": [
+      "80715b23b3f98c7e4d29954ee9b14297c30262952d321bbf86230b314ab2cfa4",
+      "aecf812aa56fd20dee187fe9dbab335b195ee6da151e7ff1637b064706841771"
+    ],
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "sourceRecordHash": "628ff7ec5a3004a6a7f304e56a7f265dc00cee5c3fce03fadb079adfecc73923",
+    "sourceOccurrenceId": "snl-pt-2026-02-21-b5e6f79a26c393c9ccd5f6c9",
+    "sourceEventId": "rc:SaturdayAfterAshWednesday"
+  },
+  {
+    "dateISO": "2026-02-23",
+    "primaryId": "rc:LentWeekday1Monday",
+    "actions": {
+      "rc:LentWeekday1Monday": "celebrate",
+      "rc:StPolycarp": "offer-as-commemoration"
+    },
+    "referenceOnly": [],
+    "referenceHashes": [
+      "a8ba5f31980c114dbfdf9939c864133245deeb82e632def76e8a3882ccf0d64a",
+      "d0cbe0f1c199334e7629f132957ef6124c9b45477058d0740df6edec79842e61"
+    ],
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "sourceRecordHash": "9b445304ca6867603ab43ae2900f0b63fa38c76e38290a570b3fe5764371c43b",
+    "sourceOccurrenceId": "snl-pt-2026-02-23-f701796d041796bea81e3716",
+    "sourceEventId": "rc:LentWeekday1Monday"
+  },
+  {
+    "dateISO": "2026-02-27",
+    "primaryId": "rc:LentWeekday1Friday",
+    "actions": {
+      "rc:LentWeekday1Friday": "celebrate",
+      "rc:StGregoryNarek": "offer-as-commemoration"
+    },
+    "referenceOnly": [],
+    "referenceHashes": [
+      "8d767b18112ec35edb853fc45484aee2541cb65e33751245454a7c3454b60d7c",
+      "c65493ec0af5075e269d99b082eeca9b19509b9de2848d6d926f7be138f56d73"
+    ],
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "sourceRecordHash": "ffd906f427b7dcfe443d6c1515f65394f33e20e51d865fffc3a04209ccaab7a2",
+    "sourceOccurrenceId": "snl-pt-2026-02-27-4338451cca38500b15b15008",
+    "sourceEventId": "rc:LentWeekday1Friday"
+  },
+  {
+    "dateISO": "2026-03-04",
+    "primaryId": "rc:LentWeekday2Wednesday",
+    "actions": {
+      "rc:LentWeekday2Wednesday": "celebrate",
+      "rc:StCasimir": "offer-as-commemoration"
+    },
+    "referenceOnly": [],
+    "referenceHashes": [
+      "456c903e732d8974d199d24ae36625ebd01e075afe733ed167762648d7429b8a",
+      "b409863a9568b24377cde87dc5d38ce7793aa627041a820cbf6e2d194da37850"
+    ],
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "sourceRecordHash": "5015421ace99c82d3356dccdd4db5fb9c36f56b6f81db113a6e352f56727e5e8",
+    "sourceOccurrenceId": "snl-pt-2026-03-04-e010ccb54ce9b0d83eb1e20c",
+    "sourceEventId": "rc:LentWeekday2Wednesday"
+  },
+  {
+    "dateISO": "2026-03-07",
+    "primaryId": "rc:LentWeekday2Saturday",
+    "actions": {
+      "rc:LentWeekday2Saturday": "celebrate",
+      "rc:StsPerpetuaFelicity": "offer-as-commemoration"
+    },
+    "referenceOnly": [],
+    "referenceHashes": [
+      "386a861275ad87603321969ed8c7563da39529adad32d8031419876726f89100",
+      "c7c16cafb74e3f8432f4797afea91b4596582ece2105d151954a3ba7c1a0dd9f"
+    ],
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "sourceRecordHash": "56a009af28b73a618983b8dd1d6503a2cbb94dcd79e7d4a1a3916a02a91fd9e9",
+    "sourceOccurrenceId": "snl-pt-2026-03-07-aa5d7355b3b5e85d9a021554",
+    "sourceEventId": "rc:LentWeekday2Saturday"
+  },
+  {
+    "dateISO": "2026-03-09",
+    "primaryId": "rc:LentWeekday3Monday",
+    "actions": {
+      "rc:LentWeekday3Monday": "celebrate",
+      "rc:StFrancesRome": "offer-as-commemoration"
+    },
+    "referenceOnly": [],
+    "referenceHashes": [
+      "749cf854228e4a21825c89830c196f54e2eee5a19160025bffae965ddc504c6c",
+      "7aba480696ec05b6d44d355fa2a73c8f7b52e3da60c0ec17fec2f285c1c13aa9"
+    ],
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "sourceRecordHash": "cd23ed17b346baf9924ac53a6b7b9b11af99a1b370f532c604e4162833cc4568",
+    "sourceOccurrenceId": "snl-pt-2026-03-09-afe017eeb75aef4ad905a494",
+    "sourceEventId": "rc:LentWeekday3Monday"
+  },
+  {
+    "dateISO": "2026-03-17",
+    "primaryId": "rc:LentWeekday4Tuesday",
+    "actions": {
+      "rc:LentWeekday4Tuesday": "celebrate",
+      "rc:StPatrick": "offer-as-commemoration"
+    },
+    "referenceOnly": [],
+    "referenceHashes": [
+      "d0bce9131af68a7884c570284e4a951f169b680b895e503fbb9117ce7f7b01a0",
+      "f0a4029856ff9fd5359f37e8d01d813e04aa885950f56de8fa10bbd822b81bb1"
+    ],
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "sourceRecordHash": "724d485d20eccbcaa399036e111c4b038e7f9c94f43b51cf3e8265d6bca37cb8",
+    "sourceOccurrenceId": "snl-pt-2026-03-17-8dccd0b8769037bb3f3b5f5b",
+    "sourceEventId": "rc:LentWeekday4Tuesday"
+  },
+  {
+    "dateISO": "2026-03-18",
+    "primaryId": "rc:LentWeekday4Wednesday",
+    "actions": {
+      "rc:LentWeekday4Wednesday": "celebrate",
+      "rc:StCyrilJerusalem": "offer-as-commemoration"
+    },
+    "referenceOnly": [],
+    "referenceHashes": [
+      "9453c36be696e768775993bd91ba39daab759e561a51e642d0e17a40254d7f08",
+      "a452865b3b4d1603e9aa278e970ba80b6b237b91597b1704d5bf0fa4fb3ff85d"
+    ],
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "sourceRecordHash": "c17c716e1ccbac5991f3a7f250f7c49e801ca5cd084b223f75ce52af28bd5207",
+    "sourceOccurrenceId": "snl-pt-2026-03-18-5c02069a1c38f0ae92b1e1ac",
+    "sourceEventId": "rc:LentWeekday4Wednesday"
+  },
+  {
+    "dateISO": "2026-03-23",
+    "primaryId": "rc:LentWeekday5Monday",
+    "actions": {
+      "rc:LentWeekday5Monday": "celebrate",
+      "rc:StTuribius": "offer-as-commemoration"
+    },
+    "referenceOnly": [],
+    "referenceHashes": [
+      "ae3cd9b6cc9787b5472d2ed4b711510db229c156ebbc21e1864f127905bbedef",
+      "c8909da3e94eba2d4b804931e260600b5ac05fc978306befee8cd67491397d2d"
+    ],
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "sourceRecordHash": "36f42ed4d6ba208cab8a161602a812a02b5c2f2660fdf3d60afa67a0d14e236b",
+    "sourceOccurrenceId": "snl-pt-2026-03-23-eced0480355aa661c47e2e67",
+    "sourceEventId": "rc:LentWeekday5Monday"
+  },
+  {
+    "dateISO": "2026-09-12",
+    "primaryId": "rc:OrdWeekday23Saturday",
+    "actions": {
+      "rc:OrdWeekday23Saturday": "retain-as-default",
+      "rc:HolyNameMary": "offer-as-option"
+    },
+    "referenceOnly": [
+      "rc:SatMemBVM9"
+    ],
+    "referenceHashes": [
+      "3b375eff5b4c0e211521884f6809f561189ccf44a9e355bdc0932e506cbd0ca0",
+      "c4b5104a7c0517f6cd0319a4d84de5d19dfc023f2932dcefe2f5709992faf467",
+      "e230bdbd174d6c888437e96b28c8529029bd75e6ef5a34b5735bd60ef4214029"
+    ],
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "sourceRecordHash": "cd98c52bc146252e4401c283224d5e53521eba9421acb07df50b08aa9b8c909e",
+    "sourceOccurrenceId": "snl-pt-2026-09-12-9161583ebe64bf91b4e6b788",
+    "sourceEventId": "rc:HolyNameMary"
+  },
+  {
+    "dateISO": "2026-12-21",
+    "primaryId": "rc:AdventWeekdayDec21",
+    "actions": {
+      "rc:AdventWeekdayDec21": "celebrate",
+      "rc:StPeterCanisius": "offer-as-commemoration"
+    },
+    "referenceOnly": [],
+    "referenceHashes": [
+      "bfba0dfd4d40c2deae79ddb1f072fceb91a9cc503a0726999e21304b0b11d41a",
+      "c0bee4a570218dbb6581a52748b62ee9392aae8f9e2e85003138fff68117c0c0"
+    ],
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "sourceRecordHash": "69cdcecb311d2e0e269ae98c6d8be6791d4fb2f684e82720e7d49af4d7765f0a",
+    "sourceOccurrenceId": "snl-pt-2026-12-21-f9ca80bd6fa0450c8338b90d",
+    "sourceEventId": "rc:AdventWeekdayDec21"
+  },
+  {
+    "dateISO": "2026-12-23",
+    "primaryId": "rc:AdventWeekdayDec23",
+    "actions": {
+      "rc:AdventWeekdayDec23": "celebrate",
+      "rc:StJohnKanty": "offer-as-commemoration"
+    },
+    "referenceOnly": [],
+    "referenceHashes": [
+      "c382e428d9ed1a5b30cb38ce1f0c18ea1cecc07a62d48df53b8c980a2a93d7db",
+      "ec6b372cbdc11a73ec78a2ff8fd5d148d393ccd0f26520cada0b31022c5807ce"
+    ],
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "sourceRecordHash": "ba9753198b5e351d34681191c4d6646c733fb45ca0a3ab3fba93103ce15d4cb9",
+    "sourceOccurrenceId": "snl-pt-2026-12-23-12aa17704f625f5f60ceafb2",
+    "sourceEventId": "rc:AdventWeekdayDec23"
+  },
+  {
+    "dateISO": "2026-12-29",
+    "primaryId": "rc:ChristmasWeekdayDec29",
+    "actions": {
+      "rc:ChristmasWeekdayDec29": "celebrate",
+      "rc:StThomasBecket": "offer-as-commemoration"
+    },
+    "referenceOnly": [],
+    "referenceHashes": [
+      "77fcb3342e8f8faf20119307b538b8c60c49cd5907fc04d6ca6aa4d4aaec4703",
+      "b4861bce3986e64f6d1703a98f305baeec826e4d6b2f26375cbaa462f663f6ab"
+    ],
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "sourceRecordHash": "650c87bf4cff7990d6b2961e3cdd313d8e802a91106de1909f8fcd9ef9b0f093",
+    "sourceOccurrenceId": "snl-pt-2026-12-29-d08216b8411703ef050f6d66",
+    "sourceEventId": "rc:ChristmasWeekdayDec29"
+  },
+  {
+    "dateISO": "2026-12-31",
+    "primaryId": "rc:ChristmasWeekdayDec31",
+    "actions": {
+      "rc:ChristmasWeekdayDec31": "celebrate",
+      "rc:StSylvesterIPope": "offer-as-commemoration"
+    },
+    "referenceOnly": [],
+    "referenceHashes": [
+      "027f9a8838eaf0deb128cf6438f7bcde2b3cb5500fcb845eb5c497415e2e70cc",
+      "57b02aee84edf1220a4f90027ed801d081e8a3e0661c15f7e5dd05cd4d5511af"
+    ],
+    "sourceIds": [
+      "snl-portugal-precedence-table",
+      "holy-see-girm-choice-of-mass-355"
+    ],
+    "sourceRecordHash": "ce28e08204892f332bd85ee40f208241f3fdc4e402a8f65ae14fadcedf9a652a",
+    "sourceOccurrenceId": "snl-pt-2026-12-31-76c38e6dac723f95eb81e3c7",
+    "sourceEventId": "rc:ChristmasWeekdayDec31"
+  }
+]

@@ -11,6 +11,9 @@ import { requestPublicLocale } from "../../../lib/request-public-locale";
 import { SITE_ORIGIN } from "../../../lib/site";
 import { serializeStructuredData } from "../../../lib/structured-data";
 
+import nationalLabels from "../../../data/portugal-snl-temporal-labels.json";
+import { mergePublishedCalendarRange } from "../../../lib/public-calendar-runtime";
+
 const YEAR = new Date().getUTCFullYear();
 
 function decodeRouteId(value: string): string {
@@ -144,8 +147,21 @@ export default async function SaintPage({ params, searchParams }: { params: Prom
   };
 
   const calendarObservanceId = getCanonicalPersonAnchor(id)?.primaryObservanceId;
+  const binding = date && nationalLabels.records.find(row =>
+    row.dateISO === date && row.eventId === calendarObservanceId && row.sourceRecordHash
+  );
+  let nationalSource: string | undefined;
+  if (binding && [YEAR, YEAR + 1].includes(Number(binding.dateISO.slice(0, 4)))) {
+    const published = await mergePublishedCalendarRange([], {
+      // Check the national designation in the language of its source.
+      fromDate: binding.dateISO, toDate: binding.dateISO, locale: "pt",
+      filters: { tradition: "roman-catholic", country: "PT" }, includeCalculatedTemporale: false,
+    });
+    if (published.items.some(row => row.dateISO === binding.dateISO && row.id === binding.eventId
+      && row.countries?.includes("PT") && row.names.pt === binding.label)) nationalSource = binding.url;
+  }
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(jsonLd) }} />
-    <SaintProfile id={id} runtimeItem={curated ? undefined : item} calendarObservanceId={calendarObservanceId} />
+    <SaintProfile id={id} sourceDate={date} nationalSource={nationalSource} runtimeItem={curated ? undefined : item} calendarObservanceId={calendarObservanceId} />
   </>;
 }

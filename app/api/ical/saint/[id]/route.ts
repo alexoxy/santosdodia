@@ -1,10 +1,13 @@
 import type { NextRequest } from "next/server";
+import { getCanonicalPersonAnchor, getCanonicalPeopleForObservance } from "../../../../../data/canonical-person-profiles";
+import { rollingCivilYearWindowForUtcInstant } from "../../../../../lib/knowledge/rolling-materialization";
 import { getObservanceById } from "../../../../../data/discovery";
 import { traditionLabel } from "../../../../../data/observances";
-import { escapeIcsText as escapeIcs, observanceIcsIdentity, serializeIcsLines } from "../../../../../lib/ical-serialization";
+import { observanceIcsIdentity, escapeIcsText as escapeIcs, serializeIcsLines } from "../../../../../lib/ical-serialization";
 import { normalizeLocale, ui } from "../../../../../lib/i18n";
 import { displayObservanceName, displayPatronages } from "../../../../../lib/locale-display";
 import { getPublishedPersonObservanceById } from "../../../../../lib/public-observance-profile";
+import { calendarEventUid } from "../../../../../lib/calendar-public-adapter";
 import { SITE_ORIGIN } from "../../../../../lib/site";
 
 const compact = (value: string) => value.replaceAll("-", "");
@@ -32,15 +35,19 @@ export async function GET(
       request.headers.get("accept-language"),
   );
   const copy = ui[locale];
-  const currentYear = new Date().getUTCFullYear();
+  const person = getCanonicalPersonAnchor(id);
+  const primaryId = person?.primaryObservanceId;
+  const uniquePrimary = primaryId && getCanonicalPeopleForObservance(primaryId).length === 1;
   const items = (
     await Promise.all(
-      Array.from({ length: 7 }, async (_, index) => {
-        const year = currentYear + index;
-        return (
-          getObservanceById(id, year, locale) ??
-          (await getPublishedPersonObservanceById(id, year, locale))
+      rollingCivilYearWindowForUtcInstant().map(async (year) => {
+        const direct = getObservanceById(id, year, locale) ??
+          await getPublishedPersonObservanceById(id, year, locale);
+        if (direct || !uniquePrimary) return direct;
+        const event = await getPublishedPersonObservanceById(
+          primaryId, year, locale,
         );
+        return person && event?.category !== person.category ? null : event;
       }),
     )
   ).filter((item): item is NonNullable<typeof item> => Boolean(item));
@@ -78,7 +85,10 @@ export async function GET(
     ]
       .filter(Boolean)
       .join("\n");
-    const identity = observanceIcsIdentity(item);
+    const people = getCanonicalPeopleForObservance(item.id);
+    const profileId = people.length === 1 && people[0].category === item.category
+      ? people[0].id : item.id;
+    const identity = observanceIcsIdentity(item, calendarEventUid(item));
     lines.push(
       "BEGIN:VEVENT",
       `UID:${identity.uid}`,
@@ -88,7 +98,7 @@ export async function GET(
       `DTEND;VALUE=DATE:${nextDate(item.dateISO)}`,
       `SUMMARY:${escapeIcs(localized)}`,
       `DESCRIPTION:${escapeIcs(description)}`,
-      `URL:${SITE_ORIGIN}/saint/${encodeURIComponent(item.id)}?date=${encodeURIComponent(item.dateISO)}`,
+      `URL:${SITE_ORIGIN}/saint/${encodeURIComponent(profileId)}?date=${encodeURIComponent(item.dateISO)}`,
       "TRANSP:TRANSPARENT",
       "END:VEVENT",
     );

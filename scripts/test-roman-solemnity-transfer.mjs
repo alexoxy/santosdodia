@@ -82,6 +82,17 @@ try {
   assert(annunciationProposal?.method === 'annunciation-after-second-sunday-of-easter', 'Annunciation during Holy Week must use its special post-Easter transfer rule.');
   assert(annunciationProposal?.sourceIds.includes('snl-portugal-annunciation-transfer'), 'Annunciation special transfer must retain its dedicated normative source.');
 
+  // SNL Portugal 2027: Holy Thursday 25 March, Annunciation on 5 April.
+  const annunciation2027Id = 'occurrence:2027-03-25:annunciation:test';
+  const annunciation2027Calendar = annual.generateRomanAnnualCalendar(2027, roman.ROMAN_PORTUGAL_POLICY, [
+    candidate(annunciation2027Id, '2027-03-25', 'observance:annunciation:roman-catholic')
+  ]);
+  const annunciation2027 = transfer.scheduleRomanSolemnityTransfers(annunciation2027Calendar, roman.ROMAN_PORTUGAL_POLICY);
+  const annunciation2027Proposal = annunciation2027.proposals.find(item => item.candidateId === annunciation2027Id);
+  assert(annunciation2027Proposal?.status === 'resolved' && annunciation2027Proposal.targetDateISO === '2027-04-05', 'SNL Portugal 2027: preserve Holy Thursday; transfer the Annunciation to 5 April.');
+  assert(annunciation2027Proposal?.method === 'annunciation-after-second-sunday-of-easter', 'Portugal 2027 Annunciation must apply the specific Holy Week rule.');
+
+
   const joseph2008Id = 'occurrence:2008-03-19:saint-joseph:test';
   const joseph2008Calendar = annual.generateRomanAnnualCalendar(2008, roman.ROMAN_PORTUGAL_POLICY, [
     candidate(joseph2008Id, '2008-03-19', 'observance:saint-joseph:roman-catholic')

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import DayView from "../../components/DayView";
 import { isValidDateISO, parseTradition, type Tradition } from "../../../data/observances";
+import { CALENDAR_REGION_COOKIE, parseCalendarRegion } from "../../../lib/calendar-preferences";
+import { suggestedCountryFromHeaders } from "../../../lib/request-geo";
 import { defaultReadyCalendarCountry } from "../../../lib/calendar-publication-readiness";
 import type { Locale } from "../../../lib/i18n";
 import { publicSaintProfilePath } from "../../../lib/public-entity-links";
@@ -82,10 +84,12 @@ async function requestDaySelection(): Promise<{
   const tradition = savedChurch === "all"
     ? undefined
     : parseTradition(savedChurch) ?? "roman-catholic";
+  const region = parseCalendarRegion(cookieStore.get(CALENDAR_REGION_COOKIE)?.value)
+    ?? suggestedCountryFromHeaders(await headers()) ?? defaultReadyCalendarCountry(tradition);
   return {
     locale,
     tradition,
-    country: defaultReadyCalendarCountry(tradition),
+    country: region === "GLOBAL" ? undefined : region,
   };
 }
 

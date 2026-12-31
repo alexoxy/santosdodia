@@ -1,0 +1,101 @@
+[
+  {
+    "canonicalEventId": "rc:StMartha",
+    "observanceId": "observance:martha-mary-lazarus:roman-catholic",
+    "dateISO": "2026-07-29",
+    "decisionId": "pt-2026-martha-mary-lazarus",
+    "rank": "memorial",
+    "category": "saint",
+    "occurrenceId": "occurrence:2026-07-29:martha-mary-lazarus:roman-catholic:pt",
+    "sourceOccurrenceId": "snl-pt-2026-07-29-663501f96e2b680651933937",
+    "sourceRecordHash": "2b7c8e2a56dd9715ecbe4df71f500b51109fc4830827146ffa699d0dd9f9f1fa",
+    "referenceHashes": [
+      "5f1927ef496476b655a0f784f3315638f3df76f582e4376b8236699e6eaa9db1"
+    ],
+    "labels": {
+      "pt": {
+        "label": "Santos Marta, Maria e Lázaro",
+        "source": "portugal-national-liturgy-secretariat",
+        "translationStatus": "source",
+        "sourceLocale": "pt"
+      },
+      "en": {
+        "label": "Saints Martha, Mary and Lazarus",
+        "source": "santosdia-reviewed-calendar-localization",
+        "translationStatus": "editorial",
+        "sourceLocale": "es",
+        "sourceUrl": "https://www.vatican.va/content/dam/wss/roman_curia/congregations/ccdds/documents/rc_con_ccdds_doc_20210126_decreto-santi_sp.html"
+      },
+      "es": {
+        "label": "Santos Marta, María y Lázaro",
+        "source": "santosdia-reviewed-calendar-localization",
+        "translationStatus": "editorial",
+        "sourceLocale": "es",
+        "sourceUrl": "https://www.vatican.va/content/dam/wss/roman_curia/congregations/ccdds/documents/rc_con_ccdds_doc_20210126_decreto-santi_sp.html"
+      },
+      "fr": {
+        "label": "Saints Marthe, Marie et Lazare",
+        "source": "santosdia-reviewed-calendar-localization",
+        "translationStatus": "editorial",
+        "sourceLocale": "es",
+        "sourceUrl": "https://www.vatican.va/content/dam/wss/roman_curia/congregations/ccdds/documents/rc_con_ccdds_doc_20210126_decreto-santi_sp.html"
+      },
+      "it": {
+        "label": "Santi Marta, Maria e Lazzaro",
+        "source": "santosdia-reviewed-calendar-localization",
+        "translationStatus": "editorial",
+        "sourceLocale": "es",
+        "sourceUrl": "https://www.vatican.va/content/dam/wss/roman_curia/congregations/ccdds/documents/rc_con_ccdds_doc_20210126_decreto-santi_sp.html"
+      }
+    }
+  },
+  {
+    "canonicalEventId": "rc:StMartha",
+    "observanceId": "observance:martha-mary-lazarus:roman-catholic",
+    "dateISO": "2027-07-29",
+    "decisionId": "pt-2027-martha-mary-lazarus",
+    "rank": "memorial",
+    "category": "saint",
+    "sourceOccurrenceId": "snl-pt-2027-07-29-e4b03e0d77f3cc4f2d2f6be7",
+    "sourceRecordHash": "1b393fef44b2177898b6c072729342694d2e90e01a68817e70e0c2894b954e91",
+    "referenceHashes": [
+      "923df232e620b5a14419114eec7680b39df07024f931d966415fa5f8bf4d6823"
+    ],
+    "labels": {
+      "pt": {
+        "label": "Santos Marta, Maria e Lázaro",
+        "source": "portugal-national-liturgy-secretariat",
+        "translationStatus": "source",
+        "sourceLocale": "pt"
+      },
+      "en": {
+        "label": "Saints Martha, Mary and Lazarus",
+        "source": "santosdia-reviewed-calendar-localization",
+        "translationStatus": "editorial",
+        "sourceLocale": "es",
+        "sourceUrl": "https://www.vatican.va/content/dam/wss/roman_curia/congregations/ccdds/documents/rc_con_ccdds_doc_20210126_decreto-santi_sp.html"
+      },
+      "es": {
+        "label": "Santos Marta, María y Lázaro",
+        "source": "santosdia-reviewed-calendar-localization",
+        "translationStatus": "editorial",
+        "sourceLocale": "es",
+        "sourceUrl": "https://www.vatican.va/content/dam/wss/roman_curia/congregations/ccdds/documents/rc_con_ccdds_doc_20210126_decreto-santi_sp.html"
+      },
+      "fr": {
+        "label": "Saints Marthe, Marie et Lazare",
+        "source": "santosdia-reviewed-calendar-localization",
+        "translationStatus": "editorial",
+        "sourceLocale": "es",
+        "sourceUrl": "https://www.vatican.va/content/dam/wss/roman_curia/congregations/ccdds/documents/rc_con_ccdds_doc_20210126_decreto-santi_sp.html"
+      },
+      "it": {
+        "label": "Santi Marta, Maria e Lazzaro",
+        "source": "santosdia-reviewed-calendar-localization",
+        "translationStatus": "editorial",
+        "sourceLocale": "es",
+        "sourceUrl": "https://www.vatican.va/content/dam/wss/roman_curia/congregations/ccdds/documents/rc_con_ccdds_doc_20210126_decreto-santi_sp.html"
+      }
+    }
+  }
+]

@@ -29,3 +29,9 @@ export function rollingCivilYearWindowForUtcInstant(
   if (Number.isNaN(date.getTime())) throw new RangeError('Invalid instant.');
   return rollingCivilYearWindow(date.getUTCFullYear());
 }
+
+// Keep a single recoverable edition for the first seven UTC days of January.
+export function previousDecemberBridge(year: number, now = Date.now()): string[] {
+  if (now < Date.UTC(year, 0, 1) || now >= Date.UTC(year, 0, 8)) return [];
+  return Array.from({ length: 7 }, (_, index) => `${year - 1}-12-${25 + index}`);
+}

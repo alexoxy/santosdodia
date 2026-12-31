@@ -73,6 +73,12 @@ const pendingPlan = {
   ],
 };
 
+const readings = [{ role: 'first', alternatives: ['At 1, 1', 'At 2, 1'] }];
+normalized.events[0].sourceFacts.nationalMass = { service: 'principal', colour: 'red', readings, privateNote: 'source only' };
+normalized.events[2].sourceFacts.ferialDayMass = { service: 'ferial-default', colour: 'white', readings };
+normalized.events[3].sourceFacts.groupedAlternative = true;
+normalized.events[3].sourceFacts.nationalMass = normalized.events[0].sourceFacts.nationalMass;
+
 const preview = buildPortugalEffectiveCalendarPreview({ normalized, reconciliation, reviewPlan: pendingPlan });
 assert.equal(preview.publicationAllowed, false);
 assert.equal(preview.productionWriteAllowed, false);
@@ -96,8 +102,24 @@ approvedPlan.approved = true;
 approvedPlan.status = 'approved';
 for (const decision of approvedPlan.decisions) decision.decision = 'approved';
 const approvedPreview = buildPortugalEffectiveCalendarPreview({ normalized, reconciliation, reviewPlan: approvedPlan });
+const massFor = id => approvedPreview.items.find(row => row.sourceOccurrenceId === id).source.massEvidence;
+assert.deepEqual(massFor('inherited'), { service: 'principal', colour: 'red', readings, publicationAllowed: false });
+assert.deepEqual(massFor('epiphany-origin'), { service: 'ferial-default', colour: 'white', readings, publicationAllowed: false });
+assert.equal(massFor('proper'), undefined);
+assert.equal(massFor('rank'), undefined);
 assert.equal(approvedPreview.publicationAllowed, true);
 assert.equal(approvedPreview.productionWriteAllowed, false);
+
+// A matching occurrence count cannot detect a pointer to a different source day.
+for (const sourceId of ['future-unreviewed', 'inherited']) {
+  const mismatched = structuredClone(reconciliation);
+  const inherited = mismatched.items[0];
+  inherited.sourceOccurrenceId = sourceId;
+  inherited.dateISO = '2026-04-30';
+  assert.throws(() => buildPortugalEffectiveCalendarPreview({
+    normalized, reconciliation: mismatched, reviewPlan: approvedPlan,
+  }), /Reconciled date does not match normalized source date/u);
+}
 
 const incompletePlan = structuredClone(pendingPlan);
 incompletePlan.decisions.pop();

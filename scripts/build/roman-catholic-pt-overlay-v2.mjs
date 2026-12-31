@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import fs from 'node:fs';
+import { memorialCannotInheritWeekday } from '../calendar/reconcile-portugal-snl.mjs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -141,6 +142,9 @@ export function buildPortugalOverlayV2({ effective, review, localizationReview, 
   const unresolved = []; const occurrences = [];
   for (const item of sourceItems) {
     const canonicalEventId = text(item.canonicalEventId); const generalId = canonicalEventId.startsWith('rc:') ? canonicalEventId.slice(3) : null;
+    if (item.reviewStatus === 'inherited-safe' && memorialCannotInheritWeekday(item.rank, rankClass(mirrorById.en.get(generalId)?.grade))) {
+      throw new Error(`${item.sourceOccurrenceId}: inherited memorial has a weekday identity; regenerate the effective preview.`);
+    }
     const curatedLabels = curated.get(canonicalEventId) ?? null; const labels = {};
     const ptLabel = text(item.labels?.pt);
     if (!ptLabel) unresolved.push({ sourceOccurrenceId: item.sourceOccurrenceId, canonicalEventId, locale: 'pt', reason: 'missing-snl-label' });

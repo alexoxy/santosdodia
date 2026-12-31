@@ -1,0 +1,38 @@
+[
+  {
+    "dateISO": "2027-03-25",
+    "canonicalEventId": "rc:HolyThurs",
+    "day": {
+      "sourceUid": "diretorio-2027-v4-83@liturgia.pt",
+      "sourceOccurrenceId": "snl-pt-2027-03-25-da98c846482c1444b6534506",
+      "sourceRecordHash": "c436f7aa6586abfbf7a38514ee033257694e50978177da7c1655b8928b9c35c9",
+      "pt": "Quinta-feira da Semana Santa",
+      "en": "Holy Thursday"
+    },
+    "evening": {
+      "sourceUid": "diretorio-2027-v4-84@liturgia.pt",
+      "sourceOccurrenceId": "snl-pt-2027-03-25-8dbe83aa1a3735146378a07c",
+      "sourceRecordHash": "83decf40f9e95e889a66bb7ec82058ab291c66986d593639df7b7f15ebe94147",
+      "pt": "MISSA VESPERTINA DA CEIA DO SENHOR",
+      "canonicalEventId": null
+    }
+  },
+  {
+    "dateISO": "2027-03-27",
+    "canonicalEventId": "observance:holy-saturday:roman-catholic",
+    "day": {
+      "sourceUid": "diretorio-2027-v4-86@liturgia.pt",
+      "sourceOccurrenceId": "snl-pt-2027-03-27-516196c5bee783367ec8ef1a",
+      "sourceRecordHash": "f9a8363a12dce8d0a20071af9b33f016990b920509c080a6abc17b23a9eeab2c",
+      "pt": "SÁBADO SANTO",
+      "en": "Holy Saturday"
+    },
+    "evening": {
+      "sourceUid": "diretorio-2027-v4-86@liturgia.pt",
+      "sourceOccurrenceId": "snl-pt-2027-03-27-516196c5bee783367ec8ef1a",
+      "sourceRecordHash": "f9a8363a12dce8d0a20071af9b33f016990b920509c080a6abc17b23a9eeab2c",
+      "pt": "VIGÍLIA PASCAL",
+      "canonicalEventId": "rc:EasterVigil"
+    }
+  }
+]

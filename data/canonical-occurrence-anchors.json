@@ -2041,6 +2041,20 @@
             "liturgical-rank"
           ],
           "observedDesignation": "Santos Nereu e Aquileu, mártires – MF"
+        },
+        {
+          "publisher": "Secretariado Nacional de Liturgia",
+          "url": "https://www.liturgia.pt/liturgiadiaria/dia.php?data=2026-5-12",
+          "claimTypes": [
+            "annual-date",
+            "jurisdictional-observance",
+            "liturgical-rank"
+          ],
+          "observedDesignation": "S. Nereu e S. Aquileu, mártires – MF",
+          "sourceOccurrenceId": "snl-pt-2026-05-12-4d22759a8d28bacfb07b2134",
+          "sourceRecordHash": "c660b534e608ef81cbec857289530abdc1a9fbc5c3210a6cb2e6fdbca46e48a1",
+          "sourceSnapshotSha256": "19d9f850f554d5bbdd1924be970877cb15bdc8dd35b61be9bf6abbedeff5be90",
+          "sourceUrl": "https://www.liturgia.pt/agenda/agenda.ics"
         }
       ],
       "verifiedAt": "2026-10-22"
@@ -2113,6 +2127,20 @@
             "liturgical-rank"
           ],
           "observedDesignation": "Santos Ponciano, papa, e Hipólito, presbítero, mártires – MF"
+        },
+        {
+          "publisher": "Secretariado Nacional de Liturgia",
+          "url": "https://www.liturgia.pt/liturgiadiaria/dia.php?data=2026-8-13",
+          "claimTypes": [
+            "annual-date",
+            "jurisdictional-observance",
+            "liturgical-rank"
+          ],
+          "observedDesignation": "S. Ponciano, papa, e S. Hipólito, presbítero, mártires – MF",
+          "sourceOccurrenceId": "snl-pt-2026-08-13-db2220ac48c894eb504eb23e",
+          "sourceRecordHash": "05451cf69cd7d3d97a0fcd6e9e5fcbf905242cac2cc90aba9743ef1cd627d2f0",
+          "sourceSnapshotSha256": "19d9f850f554d5bbdd1924be970877cb15bdc8dd35b61be9bf6abbedeff5be90",
+          "sourceUrl": "https://www.liturgia.pt/agenda/agenda.ics"
         }
       ],
       "verifiedAt": "2026-10-22"

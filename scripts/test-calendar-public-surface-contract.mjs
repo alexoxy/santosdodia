@@ -158,3 +158,13 @@ assert(
 );
 
 console.log('Calendar public-surface contract passed: Today, dated pages, Calendar SSR, Search, readiness-gated Sync/API and ICS share the canonical runtime; canonical month items survive progressive hydration and Portugal semantic sentinels remain pinned.');
+
+for (const [file, required] of [
+  ['app/day/[date]/page.tsx', ['parseCalendarRegion(cookieStore.get(CALENDAR_REGION_COOKIE)', 'suggestedCountryFromHeaders(await headers())']],
+  ['app/components/DayView.tsx', ['calendarRegion ?? country ?? defaultReadyCalendarCountry(church)', 'if (!valid || !contextReady) return;']],
+]) {
+  const component = await source(file);
+  for (const expression of [...required, 'region === "GLOBAL" ? undefined : region']) {
+    if (!component.includes(expression)) throw new Error('Dated calendar context is missing in ' + file);
+  }
+}

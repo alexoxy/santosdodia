@@ -110,7 +110,7 @@ export default function CalendarSyncCenter(){
     </section>
 
     {subscriptionReady ? <section className="personal-calendar-subscription">
-      <CalendarSubscriptionContext selection={selection} locale={locale}><AddToCalendar subscriptionOnly feedPath={feedPath} title={text.calendarName}/></CalendarSubscriptionContext>
+      <CalendarSubscriptionContext selection={selection} locale={locale}><AddToCalendar feedPath={feedPath} title={text.calendarName}/></CalendarSubscriptionContext>
       <div className="institutional-card calendar-subscription-details">
       <h2>{text.liveTitle}</h2>
       <p>{text.liveBody}</p>

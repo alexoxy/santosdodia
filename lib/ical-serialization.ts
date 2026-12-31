@@ -39,10 +39,10 @@ export function cancelledAllDayEventLines(uid: string, dateISO: string, stamp: s
 
 // The same already-published occurrence can move when a native calendar
 // corrects a civil date. Retain the old per-year identity on both feed routes.
-export function observanceIcsIdentity(item: { id: string; dateISO: string; calendarSystem: string; traditions: readonly string[] }): { uid: string; sequence?: number } {
+export function observanceIcsIdentity(item: { id: string; dateISO: string; calendarSystem: string; traditions: readonly string[] }, publishedUid?: string): { uid: string; sequence?: number } {
   if (item.id === 'nayrouz' && item.calendarSystem === 'coptic' && item.traditions.length === 1 && item.traditions[0] === 'coptic-orthodox') {
     const legacyDate = `${item.dateISO.slice(0, 4)}-09-11`;
     return { uid: `${item.id}-${legacyDate}@santosdodia.com`, sequence: item.dateISO === legacyDate ? undefined : 1 };
   }
-  return { uid: `${item.id}-${item.dateISO}@santosdodia.com` };
+  return { uid: publishedUid ?? `${item.id}-${item.dateISO}@santosdodia.com` };
 }

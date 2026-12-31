@@ -1,0 +1,123 @@
+[
+  {
+    "dateISO": "2026-02-11",
+    "eventId": "rc:OurLadyOfLourdes",
+    "curatedId": "our-lady-lourdes",
+    "occurrenceId": "snl-pt-2026-02-11-7014b451076890cc74de5579",
+    "sourceRecordHash": "bcd1bb39975930801a00fa49d61581bbef9bf585bfabc8aec7d86c0d548084e4",
+    "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhDEIXUA",
+    "label": "Virgem santa Maria de Lurdes",
+    "rank": "optional-memorial",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics"
+  },
+  {
+    "dateISO": "2026-03-19",
+    "eventId": "rc:StJoseph",
+    "curatedId": "joseph",
+    "occurrenceId": "snl-pt-2026-03-19-aa6efeced7e5d465cacfc3ce",
+    "sourceRecordHash": "72609fbcbd58881c46bb2c9a25eb99550d6d52621b6641fdbd1209bff109755d",
+    "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhBEJnUA",
+    "label": "São JOSÉ, ESPOSO DA VIRGEM SANTA MARIA",
+    "rank": "solemnity",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics"
+  },
+  {
+    "dateISO": "2026-05-13",
+    "eventId": "rc:OurLadyOfFatima",
+    "curatedId": "fatima",
+    "occurrenceId": "snl-pt-2026-05-13-e2cf0ccd296063f585975a48",
+    "sourceRecordHash": "cbff45fa28834e65bd19f4a252771765f66e7ef303b7559251f87857d32057c0",
+    "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhAkLXUA",
+    "label": "Virgem santa Maria do Rosário de Fátima",
+    "rank": "feast",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics"
+  },
+  {
+    "dateISO": "2026-06-24",
+    "eventId": "rc:NativityJohnBaptist",
+    "curatedId": "nativity-john-baptist",
+    "occurrenceId": "snl-pt-2026-06-24-1bbc36f7235225b8b84bb837",
+    "sourceRecordHash": "5a70052618037b982bb2fff2e1c2ad39044e4eb160edc554e039aefe7a2fc13e",
+    "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhBkMnUA",
+    "label": "NASCIMENTO DE SÃO JOÃO BatiSTA",
+    "rank": "solemnity",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics"
+  },
+  {
+    "dateISO": "2026-07-16",
+    "eventId": "rc:OurLadyOfMountCarmel",
+    "curatedId": "our-lady-carmel",
+    "occurrenceId": "snl-pt-2026-07-16-8a6070cdc5f0be76ff23c5b2",
+    "sourceRecordHash": "e3c0266f450fc953456637a6a716fe1d10b2bebdb0cd6c2b8f3498c93b1e85c1",
+    "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhAkNXUA",
+    "label": "Virgem santa Maria do Monte Carmelo",
+    "rank": "memorial",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics"
+  },
+  {
+    "dateISO": "2026-07-25",
+    "eventId": "rc:StJamesAp",
+    "curatedId": "james-greater",
+    "occurrenceId": "snl-pt-2026-07-25-3458717347783734ea6dadbb",
+    "sourceRecordHash": "2833b5a1250e3edc4fa849f65604543c8e65722b8653097aee818b6afcce1b2b",
+    "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhBENnUA",
+    "label": "S. Tiago, apóstolo",
+    "rank": "feast",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics"
+  },
+  {
+    "dateISO": "2026-08-15",
+    "eventId": "rc:Assumption",
+    "curatedId": "assumption-dormition",
+    "occurrenceId": "snl-pt-2026-08-15-21e3dc6c9d74b18d686bdd6b",
+    "sourceRecordHash": "a63e663c731016d6e171f11e0be1c403499bf1e8629c35bc7d318632be5a3f06",
+    "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhDkOHUA",
+    "label": "ASSUNÇÃO DA VIRGEM SANTA MARIA",
+    "rank": "solemnity",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics"
+  },
+  {
+    "dateISO": "2026-09-08",
+    "eventId": "rc:NativityVirginMary",
+    "curatedId": "nativity-mary",
+    "occurrenceId": "snl-pt-2026-09-08-9d6e63c998f08ef419aef6a1",
+    "sourceRecordHash": "433d08ceac2d244e6025d7a4bd65d3ff0223fa32c6c0793234e2f36ee1744293",
+    "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhDkO3UA",
+    "label": "Natividade da Virgem santa Maria",
+    "rank": "feast",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics"
+  },
+  {
+    "dateISO": "2026-12-08",
+    "eventId": "rc:ImmaculateConception",
+    "curatedId": "immaculate-conception",
+    "occurrenceId": "snl-pt-2026-12-08-50cdd5169b5c9edcea6149d0",
+    "sourceRecordHash": "5afd7686a69101e4401666d771c8c920519aa650287c168297cd04968fcfeb5e",
+    "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhBER3UA",
+    "label": "IMACULADA CONCEIÇÃO DA VIRGEM SANTA MARIA, Padroeira principal de Portugal e das Dioceses de Évora, Santarém, Setúbal e Vila Real",
+    "rank": "solemnity",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics"
+  },
+  {
+    "dateISO": "2026-12-25",
+    "eventId": "rc:Christmas",
+    "curatedId": "nativity-christ",
+    "occurrenceId": "snl-pt-2026-12-25-f729b6e468c2c890cb82640b",
+    "sourceRecordHash": "aeda27d941bd9c3237b985dae4608a74943100a9205d084b71bc53bf24439806",
+    "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhBkSXUA",
+    "label": "Sexta-feira – NATAL DO SENHOR",
+    "rank": "solemnity",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics"
+  },
+  {
+    "dateISO": "2026-12-26",
+    "eventId": "rc:StStephenProtomartyr",
+    "curatedId": "stephen-first-martyr",
+    "occurrenceId": "snl-pt-2026-12-26-1fdab414ed1c3a0cf8d7b4d4",
+    "sourceRecordHash": "23c6db3ecf98f637005d33dc354cc06c0d724b6c74394c2427fee491e347d118",
+    "sourceUid": "AAAAABD6+pzHFelMq9n+QQGTAhCESXUA",
+    "label": "S. Estêvão, Primeiro Mártir",
+    "rank": "feast",
+    "url": "https://www.liturgia.pt/agenda/agenda.ics"
+  }
+]

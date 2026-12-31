@@ -68,6 +68,82 @@ function leadingLiturgicalBlock(description) {
   }
   return { heading: headingLines.join(' ').replace(/\s+/gu, ' ').trim(), officeLine };
 }
+// Extract only the unambiguous single-service layout. Other layouts stay in
+// the private evidence for review, including readings for vigils and options.
+function nationalMassFacts(description, rank) {
+  const optionalMemorial = rank === 'optional-memorial';
+  const block = [];
+  for (const line of compactLines(description)) {
+    if (/^(?:\*|I+\s+Vésp|À tarde|Missa (?:da vigília|vespertina)|Na (?:diocese|ordem)|No patriarcado)/iu.test(line)) break;
+    if (line) block.push(line);
+  }
+  const office = block.findIndex(line => COLOUR_LINE.test(line));
+  if (office < 0 || block.slice(0, office).some(line => /vigília|vespertina|à tarde/iu.test(line))) return null;
+  const colour = /^(Branco|Vermelho|Verde|Roxo|Rosa|Preto)\s+[–—-]\s+Ofício\b/iu.exec(block[office]);
+  if (!colour) return null;
+  const colourCode = { branco: 'white', vermelho: 'red', verde: 'green', roxo: 'violet', rosa: 'rose', preto: 'black' };
+  if (optionalMemorial && !/Ofício da féria ou da memória\.$/iu.test(block[office])) return null;
+  if (optionalMemorial && !/^Missa da féria ou da memória(?:\.|, pf\. [^.;]+\.)$/iu.test(block[office + 1] ?? '')) return null;
+  const facts = { service: optionalMemorial ? 'ferial-default' : 'principal', colour: colourCode[colour[1].toLowerCase()] };
+  // A separately headed Saturday vigil can follow the completed daytime Gospel.
+  // Discard it only when the title, rank and time explicitly identify the boundary.
+  const evening = block.findIndex((line, index) => line === 'SOLENIDADE'
+    && index > office + 2 && /^Ev\s/u.test(block[index - 2])
+    && /^\p{Lu}[\p{Lu} ,–-]+$/u.test(block[index - 1])
+    && /^SÁBADO à tarde$/iu.test(block[index + 1] ?? ''));
+  const serviceLines = block.slice(office + 1, evening < 0 ? undefined : evening - 1);
+  const [mass, ...readingLines] = serviceLines;
+  const weekdayChoice = rank == null && /^Verde [–—-] Ofício da féria\.$/iu.test(block[office])
+    && /^Missa à escolha \(cf\. p\. \d+, n\. \d+\)\.$/iu.test(mass);
+  if ((!weekdayChoice && !/^(?:\+\s+)?Missa (?:(?:própria|da féria)\b|da memória(?=[.,]|$))/iu.test(mass)) || /vigília|vespertina|à tarde/iu.test(mass)) return facts;
+  const marker = /^ou \(próprias do Ano ([ABC])\):$/u;
+  const split = readingLines.findIndex(line => marker.test(line));
+  if (split >= 0) {
+    if (split !== 3 || readingLines.length !== 7 || rank !== 'feast' || !/^\+?\s*Missa própria\b/iu.test(mass)) return facts;
+    const standard = parseMassReadings(readingLines.slice(0, split));
+    const alternative = parseMassReadings(readingLines.slice(split + 1));
+    if (standard && alternative) {
+      facts.readingSets = [
+        { readings: standard },
+        { sundayCycle: marker.exec(readingLines[split])[1], readings: alternative },
+      ];
+    }
+    return facts;
+  }
+  const readings = parseMassReadings(readingLines);
+  if (readings) {
+    facts.readings = readings;
+    if (weekdayChoice) facts.service = 'ferial-default';
+  }
+  return facts;
+}
+
+function parseMassReadings(lines) {
+  if (lines.length !== 2 && lines.length !== 3) return null;
+  const lesson = /^L\s*1\s*:?\s+(.+?);\s*(Sl\s+.+)$/u.exec(lines[0]);
+  const gospel = /^Ev\s*:?\s+((?:Mt|Mc|Lc|Jo)\s+.+)$/u.exec(lines.at(-1));
+  if (!lesson || !gospel) return null;
+  const slots = [['first', lesson[1]], ['psalm', lesson[2]]];
+  if (lines.length === 3) {
+    const second = /^L\s*2\s*:?\s+(.+)$/u.exec(lines[1]);
+    if (!second) return null;
+    slots.push(['second', second[1]]);
+  }
+  slots.push(['gospel', gospel[1]]);
+  const reference = /^(?:[1-3]\s*)?\p{Lu}\p{L}{0,5}\s+\d+,\s*\d+[\da-d.,\s–-]*(?:\se\s+\d+[\da-d.,\s–-]*)*(?:;\s*\d+,\s*\d+[\da-d.,\s–-]*)*$/u;
+  const readings = slots.map(([role, value]) => ({ role, alternatives: value.split(/\s+ou\s+/iu) }));
+  if (readings.every(({role, alternatives}) => alternatives.every(option => {
+    // Preserve the published numbering in the output, including its equivalent in parentheses.
+    const citation = role === 'psalm'
+      ? option.replace(/^Sl Is (?=\d+,)/u, 'Is ').replace(/^Sl (\d+)(?: [AB])? \(\d+[AB]?\),/u, 'Sl $1,')
+      : option.replace(/ \(gr\. \d+[-–]\d+\)$/u, '');
+    return reference.test(citation);
+  }))) {
+    return readings;
+  }
+  return null;
+}
+
 function rankedHeadingItems(heading) {
   if (!heading) return [];
   const dashMatches = [...heading.matchAll(DASH_RANK_MARKER)];
@@ -160,6 +236,10 @@ export function parseSnlIcs(ics) {
   });
 }
 
+export function snlSourceRecordHash(event, observance) {
+  return sha256(JSON.stringify({ event, observance }));
+}
+
 export function normalizePortugalSnlAgenda(ics, manifest) {
   if (manifest?.schemaVersion !== 1 || manifest?.sourceId !== SOURCE_ID) throw new Error('Unexpected SNL source manifest.');
   if (manifest.publicationAllowed !== false || manifest.productionMutation !== false) throw new Error('SNL source manifest must remain staging-only.');
@@ -177,6 +257,7 @@ export function normalizePortugalSnlAgenda(ics, manifest) {
     seenDays.add(sourceDayKey);
     const [year, month, day] = event.dateISO.split('-').map(Number);
     const sourceObservances = extractSnlObservances(event.summary, event.description);
+    const massFacts = sourceObservances.length === 1 ? nationalMassFacts(event.description, sourceObservances[0].rank) : null;
     const alternativeGroupId = sourceObservances.length > 1 ? `snl-pt-group-${slugHash(sourceDayKey)}` : null;
     for (const observance of sourceObservances) {
       const occurrenceKey = `${sourceDayKey}|${observance.sourceOrdinal}|${observance.label}|${observance.rank ?? ''}`;
@@ -187,9 +268,11 @@ export function normalizePortugalSnlAgenda(ics, manifest) {
         rule: { type: 'annual-source-table', month, day },
         names: { pt: { value: observance.label, status: 'source', sourceLocale: 'pt' } },
         sourceId: SOURCE_ID,
-        sourceRecordHash: sha256(JSON.stringify({ event, observance })),
+        sourceRecordHash: snlSourceRecordHash(event, observance),
         validationStatus: 'provisional', publicationStatus: 'withheld',
         sourceFacts: {
+          ...(massFacts?.service === 'principal' ? { nationalMass: massFacts } : {}),
+          ...(massFacts?.service === 'ferial-default' && massFacts.readings ? { ferialDayMass: massFacts } : {}),
           uid: event.uid, sourceDayKey, sourceOrdinal: observance.sourceOrdinal,
           alternativeGroupId, groupedAlternative: sourceObservances.length > 1,
           dayLabel: event.summary, primaryObservance: observance,

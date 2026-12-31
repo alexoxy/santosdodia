@@ -106,21 +106,7 @@ The cycle changes on the First Sunday of Advent.
 
 ### Weekday cycle I/II
 
-The Roman weekday Lectionary cycle follows civil-year parity:
-
-```text
-odd civil year  → I
-even civil year → II
-```
-
-This means that after Advent begins in December, a date can legitimately have:
-
-```text
-Sunday cycle = new liturgical year's A/B/C
-Weekday cycle = current civil year's I/II
-```
-
-The API must keep both values rather than collapsing them into a single `yearCycle` field.
+The Roman weekday cycle follows the parity of the liturgical year, which begins on the First Sunday of Advent, not on 1 January. See the [USCCB Lectionary explanation](https://www.usccb.org/faq/questions-about-lectionary). Odd liturgical years use I; even years use II. In Ordinary Time weekdays, the first reading follows the two-year series and the Gospel follows the same annual sequence. Advent, Christmas, Lent and Easter weekdays have their seasonal annual series. A Sunday is not a ferial reading day; the civil context alone does not establish the final readings of any feast, solemnity or memorial. In December 2026 after Advent begins, the cycle labels are B/I for liturgical year 2027, but neither an I/II ferial selection nor an Ordinary Time Gospel is implied. Final reading choices must follow precedence and the competent lectionary, including authorized alternatives and service-specific readings.
 
 ## Paschal computus
 

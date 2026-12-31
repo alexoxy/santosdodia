@@ -44,6 +44,7 @@ jobs:
           SDD_EDITORIAL_APPROVAL_JSON: ${{ secrets.SDD_EDITORIAL_APPROVAL_JSON }}
           SDD_EDITORIAL_APPROVAL_SHA256: ${{ secrets.SDD_EDITORIAL_APPROVAL_SHA256 }}
           SDD_EDITORIAL_ARCHIVE_PIN_JSON: ${{ secrets.SDD_EDITORIAL_ARCHIVE_PIN_JSON }}
+          SDD_CALENDAR_RECOVERY_PIN_JSON: ${{ secrets.SDD_CALENDAR_RECOVERY_PIN_JSON }}
           # A production edition already exists. Never allow a first-edition reset.
           SDD_EDITORIAL_CONTINUITY_MODE: retain-published
           SDD_EDITORIAL_PREDECESSOR_JSON: ${{ secrets.SDD_EDITORIAL_PREDECESSOR_JSON }}
@@ -56,6 +57,7 @@ jobs:
           : "${SDD_EDITORIAL_APPROVAL_JSON:?Missing protected approval}"
           : "${SDD_EDITORIAL_APPROVAL_SHA256:?Missing protected approval digest}"
           : "${SDD_EDITORIAL_ARCHIVE_PIN_JSON:?Missing protected archive pin}"
+          : "${SDD_CALENDAR_RECOVERY_PIN_JSON:?Missing approved calendar recovery pin}"
           : "${SDD_EDITORIAL_CONTINUITY_MODE:?Missing protected continuity mode}"
           : "${SDD_EDITORIAL_PREDECESSOR_JSON:?Missing protected published predecessor}"
           : "${SDD_EDITORIAL_PREDECESSOR_SHA256:?Missing protected published predecessor digest}"
@@ -68,6 +70,7 @@ jobs:
           SDD_EDITORIAL_APPROVAL_JSON: ${{ secrets.SDD_EDITORIAL_APPROVAL_JSON }}
           SDD_EDITORIAL_APPROVAL_SHA256: ${{ secrets.SDD_EDITORIAL_APPROVAL_SHA256 }}
           SDD_EDITORIAL_ARCHIVE_PIN_JSON: ${{ secrets.SDD_EDITORIAL_ARCHIVE_PIN_JSON }}
+          SDD_CALENDAR_RECOVERY_PIN_JSON: ${{ secrets.SDD_CALENDAR_RECOVERY_PIN_JSON }}
           # A production edition already exists. Never allow a first-edition reset.
           SDD_EDITORIAL_CONTINUITY_MODE: retain-published
           SDD_EDITORIAL_PREDECESSOR_JSON: ${{ secrets.SDD_EDITORIAL_PREDECESSOR_JSON }}
@@ -79,6 +82,7 @@ jobs:
           : "${CLOUDFLARE_API_TOKEN:?Missing dedicated Worker token}"
           : "${CLOUDFLARE_ACCOUNT_ID:?Missing target account}"
           : "${SDD_EDITORIAL_ARCHIVE_PIN_JSON:?Missing protected archive pin}"
+          : "${SDD_CALENDAR_RECOVERY_PIN_JSON:?Missing approved calendar recovery pin}"
           : "${SDD_EDITORIAL_PREDECESSOR_JSON:?Missing protected published predecessor}"
           : "${SDD_EDITORIAL_PREDECESSOR_SHA256:?Missing protected published predecessor digest}"
           npm run cloudflare:release:upload

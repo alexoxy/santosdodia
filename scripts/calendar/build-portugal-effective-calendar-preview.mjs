@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import fs from 'node:fs';
+import { memorialCannotInheritWeekday } from './reconcile-portugal-snl.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -61,6 +62,22 @@ function resolutionForBlocking(item, decision) {
   throw new Error(`Unsupported prepared decision type ${String(decision.type)}.`);
 }
 
+// Mass facts are review evidence even when the occurrence identity is approved.
+function massEvidence(source) {
+  const { nationalMass, ferialDayMass, groupedAlternative } = source.sourceFacts ?? {};
+  if (groupedAlternative || Boolean(nationalMass) === Boolean(ferialDayMass)) return undefined;
+  const mass = nationalMass ?? ferialDayMass;
+  if (mass.service !== (nationalMass ? 'principal' : 'ferial-default')) return undefined;
+  return {
+    service: mass.service,
+    colour: mass.colour,
+    ...(mass.readings ? { readings: mass.readings.map(({ role, alternatives }) => ({
+      role, alternatives: [...alternatives],
+    })) } : {}),
+    publicationAllowed: false,
+  };
+}
+
 export function buildPortugalEffectiveCalendarPreview({ normalized, reconciliation, reviewPlan }) {
   if (normalized?.run?.publicationAllowed !== false || normalized?.run?.promotionAllowed !== false) throw new Error('Effective Portugal preview requires withheld normalized SNL data.');
   if (reconciliation?.mode !== 'proposal-only' || reconciliation?.productionWriteAllowed !== false) throw new Error('Effective Portugal preview requires proposal-only reconciliation.');
@@ -87,6 +104,7 @@ export function buildPortugalEffectiveCalendarPreview({ normalized, reconciliati
   for (const item of yearItems) {
     const source = normalizedById.get(item.sourceOccurrenceId);
     if (!source) throw new Error(`Missing normalized SNL occurrence ${item.sourceOccurrenceId}.`);
+    if (source.dateISO !== item.dateISO) throw new Error(`Reconciled date does not match normalized source date for ${source.id}.`);
     let canonicalEventId;
     let rank;
     let resolution;
@@ -95,6 +113,9 @@ export function buildPortugalEffectiveCalendarPreview({ normalized, reconciliati
     let reviewStatus = 'inherited-safe';
 
     if (item.disposition === 'canonical-link-proposal' || item.disposition === 'structural-review') {
+      if (memorialCannotInheritWeekday(source.sourceFacts?.primaryObservance?.rank ?? item.sourceRank, item.candidate?.generalRomanRank)) {
+        throw new Error(`${item.sourceOccurrenceId}: memorial cannot inherit a weekday identity; regenerate reconciliation.`);
+      }
       canonicalEventId = item.candidate?.canonicalEventId;
       if (!canonicalEventId) throw new Error(`${item.sourceOccurrenceId}: non-blocking inherited row has no canonical candidate.`);
       rank = item.sourceRank ?? item.candidate?.generalRomanRank ?? null;
@@ -112,8 +133,11 @@ export function buildPortugalEffectiveCalendarPreview({ normalized, reconciliati
       pendingReviewRows += 1;
     }
 
-    const ptSourceLabel = clean(source.names?.pt?.value ?? item.sourceLabel);
+    const ptSourceLabel = clean(item.candidate?.matchingBasis === 'reviewed-portuguese-memorial'
+      && item.candidate.canonicalEventId === canonicalEventId
+      ? item.candidate.matchedSourceLabel : source.names?.pt?.value ?? item.sourceLabel);
     if (!ptSourceLabel) throw new Error(`${item.sourceOccurrenceId}: missing Portuguese SNL label.`);
+    const mass = massEvidence(source);
     items.push({
       id: `effective-pt:${source.id}`,
       sourceOccurrenceId: source.id,
@@ -127,6 +151,7 @@ export function buildPortugalEffectiveCalendarPreview({ normalized, reconciliati
         id: 'portugal-national-liturgy-secretariat',
         sourceRecordHash: source.sourceRecordHash,
         occurrenceAssertion: true,
+        ...(mass ? { massEvidence: mass } : {}),
       },
       generalRomanBinding: canonicalEventId.startsWith('rc:') ? {
         canonicalEventId,

@@ -1,0 +1,1842 @@
+{
+  "releaseSha256": "159f38f1ee763517ee4dfae738237ced2c7f243146ba3f593e5b096feaaafc06",
+  "packageVersion": "3.0.0-dev.125",
+  "pinnedSourceCommit": "878e05a56909e3adf58a85d3b6f0e9ddba3e8c5b",
+  "bindings": {
+    "2026-05-28|rc:OrdWeekday8Thursday": {
+      "sourceEventId": "ordinary_time_8_thursday",
+      "label": "Jueves de la 8ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-20|rc:EasterWeekday3Monday": {
+      "sourceEventId": "easter_time_3_monday",
+      "label": "Lunes de la 3ª semana de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-17|rc:EasterWeekday2Friday": {
+      "sourceEventId": "easter_time_2_friday",
+      "label": "Viernes de la 2ª semana de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-30|rc:MonHolyWeek": {
+      "sourceEventId": "holy_monday",
+      "label": "Lunes de Semana Santa",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-18|rc:OrdWeekday11Thursday": {
+      "sourceEventId": "ordinary_time_11_thursday",
+      "label": "Jueves de la 11ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-06|rc:StsPaulMiki": {
+      "sourceEventId": "paul_miki_and_companions_martyrs",
+      "label": "Santos Pablo Miki y compañeros, mártires",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-17|rc:OrdWeekday20Monday": {
+      "sourceEventId": "ordinary_time_20_monday",
+      "label": "Lunes de la 20ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-09|rc:JuanDiego": {
+      "sourceEventId": "juan_diego_cuauhtlatoatzin",
+      "label": "San Juan Diego Cuauhtlatoatzin",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-25|rc:OrdSunday3": {
+      "sourceEventId": "sunday_of_the_word_of_god",
+      "label": "3º domingo del Tiempo Ordinario, o domingo de la Palabra de Dios",
+      "bindingStatus": "reviewed-exact"
+    },
+    "2026-05-26|rc:StPhilipNeri": {
+      "sourceEventId": "philip_neri_priest",
+      "label": "San Felipe Neri, presbítero",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-21|rc:OrdWeekday29Wednesday": {
+      "sourceEventId": "ordinary_time_29_wednesday",
+      "label": "Miércoles de la 29ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-23|rc:LentWeekday1Monday": {
+      "sourceEventId": "lent_1_monday",
+      "label": "Lunes de la 1ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-06|rc:StBruno": {
+      "sourceEventId": "bruno_of_cologne_priest",
+      "label": "San Bruno, presbítero",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-15|rc:Assumption": {
+      "sourceEventId": "assumption_of_the_blessed_virgin_mary",
+      "label": "La Asunción de la Santísima Virgen María",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-03|rc:NameJesus": {
+      "sourceEventId": "most_holy_name_of_jesus",
+      "label": "Santísimo Nombre de Jesús",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-14|rc:OrdWeekday1Wednesday": {
+      "sourceEventId": "ordinary_time_1_wednesday",
+      "label": "Miércoles de la 1ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-08|rc:OrdWeekday10Monday": {
+      "sourceEventId": "ordinary_time_10_monday",
+      "label": "Lunes de la 10ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-11|rc:SatOctaveEaster": {
+      "sourceEventId": "easter_saturday",
+      "label": "Sábado día de la Octava de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-30|rc:StJerome": {
+      "sourceEventId": "jerome_of_stridon_priest",
+      "label": "San Jerónimo, presbítero y doctor de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-16|rc:EasterWeekday2Thursday": {
+      "sourceEventId": "easter_time_2_thursday",
+      "label": "Jueves de la 2ª semana de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-14|rc:StCamillusDeLellis": {
+      "sourceEventId": "camillus_de_lellis_priest",
+      "label": "San Camilo de Lelis, presbítero",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-25|rc:MaryMotherChurch": {
+      "sourceEventId": "mary_mother_of_the_church",
+      "label": "María, Madre de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-22|rc:ChristKing": {
+      "sourceEventId": "our_lord_jesus_christ_king_of_the_universe",
+      "label": "Jesucristo, Rey del Universo",
+      "bindingStatus": "reviewed-exact"
+    },
+    "2026-10-01|rc:StThereseChildJesus": {
+      "sourceEventId": "therese_of_the_child_jesus_and_the_holy_face_of_lisieux_virgin",
+      "label": "Santa Teresita del Niño Jesús, virgen y doctora de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-15|rc:EasterWeekday2Wednesday": {
+      "sourceEventId": "easter_time_2_wednesday",
+      "label": "Miércoles de la 2ª semana de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-23|rc:StJohnCapistrano": {
+      "sourceEventId": "john_of_capistrano_priest",
+      "label": "San Juan de Capistrano, presbítero",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-11|rc:StClare": {
+      "sourceEventId": "clare_of_assisi_virgin",
+      "label": "Santa Clara, virgen",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-16|rc:LentWeekday4Monday": {
+      "sourceEventId": "lent_4_monday",
+      "label": "Lunes de la 4ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-12|rc:HolyNameMary": {
+      "sourceEventId": "most_holy_name_of_mary",
+      "label": "Santo Nombre de la Santísima Virgen María",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-06|rc:StNorbert": {
+      "sourceEventId": "norbert_of_xanten_bishop",
+      "label": "San Norberto, obispo",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-09|rc:DedicationLateran": {
+      "sourceEventId": "dedication_of_the_lateran_basilica",
+      "label": "Dedicación de la basílica de Letrán",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-11|rc:EasterWeekday6Monday": {
+      "sourceEventId": "easter_time_6_monday",
+      "label": "Lunes de la 6ª semana de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-30|rc:StAndrewAp": {
+      "sourceEventId": "andrew_apostle",
+      "label": "San Andrés, apóstol",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-15|rc:OurLadyOfSorrows": {
+      "sourceEventId": "our_lady_of_sorrows",
+      "label": "Bienaventurada Virgen María de los dolores",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-12|rc:OrdSunday15": {
+      "sourceEventId": "ordinary_time_15_sunday",
+      "label": "15º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-16|rc:StMargaretScotland": {
+      "sourceEventId": "margaret_of_scotland",
+      "label": "Santa Margarita de Escocia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-16|rc:StGertrudeGreat": {
+      "sourceEventId": "gertrude_the_great_virgin",
+      "label": "Santa Gertrudis la Grande, virgen",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-07|rc:OrdWeekday14Tuesday": {
+      "sourceEventId": "ordinary_time_14_tuesday",
+      "label": "Martes de la 14ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-06|rc:StMariaGoretti": {
+      "sourceEventId": "maria_goretti_virgin",
+      "label": "Santa María Goretti, virgen y mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-13|rc:StMartinPope": {
+      "sourceEventId": "martin_i_pope",
+      "label": "San Martín I, papa y mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-20|rc:OrdWeekday33Friday": {
+      "sourceEventId": "ordinary_time_33_friday",
+      "label": "Viernes de la 33ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-19|rc:StRomuald": {
+      "sourceEventId": "romuald_of_ravenna_abbot",
+      "label": "San Romualdo, Abad",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-12|rc:OrdWeekday28Monday": {
+      "sourceEventId": "ordinary_time_28_monday",
+      "label": "Lunes de la 28ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-03|rc:StsCharlesLwanga": {
+      "sourceEventId": "charles_lwanga_and_companions_martyrs",
+      "label": "Santos Carlos Luanga y compañeros, mártires",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-17|rc:StRobertBellarmine": {
+      "sourceEventId": "robert_bellarmine_bishop",
+      "label": "San Roberto Bearmino, obispo y doctor de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-17|rc:StHildegardBingen": {
+      "sourceEventId": "hildegard_of_bingen_abbess",
+      "label": "Santa Hildegarda de Bingen, abadesa y doctora de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-31|rc:StJohnBosco": {
+      "sourceEventId": "john_bosco_priest",
+      "label": "San Juan Bosco, presbítero",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-22|rc:Lent1": {
+      "sourceEventId": "lent_1_sunday",
+      "label": "1º domingo de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-06|rc:LentWeekday2Friday": {
+      "sourceEventId": "lent_2_friday",
+      "label": "Viernes de la 2ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-17|rc:Ascension": {
+      "sourceEventId": "ascension_of_the_lord",
+      "label": "Ascensión del Señor",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-05|rc:AdventWeekday1Saturday": {
+      "sourceEventId": "advent_1_saturday",
+      "label": "Sábado de la 1ª semana de Adviento",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-28|rc:LentWeekday1Saturday": {
+      "sourceEventId": "lent_1_saturday",
+      "label": "Sábado de la 1ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-08|rc:OrdWeekday27Thursday": {
+      "sourceEventId": "ordinary_time_27_thursday",
+      "label": "Jueves de la 27ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-10|rc:Easter6": {
+      "sourceEventId": "easter_time_6_sunday",
+      "label": "6º domingo de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-08|rc:DayAfterEpiphanyJan8": {
+      "sourceEventId": "thursday_after_epiphany",
+      "label": "Jueves después de la Epifanía",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-28|rc:OrdSunday13": {
+      "sourceEventId": "ordinary_time_13_sunday",
+      "label": "13º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-05|rc:OrdSunday14": {
+      "sourceEventId": "ordinary_time_14_sunday",
+      "label": "14º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-19|rc:StJoseph": {
+      "sourceEventId": "joseph_spouse_of_mary",
+      "label": "José, Esposo de María",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-29|rc:StCatherineSiena": {
+      "sourceEventId": "catherine_of_siena_virgin",
+      "label": "Santa Catalina de Siena, virgen y doctora de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-11|rc:BaptismLord": {
+      "sourceEventId": "baptism_of_the_lord",
+      "label": "Bautismo del Señor",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-08|rc:EasterWeekday5Friday": {
+      "sourceEventId": "easter_time_5_friday",
+      "label": "Viernes de la 5ª semana de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-26|rc:Easter4": {
+      "sourceEventId": "easter_time_4_sunday",
+      "label": "4º domingo de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-16|rc:OrdWeekday1Friday": {
+      "sourceEventId": "ordinary_time_1_friday",
+      "label": "Viernes de la 1ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-27|rc:StMonica": {
+      "sourceEventId": "monica_of_hippo",
+      "label": "Santa Mónica",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-25|rc:StMarkEvangelist": {
+      "sourceEventId": "mark_evangelist",
+      "label": "San Marcos, evangelista",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-24|rc:StBartholomewAp": {
+      "sourceEventId": "bartholomew_apostle",
+      "label": "San Bartolomé, apóstol",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-03|rc:StMartinPorres": {
+      "sourceEventId": "martin_de_porres_religious",
+      "label": "San Martín de Porres, religioso",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-03|rc:LentWeekday2Tuesday": {
+      "sourceEventId": "lent_2_tuesday",
+      "label": "Martes de la 2ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-29|rc:ChristmasWeekdayDec29": {
+      "sourceEventId": "christmas_octave_day_5",
+      "label": "5º día de la Octava de Navidad",
+      "bindingStatus": "reviewed-exact"
+    },
+    "2026-05-04|rc:EasterWeekday5Monday": {
+      "sourceEventId": "easter_time_5_monday",
+      "label": "Lunes de la 5ª semana de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-14|rc:StJohnCross": {
+      "sourceEventId": "john_of_the_cross_priest",
+      "label": "San Juan de la Cruz, presbítero y doctor de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-18|rc:AdventWeekdayDec18": {
+      "sourceEventId": "advent_december_18",
+      "label": "18 de diciembre",
+      "bindingStatus": "reviewed-exact"
+    },
+    "2026-11-26|rc:OrdWeekday34Thursday": {
+      "sourceEventId": "ordinary_time_34_thursday",
+      "label": "Jueves de la 34ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-27|rc:OrdWeekday30Tuesday": {
+      "sourceEventId": "ordinary_time_30_tuesday",
+      "label": "Martes de la 30ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-14|rc:LentWeekday3Saturday": {
+      "sourceEventId": "lent_3_saturday",
+      "label": "Sábado de la 3ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-22|rc:AdventWeekdayDec22": {
+      "sourceEventId": "advent_december_22",
+      "label": "22 de diciembre",
+      "bindingStatus": "reviewed-exact"
+    },
+    "2026-04-30|rc:StPiusV": {
+      "sourceEventId": "pius_v_pope",
+      "label": "San Pío V, papa",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-23|rc:StGeorge": {
+      "sourceEventId": "george_of_lydda_martyr",
+      "label": "San Jorge, mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-23|rc:StAdalbert": {
+      "sourceEventId": "adalbert_of_prague_bishop",
+      "label": "San Adalberto, obispo y mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-13|rc:Advent3": {
+      "sourceEventId": "advent_3_sunday",
+      "label": "3º domingo de Adviento",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-18|rc:AshWednesday": {
+      "sourceEventId": "ash_wednesday",
+      "label": "Miércoles de Ceniza",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-15|rc:StTeresaJesus": {
+      "sourceEventId": "teresa_of_jesus_of_avila_virgin",
+      "label": "Santa Teresa de Jesús, virgen y doctora de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-23|rc:EasterWeekday7Saturday": {
+      "sourceEventId": "easter_time_7_saturday",
+      "label": "Sábado de la 7ª semana de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-09|rc:OrdWeekday5Monday": {
+      "sourceEventId": "ordinary_time_5_monday",
+      "label": "Lunes de la 5ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-18|rc:LentWeekday4Wednesday": {
+      "sourceEventId": "lent_4_wednesday",
+      "label": "Miércoles de la 4ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-26|rc:LentWeekday5Thursday": {
+      "sourceEventId": "lent_5_thursday",
+      "label": "Jueves de la 5ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-23|rc:StBridget": {
+      "sourceEventId": "bridget_of_sweden_religious",
+      "label": "Santa Brígida, religiosa",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-08|rc:OrdSunday32": {
+      "sourceEventId": "ordinary_time_32_sunday",
+      "label": "32º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-05|rc:OrdWeekday31Thursday": {
+      "sourceEventId": "ordinary_time_31_thursday",
+      "label": "Jueves de la 31ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-29|rc:Advent1": {
+      "sourceEventId": "advent_1_sunday",
+      "label": "1º domingo de Adviento",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-11|rc:StBarnabasAp": {
+      "sourceEventId": "barnabas_apostle",
+      "label": "San Bernabé, apóstol",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-05|rc:StMotherTeresa": {
+      "sourceEventId": "teresa_of_calcutta_virgin",
+      "label": "Santa Teresa de Calcuta, virgen",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-09|rc:ThuOctaveEaster": {
+      "sourceEventId": "easter_thursday",
+      "label": "Jueves día de la Octava de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-28|rc:LentWeekday5Saturday": {
+      "sourceEventId": "lent_5_saturday",
+      "label": "Sábado de la 5ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-19|rc:EasterWeekday7Tuesday": {
+      "sourceEventId": "easter_time_7_tuesday",
+      "label": "Martes de la 7ª semana de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-06|rc:MonOctaveEaster": {
+      "sourceEventId": "easter_monday",
+      "label": "Lunes día de la Octava de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-04|rc:CorpusChristi": {
+      "sourceEventId": "most_holy_body_and_blood_of_christ",
+      "label": "Corpus Christi",
+      "bindingStatus": "reviewed-exact"
+    },
+    "2026-10-18|rc:OrdSunday29": {
+      "sourceEventId": "ordinary_time_29_sunday",
+      "label": "29º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-07|rc:StSixtusIIPope": {
+      "sourceEventId": "sixtus_ii_pope_and_companions_martyrs",
+      "label": "Santos Sixto II, papa, y compañeros, mártires",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-07|rc:StCajetan": {
+      "sourceEventId": "cajetan_of_thiene_priest",
+      "label": "San Cayetano de Thiene, presbítero",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-21|rc:StAnselm": {
+      "sourceEventId": "anselm_of_canterbury_bishop",
+      "label": "San Anselmo de Canterbury, obispo y doctor de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-31|rc:ChristmasWeekdayDec31": {
+      "sourceEventId": "christmas_octave_day_7",
+      "label": "7º día de la Octava de Navidad",
+      "bindingStatus": "reviewed-exact"
+    },
+    "2026-06-26|rc:OrdWeekday12Friday": {
+      "sourceEventId": "ordinary_time_12_friday",
+      "label": "Viernes de la 12ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-21|rc:OrdSunday12": {
+      "sourceEventId": "ordinary_time_12_sunday",
+      "label": "12º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-05|rc:StBoniface": {
+      "sourceEventId": "boniface_of_mainz_bishop",
+      "label": "San Bonifacio, obispo y mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-20|rc:OrdWeekday29Tuesday": {
+      "sourceEventId": "ordinary_time_29_tuesday",
+      "label": "Martes de la 29ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-28|rc:StAugustineHippo": {
+      "sourceEventId": "augustine_of_hippo_bishop",
+      "label": "San Agustín de Hipona, obispo y doctor de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-09|rc:StDenis": {
+      "sourceEventId": "denis_of_paris_bishop_and_companions_martyrs",
+      "label": "Santos Dionisio, obispo, y compañeros, mártires",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-09|rc:StJohnLeonardi": {
+      "sourceEventId": "john_leonardi_priest",
+      "label": "San Juan Leonardi, presbítero",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-06|rc:EasterWeekday5Wednesday": {
+      "sourceEventId": "easter_time_5_wednesday",
+      "label": "Miércoles de la 5ª semana de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-10|rc:StLeoGreat": {
+      "sourceEventId": "leo_i_the_great_pope",
+      "label": "San León Magno, papa y doctor de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-07|rc:StAmbrose": {
+      "sourceEventId": "ambrose_of_milan_bishop",
+      "label": "San Ambrosio, obispo y doctor de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-13|rc:StsPontianHippolytus": {
+      "sourceEventId": "pontian_i_pope_and_hippolytus_of_rome_priest",
+      "label": "San Ponciano, papa y San Hipólito, presbítero, mártires,",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-02|rc:HolyThurs": {
+      "sourceEventId": "holy_thursday",
+      "label": "Jueves de Semana Santa",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-14|rc:StsCyrilMethodius": {
+      "sourceEventId": "cyril_constantine_the_philosopher_monk_and_methodius_michael_of_thessaloniki_bishop",
+      "label": "Santos Cirilo, monje, y Metodio, obispo",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-13|rc:StAnthonyPadua": {
+      "sourceEventId": "anthony_of_padua_priest",
+      "label": "San Antonio de Padua, presbítero y doctor de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-01|rc:AdventWeekday1Tuesday": {
+      "sourceEventId": "advent_1_tuesday",
+      "label": "Martes de la 1ª semana de Adviento",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-01|rc:StAlphonsusMariaDeLiguori": {
+      "sourceEventId": "alphonsus_mary_liguori_bishop",
+      "label": "San Alfonso María de Ligorio, obispo y doctor de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-25|rc:Annunciation": {
+      "sourceEventId": "annunciation_of_the_lord",
+      "label": "Anunciación",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-30|rc:OrdWeekday3Friday": {
+      "sourceEventId": "ordinary_time_3_friday",
+      "label": "Viernes de la 3ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-29|rc:StsArchangels": {
+      "sourceEventId": "michael_gabriel_and_raphael_archangels",
+      "label": "Santos Arcángeles Miguel, Gabriel y Rafael",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-23|rc:StPioPietrelcina": {
+      "sourceEventId": "pius_francesco_forgione_priest",
+      "label": "San Pío de Pietrelcina, presbítero",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-19|rc:Easter3": {
+      "sourceEventId": "easter_time_3_sunday",
+      "label": "3º domingo de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-21|rc:SaturdayAfterAshWednesday": {
+      "sourceEventId": "saturday_after_ash_wednesday",
+      "label": "Sábado después de Miércoles de Ceniza",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-24|rc:LentWeekday5Tuesday": {
+      "sourceEventId": "lent_5_tuesday",
+      "label": "Martes de la 5ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-09|rc:LentWeekday3Monday": {
+      "sourceEventId": "lent_3_monday",
+      "label": "Lunes de la 3ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-17|rc:StIgnatiusAntioch": {
+      "sourceEventId": "ignatius_of_antioch_bishop",
+      "label": "San Ignacio de Antioquía, obispo y mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-04|rc:StJohnDamascene": {
+      "sourceEventId": "john_damascene_priest",
+      "label": "San Juan Damasceno, presbítero y doctor de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-16|rc:EasterWeekday6Saturday": {
+      "sourceEventId": "easter_time_6_saturday",
+      "label": "Sábado de la 6ª semana de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-01|rc:StJosephWorker": {
+      "sourceEventId": "joseph_the_worker",
+      "label": "San José Obrero",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-13|rc:StHilaryPoitiers": {
+      "sourceEventId": "hilary_of_poitiers_bishop",
+      "label": "San Hilario de Poitiers, obispo y doctor de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-24|rc:Pentecost": {
+      "sourceEventId": "pentecost_sunday",
+      "label": "Pentecostés",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-20|rc:LentWeekday4Friday": {
+      "sourceEventId": "lent_4_friday",
+      "label": "Viernes de la 4ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-18|rc:EasterWeekday2Saturday": {
+      "sourceEventId": "easter_time_2_saturday",
+      "label": "Sábado de la 2ª semana de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-22|rc:QueenshipMary": {
+      "sourceEventId": "queenship_of_the_blessed_virgin_mary",
+      "label": "Santísima Virgen María, Reina del Cielo",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-02|rc:AdventWeekday1Wednesday": {
+      "sourceEventId": "advent_1_wednesday",
+      "label": "Miércoles de la 1ª semana de Adviento",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-13|rc:OrdSunday24": {
+      "sourceEventId": "ordinary_time_24_sunday",
+      "label": "24º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-20|rc:StBernardClairvaux": {
+      "sourceEventId": "bernard_of_clairvaux_abbot",
+      "label": "San Bernardo, abad y doctor de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-22|rc:OrdWeekday25Tuesday": {
+      "sourceEventId": "ordinary_time_25_tuesday",
+      "label": "Martes de la 25ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-04|rc:StElizabethPortugal": {
+      "sourceEventId": "elizabeth_of_portugal",
+      "label": "Santa Isabel de Portugal",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-27|rc:LentWeekday5Friday": {
+      "sourceEventId": "lent_5_friday",
+      "label": "Viernes de la 5ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-26|rc:StsCosmasDamian": {
+      "sourceEventId": "cosmas_of_cilicia_and_damian_of_cilicia_martyrs",
+      "label": "Santos Cosme y Damián, mártires",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-28|rc:StPeterChanel": {
+      "sourceEventId": "peter_chanel_priest",
+      "label": "San Pedro Chanel, presbítero y mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-28|rc:StLouisGrignionMontfort": {
+      "sourceEventId": "louis_grignion_de_montfort_priest",
+      "label": "San Luis María Grignion de Montfort, presbítero",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-24|rc:StAndrewDungLac": {
+      "sourceEventId": "andrew_dung_lac_priest_and_companions_martyrs",
+      "label": "Santos Andrés Dung-Lac, presbítero, y compañeros, mártires",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-29|rc:OrdWeekday3Thursday": {
+      "sourceEventId": "ordinary_time_3_thursday",
+      "label": "Jueves de la 3ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-12|rc:OrdWeekday1Monday": {
+      "sourceEventId": "ordinary_time_1_monday",
+      "label": "Lunes de la 1ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-30|rc:OrdWeekday30Friday": {
+      "sourceEventId": "ordinary_time_30_friday",
+      "label": "Viernes de la 30ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-24|rc:StFrancisDeSales": {
+      "sourceEventId": "francis_de_sales_bishop",
+      "label": "San Francisco de Sales, obispo y doctor de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-21|rc:StLawrenceBrindisi": {
+      "sourceEventId": "lawrence_of_brindisi_priest",
+      "label": "San Lorenzo de Brindis, presbítero y doctor de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-02|rc:OrdSunday18": {
+      "sourceEventId": "ordinary_time_18_sunday",
+      "label": "18º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-10|rc:FriOctaveEaster": {
+      "sourceEventId": "easter_friday",
+      "label": "Viernes día de la Octava de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-01|rc:OrdWeekday22Tuesday": {
+      "sourceEventId": "ordinary_time_22_tuesday",
+      "label": "Martes de la 22ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-05|rc:StFaustinaKowalska": {
+      "sourceEventId": "faustina_kowalska_virgin",
+      "label": "Santa Faustina Kowalska, virgen",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-15|rc:AdventWeekday3Tuesday": {
+      "sourceEventId": "advent_3_tuesday",
+      "label": "Martes de la 3ª semana de Adviento",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-17|rc:LentWeekday4Tuesday": {
+      "sourceEventId": "lent_4_tuesday",
+      "label": "Martes de la 4ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-16|rc:StHedwig": {
+      "sourceEventId": "hedwig_of_silesia_religious",
+      "label": "Santa Eduviges, religiosa",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-16|rc:StMargaretAlacoque": {
+      "sourceEventId": "margaret_mary_alacoque_virgin",
+      "label": "Santa Margarita María de Alacoque",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-18|rc:DedicationStsPeterPaul": {
+      "sourceEventId": "dedication_of_the_basilicas_of_saints_peter_and_paul_apostles",
+      "label": "Dedicación de las Basílicas de San Pedro y San Pablo, apóstoles",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-08|rc:StDominic": {
+      "sourceEventId": "dominic_de_guzman_priest",
+      "label": "Santo Domingo de Guzmán, presbítero",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-31|rc:StIgnatiusLoyola": {
+      "sourceEventId": "ignatius_of_loyola_priest",
+      "label": "San Ignacio de Loyola, presbítero",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-10|rc:OrdWeekday10Wednesday": {
+      "sourceEventId": "ordinary_time_10_wednesday",
+      "label": "Miércoles de la 10ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-11|rc:StDamasusIPope": {
+      "sourceEventId": "damasus_i_pope",
+      "label": "San Dámaso I, papa",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-04|rc:EasterVigil": {
+      "sourceEventId": "holy_saturday",
+      "label": "Sábado Santo",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-27|rc:StCyrilAlexandria": {
+      "sourceEventId": "cyril_of_alexandria_bishop",
+      "label": "San Cirilio de Alexandria, obispo y doctor de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-23|rc:AdventWeekdayDec23": {
+      "sourceEventId": "advent_december_23",
+      "label": "23 de diciembre",
+      "bindingStatus": "reviewed-exact"
+    },
+    "2026-04-12|rc:Easter2": {
+      "sourceEventId": "divine_mercy_sunday",
+      "label": "2º domingo de Pascua o Domingo de la Divina Misericordia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-16|rc:OrdWeekday6Monday": {
+      "sourceEventId": "ordinary_time_6_monday",
+      "label": "Lunes de la 6ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-19|rc:ThursdayAfterAshWednesday": {
+      "sourceEventId": "thursday_after_ash_wednesday",
+      "label": "Jueves después de Miércoles de Ceniza",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-24|rc:OrdWeekday25Thursday": {
+      "sourceEventId": "ordinary_time_25_thursday",
+      "label": "Jueves de la 25ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-19|rc:AdventWeekdayDec19": {
+      "sourceEventId": "advent_december_19",
+      "label": "19 de diciembre",
+      "bindingStatus": "reviewed-exact"
+    },
+    "2026-08-19|rc:StJohnEudes": {
+      "sourceEventId": "john_eudes_priest",
+      "label": "San Juan Eudes, presbítero",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-26|rc:OrdWeekday21Wednesday": {
+      "sourceEventId": "ordinary_time_21_wednesday",
+      "label": "Miércoles de la 21ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-24|rc:LentWeekday1Tuesday": {
+      "sourceEventId": "lent_1_tuesday",
+      "label": "Martes de la 1ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-03|rc:StGregoryGreat": {
+      "sourceEventId": "gregory_i_the_great_pope",
+      "label": "San Gregorio Magno, papa y doctor de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-27|rc:OrdWeekday17Monday": {
+      "sourceEventId": "ordinary_time_17_monday",
+      "label": "Lunes de la 17ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-09|rc:OrdSunday19": {
+      "sourceEventId": "ordinary_time_19_sunday",
+      "label": "19º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-06|rc:OrdSunday23": {
+      "sourceEventId": "ordinary_time_23_sunday",
+      "label": "23º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-15|rc:EasterWeekday6Friday": {
+      "sourceEventId": "easter_time_6_friday",
+      "label": "Viernes de la 6ª semana de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-11|rc:OrdSunday28": {
+      "sourceEventId": "ordinary_time_28_sunday",
+      "label": "28º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-03|rc:Easter5": {
+      "sourceEventId": "easter_time_5_sunday",
+      "label": "5º domingo de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-27|rc:EasterWeekday4Monday": {
+      "sourceEventId": "easter_time_4_monday",
+      "label": "Lunes de la 4ª semana de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-31|rc:TueHolyWeek": {
+      "sourceEventId": "holy_tuesday",
+      "label": "Martes de Semana Santa",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-24|rc:AdventWeekdayDec24": {
+      "sourceEventId": "advent_december_24",
+      "label": "24 de diciembre",
+      "bindingStatus": "reviewed-exact"
+    },
+    "2026-02-20|rc:FridayAfterAshWednesday": {
+      "sourceEventId": "friday_after_ash_wednesday",
+      "label": "Viernes después de Miércoles de Ceniza",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-06|rc:Advent2": {
+      "sourceEventId": "advent_2_sunday",
+      "label": "2º domingo de Adviento",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-22|rc:EasterWeekday3Wednesday": {
+      "sourceEventId": "easter_time_3_wednesday",
+      "label": "Miércoles de la 3ª semana de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-14|rc:ExaltationCross": {
+      "sourceEventId": "exaltation_of_the_holy_cross",
+      "label": "Exaltación de la Santa Cruz",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-03|rc:GoodFri": {
+      "sourceEventId": "friday_of_the_passion_of_the_lord",
+      "label": "Viernes Santo",
+      "bindingStatus": "reviewed-exact"
+    },
+    "2026-06-16|rc:OrdWeekday11Tuesday": {
+      "sourceEventId": "ordinary_time_11_tuesday",
+      "label": "Martes de la 11ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-19|rc:OrdWeekday2Monday": {
+      "sourceEventId": "ordinary_time_2_monday",
+      "label": "Lunes de la 2ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-31|rc:OrdWeekday22Monday": {
+      "sourceEventId": "ordinary_time_22_monday",
+      "label": "Lunes de la 22ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-29|rc:StPaulVI": {
+      "sourceEventId": "paul_vi_pope",
+      "label": "San Pablo VI, papa",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-26|rc:OrdWeekday30Monday": {
+      "sourceEventId": "ordinary_time_30_monday",
+      "label": "Lunes de la 30ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-22|rc:StMaryMagdalene": {
+      "sourceEventId": "mary_magdalene",
+      "label": "Santa María Magdalena",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-11|rc:StMartinTours": {
+      "sourceEventId": "martin_of_tours_bishop",
+      "label": "San Martín de Tours, obispo",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-26|rc:StStephenProtomartyr": {
+      "sourceEventId": "stephen_the_first_martyr",
+      "label": "San Esteban, Primer mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-08|rc:OrdWeekday14Wednesday": {
+      "sourceEventId": "ordinary_time_14_wednesday",
+      "label": "Miércoles de la 14ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-01|rc:AllSaints": {
+      "sourceEventId": "all_saints",
+      "label": "Todos los Santos",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-18|rc:OrdSunday2": {
+      "sourceEventId": "ordinary_time_2_sunday",
+      "label": "2º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-20|rc:OrdSunday25": {
+      "sourceEventId": "ordinary_time_25_sunday",
+      "label": "25º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-05|rc:StAgatha": {
+      "sourceEventId": "agatha_of_sicily_virgin",
+      "label": "Santa Águeda, virgen y mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-04|rc:StCharlesBorromeo": {
+      "sourceEventId": "charles_borromeo_bishop",
+      "label": "San Carlos Borromeo, obispo",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-25|rc:Christmas": {
+      "sourceEventId": "nativity_of_the_lord",
+      "label": "Navidad",
+      "bindingStatus": "reviewed-exact"
+    },
+    "2026-01-09|rc:DayAfterEpiphanyJan9": {
+      "sourceEventId": "friday_after_epiphany",
+      "label": "Viernes después de la Epifanía",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-12|rc:LentWeekday3Thursday": {
+      "sourceEventId": "lent_3_thursday",
+      "label": "Jueves de la 3ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-13|rc:OrdWeekday28Tuesday": {
+      "sourceEventId": "ordinary_time_28_tuesday",
+      "label": "Martes de la 28ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-20|rc:StApollinaris": {
+      "sourceEventId": "apollinaris_of_ravenna_bishop",
+      "label": "San Apolinar, obispo y mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-02|rc:OrdWeekday22Wednesday": {
+      "sourceEventId": "ordinary_time_22_wednesday",
+      "label": "Miércoles de la 22ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-14|rc:EasterWeekday2Tuesday": {
+      "sourceEventId": "easter_time_2_tuesday",
+      "label": "Martes de la 2ª semana de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-17|rc:SevenHolyFounders": {
+      "sourceEventId": "seven_holy_founders_of_the_servite_order",
+      "label": "Los Santos Siete Fundadores de la Orden de los Servitas",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-15|rc:StBonaventure": {
+      "sourceEventId": "bonaventure_of_bagnoregio_bishop",
+      "label": "San Buenaventura, obispo y doctor de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-07|rc:OrdWeekday23Monday": {
+      "sourceEventId": "ordinary_time_23_monday",
+      "label": "Lunes de la 23ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-30|rc:FirstMartyrsRome": {
+      "sourceEventId": "first_martyrs_of_the_holy_roman_church",
+      "label": "Primeros mártires de la Iglesia de Roma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-09|rc:EasterWeekday5Saturday": {
+      "sourceEventId": "easter_time_5_saturday",
+      "label": "Sábado de la 5ª semana de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-12|rc:SacredHeart": {
+      "sourceEventId": "most_sacred_heart_of_jesus",
+      "label": "Sagrado Corazón de Jesús",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-23|rc:OrdSunday21": {
+      "sourceEventId": "ordinary_time_21_sunday",
+      "label": "21º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-02|rc:LentWeekday2Monday": {
+      "sourceEventId": "lent_2_monday",
+      "label": "Lunes de la 2ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-09|rc:StPeterClaver": {
+      "sourceEventId": "peter_claver_priest",
+      "label": "San Pedro Claver, presbítero",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-24|rc:NativityJohnBaptist": {
+      "sourceEventId": "nativity_of_john_the_baptist",
+      "label": "Nacimiento de Juan Bautista",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-27|rc:StAngelaMerici": {
+      "sourceEventId": "angela_merici_virgin",
+      "label": "Santa Ángela Merici, virgen",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-07|rc:TueOctaveEaster": {
+      "sourceEventId": "easter_tuesday",
+      "label": "Martes día de la Octava de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-02|rc:StsBasilGreg": {
+      "sourceEventId": "basil_the_great_and_gregory_nazianzen_bishops",
+      "label": "San Basilio Magno y San Gregorio Nacianceno, obispos y doctores de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-16|rc:OrdSunday20": {
+      "sourceEventId": "ordinary_time_20_sunday",
+      "label": "20º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-25|rc:OrdWeekday12Thursday": {
+      "sourceEventId": "ordinary_time_12_thursday",
+      "label": "Jueves de la 12ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-05|rc:DedicationStMaryMajor": {
+      "sourceEventId": "dedication_of_the_basilica_of_saint_mary_major",
+      "label": "Dedicación de la Basílica de Santa María Mayor",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-05|rc:EasterWeekday5Tuesday": {
+      "sourceEventId": "easter_time_5_tuesday",
+      "label": "Martes de la 5ª semana de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-14|rc:StMaximilianKolbe": {
+      "sourceEventId": "maximilian_mary_raymund_kolbe_priest",
+      "label": "San Maximiliano María Kolbe, presbítero y mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-12|rc:OrdWeekday5Thursday": {
+      "sourceEventId": "ordinary_time_5_thursday",
+      "label": "Jueves de la 5ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-02|rc:Presentation": {
+      "sourceEventId": "presentation_of_the_lord",
+      "label": "Presentación de Jesús en el Templo",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-25|rc:OrdSunday30": {
+      "sourceEventId": "ordinary_time_30_sunday",
+      "label": "30º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-09|rc:StEphrem": {
+      "sourceEventId": "ephrem_the_syrian_deacon",
+      "label": "San Efrén de Siria, Diácono y doctor de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-05|rc:Easter": {
+      "sourceEventId": "easter_sunday",
+      "label": "Domingo de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-10|rc:StLawrenceDeacon": {
+      "sourceEventId": "lawrence_of_rome_deacon",
+      "label": "San Lorenzo, diácono y mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-15|rc:Lent4": {
+      "sourceEventId": "lent_4_sunday",
+      "label": "4º domingo de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-05|rc:ChristmasWeekdayJan5": {
+      "sourceEventId": "christmas_time_january_5",
+      "label": "5 de enero",
+      "bindingStatus": "reviewed-exact"
+    },
+    "2026-03-13|rc:LentWeekday3Friday": {
+      "sourceEventId": "lent_3_friday",
+      "label": "Viernes de la 3ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-28|rc:HolyInnocents": {
+      "sourceEventId": "holy_innocents_martyrs",
+      "label": "Santos Inocentes, mártires",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-25|rc:LentWeekday1Wednesday": {
+      "sourceEventId": "lent_1_wednesday",
+      "label": "Miércoles de la 1ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-06|rc:Transfiguration": {
+      "sourceEventId": "transfiguration_of_the_lord",
+      "label": "Transfiguración",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-30|rc:StPeterChrysologus": {
+      "sourceEventId": "peter_chrysologus_bishop",
+      "label": "San Pedro Crisólogo, obispo y doctor de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-27|rc:StAugustineCanterbury": {
+      "sourceEventId": "augustine_of_canterbury_bishop",
+      "label": "San Agustín de Canterbury, obispo",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-08|rc:OrdSunday5": {
+      "sourceEventId": "ordinary_time_5_sunday",
+      "label": "5º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-29|rc:BeheadingJohnBaptist": {
+      "sourceEventId": "passion_of_saint_john_the_baptist",
+      "label": "Martirio de San Juan Bautista",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-18|rc:StJohnIPope": {
+      "sourceEventId": "john_i_pope",
+      "label": "San Juan I, papa y mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-01|rc:OrdSunday4": {
+      "sourceEventId": "ordinary_time_4_sunday",
+      "label": "4º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-02|rc:OrdWeekday13Thursday": {
+      "sourceEventId": "ordinary_time_13_thursday",
+      "label": "Jueves de la 13ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-22|rc:Lent5": {
+      "sourceEventId": "lent_5_sunday",
+      "label": "5º domingo de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-29|rc:PalmSun": {
+      "sourceEventId": "palm_sunday_of_the_passion_of_the_lord",
+      "label": "Domingo de Ramos",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-21|rc:StAgnes": {
+      "sourceEventId": "agnes_of_rome_virgin",
+      "label": "Santa Inés, virgen y mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-26|rc:OrdSunday17": {
+      "sourceEventId": "ordinary_time_17_sunday",
+      "label": "17º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-12|rc:OurLadyOfGuadalupe": {
+      "sourceEventId": "our_lady_of_guadalupe",
+      "label": "Nuestra Señora de Guadalupe",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-10|rc:OrdWeekday23Thursday": {
+      "sourceEventId": "ordinary_time_23_thursday",
+      "label": "Jueves de la 23ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-13|rc:StHenry": {
+      "sourceEventId": "henry_ii_emperor",
+      "label": "San Enrique",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-16|rc:OurLadyOfMountCarmel": {
+      "sourceEventId": "our_lady_of_mount_carmel",
+      "label": "Nuestra Señora del Monte Carmelo",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-17|rc:StAnthonyEgypt": {
+      "sourceEventId": "anthony_of_egypt_abbot",
+      "label": "San Antonio de Egipto, Abad",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-18|rc:OrdWeekday24Friday": {
+      "sourceEventId": "ordinary_time_24_friday",
+      "label": "Viernes de la 24ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-28|rc:OrdWeekday17Tuesday": {
+      "sourceEventId": "ordinary_time_17_tuesday",
+      "label": "Martes de la 17ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-24|rc:StSharbelMakhluf": {
+      "sourceEventId": "sharbel_makhluf_priest",
+      "label": "San Sarbelio Makhluf, presbítero y eremita",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-02|rc:GuardianAngels": {
+      "sourceEventId": "holy_guardian_angels",
+      "label": "Santos Ángeles Custodios",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-10|rc:DayAfterEpiphanyJan10": {
+      "sourceEventId": "saturday_after_epiphany",
+      "label": "Sábado después de la Epifanía",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-27|rc:OrdSunday26": {
+      "sourceEventId": "ordinary_time_26_sunday",
+      "label": "26º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-11|rc:OrdWeekday23Friday": {
+      "sourceEventId": "ordinary_time_23_friday",
+      "label": "Viernes de la 23ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-01|rc:Lent2": {
+      "sourceEventId": "lent_2_sunday",
+      "label": "2º domingo de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-25|rc:OrdWeekday25Friday": {
+      "sourceEventId": "ordinary_time_25_friday",
+      "label": "Viernes de la 25ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-21|rc:PresentationMary": {
+      "sourceEventId": "presentation_of_the_blessed_virgin_mary",
+      "label": "Presentación de la Santísima Virgen María",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-12|rc:StJaneFrancesDeChantal": {
+      "sourceEventId": "jane_frances_de_chantal_religious",
+      "label": "Santa Juana Francisca de Chantal, religiosa",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-04|rc:OrdSunday27": {
+      "sourceEventId": "ordinary_time_27_sunday",
+      "label": "27º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-22|rc:StVincentDeacon": {
+      "sourceEventId": "vincent_of_saragossa_deacon",
+      "label": "San Vicente de Zaragoza, diácono y mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-15|rc:OrdWeekday1Thursday": {
+      "sourceEventId": "ordinary_time_1_thursday",
+      "label": "Jueves de la 1ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-30|rc:ChristmasWeekdayDec30": {
+      "sourceEventId": "christmas_octave_day_6",
+      "label": "6º día de la Octava de Navidad",
+      "bindingStatus": "reviewed-exact"
+    },
+    "2026-11-19|rc:OrdWeekday33Thursday": {
+      "sourceEventId": "ordinary_time_33_thursday",
+      "label": "Jueves de la 33ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-09|rc:StAugustineZhaoRong": {
+      "sourceEventId": "augustine_zhao_rong_priest_and_companions_martyrs",
+      "label": "San Agustín Zhao Rong, presbítero, y compañeros, mártires",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-08|rc:WedOctaveEaster": {
+      "sourceEventId": "easter_wednesday",
+      "label": "Miércoles día de la Octava de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-19|rc:StJanuarius": {
+      "sourceEventId": "januarius_i_of_benevento_bishop",
+      "label": "San Jenaro, obispo y mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-17|rc:AdventWeekdayDec17": {
+      "sourceEventId": "advent_december_17",
+      "label": "17 de diciembre",
+      "bindingStatus": "reviewed-exact"
+    },
+    "2026-10-29|rc:OrdWeekday30Thursday": {
+      "sourceEventId": "ordinary_time_30_thursday",
+      "label": "Jueves de la 30ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-19|rc:StsJeanBrebeuf": {
+      "sourceEventId": "john_de_brebeuf_isaac_jogues_priests_and_companions_martyrs",
+      "label": "Santos Juan de Brébeuf e Isaac Jogues, presbíteros, y compañeros, mártires",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-19|rc:StPaulCross": {
+      "sourceEventId": "paul_of_the_cross_priest",
+      "label": "San Pablo de la Cruz, presbítero",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-01|rc:OrdWeekday13Wednesday": {
+      "sourceEventId": "ordinary_time_13_wednesday",
+      "label": "Miércoles de la 13ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-16|rc:AdventWeekday3Wednesday": {
+      "sourceEventId": "advent_3_wednesday",
+      "label": "Miércoles de la 3ª semana de Adviento",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-05|rc:LentWeekday2Thursday": {
+      "sourceEventId": "lent_2_thursday",
+      "label": "Jueves de la 2ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-23|rc:StClementIPope": {
+      "sourceEventId": "clement_i_pope",
+      "label": "San Clemente I, papa y mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-23|rc:StColumban": {
+      "sourceEventId": "columban_of_luxeuil_abbot",
+      "label": "San Columbano, Abad",
+      "bindingStatus": "reviewed-exact"
+    },
+    "2026-06-17|rc:OrdWeekday11Wednesday": {
+      "sourceEventId": "ordinary_time_11_wednesday",
+      "label": "Miércoles de la 11ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-01|rc:MaryMotherOfGod": {
+      "sourceEventId": "mary_mother_of_god",
+      "label": "María, Madre de Dios",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-15|rc:ImmaculateHeart": {
+      "sourceEventId": "immaculate_heart_of_mary",
+      "label": "Inmaculado Corazón de María",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-10|rc:StScholastica": {
+      "sourceEventId": "scholastica_of_nursia_virgin",
+      "label": "Santa Escolástica, virgen",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-21|rc:StChristopherMagallanes": {
+      "sourceEventId": "christopher_magallanes_priest_and_companions_martyrs",
+      "label": "San Cristóbal Magallanes, presbítero y Compañeros, mártires",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-26|rc:LentWeekday1Thursday": {
+      "sourceEventId": "lent_1_thursday",
+      "label": "Jueves de la 1ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-19|rc:OrdSunday16": {
+      "sourceEventId": "ordinary_time_16_sunday",
+      "label": "16º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-07|rc:LentWeekday2Saturday": {
+      "sourceEventId": "lent_2_saturday",
+      "label": "Sábado de la 2ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-30|rc:OrdSunday22": {
+      "sourceEventId": "ordinary_time_22_sunday",
+      "label": "22º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-03|rc:StBlase": {
+      "sourceEventId": "blaise_of_sebaste_bishop",
+      "label": "San Blás, obispo y mártir",
+      "bindingStatus": "reviewed-exact"
+    },
+    "2026-02-03|rc:StAnsgar": {
+      "sourceEventId": "ansgar_of_hamburg_bishop",
+      "label": "San Ascario, obispo",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-25|rc:StJamesAp": {
+      "sourceEventId": "james_apostle",
+      "label": "Santiago, apóstol",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-22|rc:StJohnPaulII": {
+      "sourceEventId": "john_paul_ii_pope",
+      "label": "papa San Juan Pablo II",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-11|rc:OurLadyOfLourdes": {
+      "sourceEventId": "our_lady_of_lourdes",
+      "label": "Nuestra Señora de Lourdes",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-07|rc:OrdSunday10": {
+      "sourceEventId": "ordinary_time_10_sunday",
+      "label": "10º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-08|rc:NativityVirginMary": {
+      "sourceEventId": "nativity_of_the_blessed_virgin_mary",
+      "label": "Natividad de la Bienaventurada Virgen María",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-22|rc:StRitaCascia": {
+      "sourceEventId": "rita_of_cascia_religious",
+      "label": "Santa Rita de Cascia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-21|rc:StMatthewEvangelist": {
+      "sourceEventId": "matthew_apostle",
+      "label": "San Mateo, apóstol y evangelista",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-03|rc:StThomasAp": {
+      "sourceEventId": "thomas_apostle",
+      "label": "Santo Tomás, apóstol",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-28|rc:StThomasAquinas": {
+      "sourceEventId": "thomas_aquinas_priest",
+      "label": "Santo Tomás de Aquino, obispo y doctor de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-04|rc:StJeanVianney": {
+      "sourceEventId": "john_mary_vianney_priest",
+      "label": "San Juan María Vianney, presbítero",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-07|rc:OurLadyOfTheRosary": {
+      "sourceEventId": "our_lady_of_the_rosary",
+      "label": "Bienaventurada Virgen María del Rosario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-31|rc:Trinity": {
+      "sourceEventId": "most_holy_trinity",
+      "label": "Domingo de la Santísima Trinidad",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-12|rc:StsNereusAchilleus": {
+      "sourceEventId": "nereus_of_terracina_and_achilleus_of_terracina_martyrs",
+      "label": "Santos Nereo y Aquileo, mártires",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-12|rc:StPancras": {
+      "sourceEventId": "pancras_of_rome_martyr",
+      "label": "San Pancracio, mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-07|rc:EasterWeekday5Thursday": {
+      "sourceEventId": "easter_time_5_thursday",
+      "label": "Jueves de la 5ª semana de Pascua",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-15|rc:OrdSunday33": {
+      "sourceEventId": "ordinary_time_33_sunday",
+      "label": "33º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-02|rc:StAthanasius": {
+      "sourceEventId": "athanasius_of_alexandria_bishop",
+      "label": "San Atanasio de Alejandría, obispo y doctor de la Iglesia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-24|rc:StFidelisSigmaringen": {
+      "sourceEventId": "fidelis_of_sigmaringen_priest",
+      "label": "San Fidel de Sigmaringa, presbítero y mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-01|rc:StJustinMartyr": {
+      "sourceEventId": "justin_martyr",
+      "label": "San Justino, mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-17|rc:OrdWeekday15Friday": {
+      "sourceEventId": "ordinary_time_15_friday",
+      "label": "Viernes de la 15ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-08|rc:ImmaculateConception": {
+      "sourceEventId": "immaculate_conception_of_the_blessed_virgin_mary",
+      "label": "Inmaculada Concepción de María",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-22|rc:StPaulinusNola": {
+      "sourceEventId": "paulinus_of_nola_bishop",
+      "label": "San Paulino de Nola, obispo",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-22|rc:StsJohnFisherThomasMore": {
+      "sourceEventId": "john_fisher_bishop_and_thomas_more_martyrs",
+      "label": "Santos Juan Fisher, obispo, y Tomás Moro, mártires",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-23|rc:OrdWeekday12Tuesday": {
+      "sourceEventId": "ordinary_time_12_tuesday",
+      "label": "Martes de la 12ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-27|rc:HolyFamily": {
+      "sourceEventId": "holy_family_of_jesus_mary_and_joseph",
+      "label": "Sagrada Familia",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-27|rc:OrdWeekday34Friday": {
+      "sourceEventId": "ordinary_time_34_friday",
+      "label": "Viernes de la 34ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-11|rc:LentWeekday3Wednesday": {
+      "sourceEventId": "lent_3_wednesday",
+      "label": "Miércoles de la 3ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-06|rc:OrdWeekday31Friday": {
+      "sourceEventId": "ordinary_time_31_friday",
+      "label": "Viernes de la 31ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-16|rc:StsCorneliusCyprian": {
+      "sourceEventId": "cornelius_i_pope_and_cyprian_of_carthage_bishop_martyrs",
+      "label": "San Cornelio, papa, y Cipriano, obispo, mártires",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-26|rc:StsTimothyTitus": {
+      "sourceEventId": "timothy_of_ephesus_and_titus_of_crete_bishops",
+      "label": "Santos Timoteo y Tito, obispos",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-11|rc:StBenedict": {
+      "sourceEventId": "benedict_of_nursia_abbot",
+      "label": "San Benito, abad",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-13|rc:OrdWeekday32Friday": {
+      "sourceEventId": "ordinary_time_32_friday",
+      "label": "Viernes de la 32ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-23|rc:OrdWeekday2Friday": {
+      "sourceEventId": "ordinary_time_2_friday",
+      "label": "Viernes de la 2ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-14|rc:StCallistusIPope": {
+      "sourceEventId": "callistus_i_pope",
+      "label": "San Calixto I, papa y mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-15|rc:OrdSunday6": {
+      "sourceEventId": "ordinary_time_6_sunday",
+      "label": "6º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-20|rc:Advent4": {
+      "sourceEventId": "advent_4_sunday",
+      "label": "4º domingo de Adviento",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-25|rc:StCatherineAlexandria": {
+      "sourceEventId": "catherine_of_alexandria_virgin",
+      "label": "Santa Catalina de Alexandria, virgen y mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-12|rc:StJosaphat": {
+      "sourceEventId": "josaphat_kuntsevych_bishop",
+      "label": "San Josafat Kuncewicz, obispo y mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-07|rc:StRayPenyafort": {
+      "sourceEventId": "raymond_of_penyafort_priest",
+      "label": "San Raimundo de Peñafort, presbítero",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-02|rc:StsMarcellinusPeter": {
+      "sourceEventId": "marcellinus_of_rome_and_peter_the_exorcist_martyrs",
+      "label": "Santos Marcelino y Pedro, mártires",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-13|rc:OrdWeekday5Friday": {
+      "sourceEventId": "ordinary_time_5_friday",
+      "label": "Viernes de la 5ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-10|rc:OurLadyOfLoreto": {
+      "sourceEventId": "our_lady_of_loreto",
+      "label": "Nuestra Señora de Loreto",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-02|rc:AllSouls": {
+      "sourceEventId": "commemoration_of_all_the_faithful_departed",
+      "label": "Conmemoración de todos los fieles difuntos",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-20|rc:StFabianPope": {
+      "sourceEventId": "fabian_i_pope",
+      "label": "San Fabiano, papa y mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-20|rc:StSebastian": {
+      "sourceEventId": "sebastian_of_milan_martyr",
+      "label": "San Sebastián, mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-18|rc:OrdWeekday20Tuesday": {
+      "sourceEventId": "ordinary_time_20_tuesday",
+      "label": "Martes de la 20ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-21|rc:StPiusX": {
+      "sourceEventId": "pius_x_pope",
+      "label": "San Pío X, papa",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-23|rc:LentWeekday5Monday": {
+      "sourceEventId": "lent_5_monday",
+      "label": "Lunes de la 5ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-04-01|rc:WedHolyWeek": {
+      "sourceEventId": "holy_wednesday",
+      "label": "Miércoles de Semana Santa",
+      "bindingStatus": "deterministic"
+    },
+    "2026-10-28|rc:StSimonStJudeAp": {
+      "sourceEventId": "simon_and_jude_apostles",
+      "label": "Santos Simón y Judas, apóstoles",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-14|rc:OrdSunday11": {
+      "sourceEventId": "ordinary_time_11_sunday",
+      "label": "11º domingo del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-03|rc:OrdWeekday18Monday": {
+      "sourceEventId": "ordinary_time_18_monday",
+      "label": "Lunes de la 18ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-27|rc:LentWeekday1Friday": {
+      "sourceEventId": "lent_1_friday",
+      "label": "Viernes de la 1ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-08|rc:Lent3": {
+      "sourceEventId": "lent_3_sunday",
+      "label": "3º domingo de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-06-29|rc:StsPeterPaulAp": {
+      "sourceEventId": "peter_and_paul_apostles",
+      "label": "San Pedro y San Pablo, apóstoles",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-21|rc:AdventWeekdayDec21": {
+      "sourceEventId": "advent_december_21",
+      "label": "21 de diciembre",
+      "bindingStatus": "reviewed-exact"
+    },
+    "2026-10-24|rc:StAnthonyMaryClaret": {
+      "sourceEventId": "anthony_mary_claret_bishop",
+      "label": "San Antonio María Claret, obispo",
+      "bindingStatus": "deterministic"
+    },
+    "2026-07-10|rc:OrdWeekday14Friday": {
+      "sourceEventId": "ordinary_time_14_friday",
+      "label": "Viernes de la 14ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-10|rc:LentWeekday3Tuesday": {
+      "sourceEventId": "lent_3_tuesday",
+      "label": "Martes de la 3ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-02-04|rc:OrdWeekday4Wednesday": {
+      "sourceEventId": "ordinary_time_4_wednesday",
+      "label": "Miércoles de la 4ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-04|rc:LentWeekday2Wednesday": {
+      "sourceEventId": "lent_2_wednesday",
+      "label": "Miércoles de la 2ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-04|rc:OrdWeekday22Friday": {
+      "sourceEventId": "ordinary_time_22_friday",
+      "label": "Viernes de la 22ª semana del Tiempo Ordinario",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-25|rc:StLouis": {
+      "sourceEventId": "louis_ix_of_france",
+      "label": "San Luis",
+      "bindingStatus": "deterministic"
+    },
+    "2026-08-25|rc:StJosephCalasanz": {
+      "sourceEventId": "joseph_of_calasanz_priest",
+      "label": "San José de Calasanz, presbítero",
+      "bindingStatus": "deterministic"
+    },
+    "2026-03-21|rc:LentWeekday4Saturday": {
+      "sourceEventId": "lent_4_saturday",
+      "label": "Sábado de la 4ª semana de Cuaresma",
+      "bindingStatus": "deterministic"
+    },
+    "2026-01-04|rc:Epiphany": {
+      "sourceEventId": "epiphany_of_the_lord",
+      "label": "Epifanía",
+      "bindingStatus": "deterministic"
+    },
+    "2026-11-17|rc:StElizabethHungary": {
+      "sourceEventId": "elizabeth_of_hungary_religious",
+      "label": "Santa Isabel de Hungría, religiosa",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-28|rc:StWenceslaus": {
+      "sourceEventId": "wenceslaus_i_of_bohemia_martyr",
+      "label": "San Wenceslao de Bohemia, mártir",
+      "bindingStatus": "deterministic"
+    },
+    "2026-09-28|rc:StsLawrenceRuiz": {
+      "sourceEventId": "lawrence_ruiz_and_companions_martyrs",
+      "label": "San Lorenzo Ruiz y Compañeros, mártires",
+      "bindingStatus": "deterministic"
+    },
+    "2026-12-03|rc:StFrancisXavier": {
+      "sourceEventId": "francis_xavier_priest",
+      "label": "San Francisco Javier, presbítero",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-13|rc:OurLadyOfFatima": {
+      "sourceEventId": "our_lady_of_fatima",
+      "label": "Nuestra Señora de Fátima",
+      "bindingStatus": "deterministic"
+    },
+    "2026-05-20|rc:StBernardineSiena": {
+      "sourceEventId": "bernardine_of_siena_priest",
+      "label": "San Bernardino de Siena, presbítero",
+      "bindingStatus": "deterministic"
+    }
+  }
+}

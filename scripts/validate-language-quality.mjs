@@ -1,3 +1,4 @@
+import { vocabularyForLanguageCheck } from '../lib/linguistic/french-liturgical-vocabulary.mjs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import path from 'node:path';
 
@@ -18,7 +19,7 @@ function issues(value,locale){
  if(locale==='ru'){
   if(GREEK.test(value)||OTHER.test(value)||LATIN.test(value)&&!CYRILLIC.test(value))out.push('foreign-script');
  }else if(CYRILLIC.test(value)||GREEK.test(value)||OTHER.test(value))out.push('foreign-script');
- if(locale!=='en'&&ENGLISH.test(value))out.push('english-liturgical-vocabulary');
+ if(locale!=='en'&&ENGLISH.test(vocabularyForLanguageCheck(value,locale)))out.push('english-liturgical-vocabulary');
  return out;
 }
 

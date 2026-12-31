@@ -5,6 +5,7 @@ import {assertEditionContinuity} from './edition-continuity.mjs';
 import { createApprovedArchiveReader,readArchivePin } from './approved-archive.mjs';
 import { finalizeRelease,publicBuildEnvironment,verifyReleaseForDeployment } from './release-package.mjs';
 import { refreshDropboxAccessToken } from '../dropbox/oauth.mjs';
+import {readRecoveryPin,readApprovedRecoveryArchive,installRecoveryAssets} from './calendar-recovery-archive.mjs';
 import { materializeCrawlerDiscovery, materializeInternationalDiscovery } from '../cloudflare/materialize-crawler-discovery.mjs';
 import { applySharedStaticChrome } from './shared-static-chrome.mjs';
 const command=process.argv[2];
@@ -19,6 +20,9 @@ const continuityDigest=assertEditionContinuity({approvalBytes,approvalDigest,mod
 const archivePin=process.env.SDD_EDITORIAL_ARCHIVE_PIN_JSON;
 if(archivePin!==undefined)readArchivePin(archivePin,approvalDigest);
 const archivePinDigest=archivePin===undefined?undefined:sha256(archivePin);
+const recoveryPin=process.env.SDD_CALENDAR_RECOVERY_PIN_JSON;
+readRecoveryPin(recoveryPin);
+const calendarRecoveryPinDigest=sha256(recoveryPin);
 function openNext(action,env){
   const result=spawnSync(resolve('node_modules/.bin/opennextjs-cloudflare'),[action],{env,stdio:'inherit'});
   if(result.status!==0)throw new Error('OpenNext '+action+' failed');
@@ -27,13 +31,15 @@ if(command==='build'){
   let token;try{token=await refreshDropboxAccessToken({appKey:process.env.SDD_EDITORIAL_DROPBOX_APP_KEY,appSecret:process.env.SDD_EDITORIAL_DROPBOX_APP_SECRET,refreshToken:process.env.SDD_EDITORIAL_DROPBOX_REFRESH_TOKEN,maxAttempts:1})}catch{throw new Error('Approved Dropbox source unavailable; live release unchanged')}
   const fetchRevision=archivePin===undefined?createDropboxRevisionReader(token):await createApprovedArchiveReader({approvalBytes,approvalDigest,pinJson:archivePin,accessToken:token});
   const edition=await compileEdition({approvalBytes,approvalDigest,fetchRevision});
-  openNext('build',publicBuildEnvironment(process.env,edition.index,"production"));
+  const recovery=await readApprovedRecoveryArchive({pinJson:recoveryPin,accessToken:token});
+  openNext('build',publicBuildEnvironment(process.env,edition.index,"production",recovery.index));
+  await installRecoveryAssets(resolve(buildRoot,'assets'),recovery);
   await materializeCrawlerDiscovery();
   await materializeInternationalDiscovery();
   await applySharedStaticChrome(edition);
-  const result=await finalizeRelease({buildRoot,edition,archivePinDigest,continuityDigest});
+  const result=await finalizeRelease({buildRoot,edition,archivePinDigest,continuityDigest,calendarRecoveryPinDigest});
   console.log('Approved static edition ready:',result.edition,'assets',Object.keys(result.assetHashes).length);
 }else if(command==='deploy'||command==='upload'){
-  await verifyReleaseForDeployment({buildRoot,approvalBytes,approvalDigest,branch,archivePinDigest,continuityDigest});
+  await verifyReleaseForDeployment({buildRoot,approvalBytes,approvalDigest,branch,archivePinDigest,continuityDigest,calendarRecoveryPinDigest});
   openNext(command,publicBuildEnvironment(process.env,[]));
 }else throw new Error('Use build, upload or deploy');

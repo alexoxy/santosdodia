@@ -62,6 +62,7 @@ export function calculateRomanTemporaleObservance(
     day: Number(dateISO.slice(8, 10)),
     traditions: ['roman-catholic'],
     category: 'feast',
+    ...(context.principalDay === 'corpus-christi' ? { rankCode: 'solemnity' } : {}),
     calendarSystem: 'gregorian',
     names,
     summaries,

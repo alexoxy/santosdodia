@@ -220,6 +220,9 @@ function specialWeekdayLabel(
       it: `${dayName} dell'Ottava di Pasqua`
     }[locale];
   }
+  if (locale === 'pt' && context.policyId === 'roman-portugal' && context.afterEpiphanyBeforeBaptism) {
+    return `${dayName} depois da Epifania`;
+  }
   if (context.season === 'christmas' && (monthDay(dateISO) >= 1226 || monthDay(dateISO) <= 101)) {
     return {
       en: `${dayName} within the Octave of Christmas`,

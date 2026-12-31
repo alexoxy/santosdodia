@@ -64,6 +64,94 @@ assert.equal(allSouls.rankSource, 'unranked-leading-heading');
 assert.doesNotMatch(allSouls.label, /Segunda-feira/u);
 
 const normalized = normalizePortugalSnlAgenda(ics, manifest);
+const simpleReadings = [
+  'Missa própria.',
+  'L 1  At 22, 3-16 ou At 9, 1-22; Sl 116, 1. 2',
+  'Ev  Mc 16, 15-18',
+].join('\\n');
+function principalFacts(lines) {
+  const sample = ics.replace('Missa própria.', () => lines);
+  const digest = createHash('sha256').update(sample).digest('hex');
+  return normalizePortugalSnlAgenda(sample, { ...manifest, sha256: digest }).events[0].sourceFacts.nationalMass;
+}
+assert.deepEqual(principalFacts(simpleReadings), {
+  service: 'principal', colour: 'white', readings: [
+    { role: 'first', alternatives: ['At 22, 3-16', 'At 9, 1-22'] },
+    { role: 'psalm', alternatives: ['Sl 116, 1. 2'] },
+    { role: 'gospel', alternatives: ['Mc 16, 15-18'] },
+  ],
+});
+const cycleMarker = 'ou (próprias do Ano B):';
+const cycleReadings = [
+  'Missa própria.',
+  'L 1  Is 42, 1-4; Sl 28 (29), 1-2',
+  'L 2  At 10, 34-38',
+  'Ev  Mc 1, 7-11',
+  cycleMarker,
+  'L 1  Is 55, 1-11; Sl Is 12, 2-3',
+  'L 2  1Jo 5, 1-9',
+  'Ev  Mc 1, 7-11',
+];
+const cycleMass = principalFacts(cycleReadings.join('\\n'));
+assert.equal(cycleMass.readings, undefined);
+assert.deepEqual(cycleMass.readingSets.map(set => [
+  set.sundayCycle, ...set.readings.map(slot => [slot.role, ...slot.alternatives]),
+]), [
+  [undefined, ['first', 'Is 42, 1-4'], ['psalm', 'Sl 28 (29), 1-2'],
+    ['second', 'At 10, 34-38'], ['gospel', 'Mc 1, 7-11']],
+  ['B', ['first', 'Is 55, 1-11'], ['psalm', 'Sl Is 12, 2-3'],
+    ['second', '1Jo 5, 1-9'], ['gospel', 'Mc 1, 7-11']],
+]);
+for (const removed of [1, 2, 3, 5, 6, 7]) {
+  const incomplete = cycleReadings.filter((_, index) => index !== removed);
+  const mass = principalFacts(incomplete.join('\\n'));
+  assert.equal(mass.readings, undefined);
+  assert.equal(mass.readingSets, undefined);
+}
+
+const choiceMass = 'Missa à escolha (cf. p. 19, n. 18).';
+const choiceReadings = simpleReadings.replace('Missa própria.', choiceMass);
+assert.equal(principalFacts(choiceReadings).readings, undefined);
+const weekdaySample = ics.replace(/DESCRIPTION:.*?Branco – Ofício da festa\. Te Deum\./u,
+  'DESCRIPTION:Verde – Ofício da féria.').replace('Missa própria.', () => choiceReadings);
+const weekdayHash = createHash('sha256').update(weekdaySample).digest('hex');
+const weekday = normalizePortugalSnlAgenda(weekdaySample, { ...manifest, sha256: weekdayHash }).events[0].sourceFacts;
+assert.equal(weekday.nationalMass, undefined);
+assert.deepEqual(weekday.ferialDayMass, { ...principalFacts(simpleReadings), service: 'ferial-default', colour: 'green' });
+const daytime = simpleReadings.replace('Missa própria.', 'Missa da memória.');
+const evening = ['FESTA SEGUINTE', 'SOLENIDADE', 'SÁBADO à tarde', 'Missa própria da Vigília.', 'Ev  Mt 2, 1-12'].join('\\n');
+assert.deepEqual(principalFacts(daytime + '\\n' + evening).readings, principalFacts(simpleReadings).readings);
+assert.equal(principalFacts(daytime + '\\n' + evening.replace('SÁBADO à tarde', 'Outra indicação')).readings, undefined);
+function optionalDayFacts(mass) {
+  const sample = ics.replace('– FESTA', '– MF')
+    .replace('Ofício da festa. Te Deum.', 'Ofício da féria ou da memória.')
+    .replace('Missa própria.', () => simpleReadings.replace('Missa própria.', mass));
+  const sha256 = createHash('sha256').update(sample).digest('hex');
+  return normalizePortugalSnlAgenda(sample, { ...manifest, sha256 }).events[0].sourceFacts;
+}
+const optional = optionalDayFacts('Missa da féria ou da memória.');
+assert.equal(optional.nationalMass, undefined);
+assert.equal(optional.primaryObservance.rank, 'optional-memorial');
+assert.equal(optional.ferialDayMass.service, 'ferial-default');
+assert.deepEqual(optional.ferialDayMass.readings, principalFacts(simpleReadings).readings);
+assert.equal(optionalDayFacts('Missa própria da memória.').ferialDayMass, undefined);
+assert.equal(optionalDayFacts('Missa da féria ou da memória.\\nEv  Mt 2, 1-12').ferialDayMass, undefined);
+const sunday = ['+ Missa própria.', 'L 1  Ez 17, 22-24; Sl 91 (92), 2-3',
+  'L 2  2Cor 5, 6-10', 'Ev  Mc 4, 26-34'].join('\\n');
+assert.deepEqual(principalFacts(sunday).readings, [
+  { role: 'first', alternatives: ['Ez 17, 22-24'] },
+  { role: 'psalm', alternatives: ['Sl 91 (92), 2-3'] },
+  { role: 'second', alternatives: ['2Cor 5, 6-10'] },
+  { role: 'gospel', alternatives: ['Mc 4, 26-34'] },
+]);
+assert.equal(principalFacts(sunday.replace('L 2', 'L 1')).readings, undefined);
+assert.equal(principalFacts(sunday.replace('2Cor 5, 6-10', 'Nota da diocese')).readings, undefined);
+for (const prefix of ['* Nota local', 'À tarde', 'Missa da vigília']) {
+  assert.equal(principalFacts(prefix + '\\n' + simpleReadings).readings, undefined);
+}
+assert.equal(principalFacts(simpleReadings.replace('Mc 16, 15-18', 'texto editorial')).readings, undefined);
+assert.equal(principalFacts(simpleReadings + '\\nEv  Mt 10, 17-22').readings, undefined);
+assert.ok(normalized.events.filter(row => row.sourceFacts.groupedAlternative).every(row => !row.sourceFacts.nationalMass));
 assert.equal(normalized.run.publicationAllowed, false);
 assert.equal(normalized.run.promotionAllowed, false);
 assert.equal(normalized.events.length, 7);
