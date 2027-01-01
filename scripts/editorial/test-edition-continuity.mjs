@@ -93,3 +93,48 @@ test('schema 3 preserves the exact previously published legacy biography and rej
  const current=await compileEdition({approvalBytes:b,approvalDigest:sha256(b),fetchRevision:provider});
  assert.equal(old.files.get('old-saint.html'),current.files.get('pt/santo/old-saint.html'));
 });
+
+// The route index is the public read model used by biography links and sitemaps.
+// Import the actual module in a fresh process-like module instance for each
+// fixture, never mutating a real edition or sending a provider request.
+test('approved static profile index preserves exact lookups as editions grow',async()=>{
+ const source=await readFile(new URL('../../lib/static-editorial-profile.ts',import.meta.url),'utf8');
+ const {stripTypeScriptTypes}=await import('node:module');
+ const plain=stripTypeScriptTypes(source);
+ const originalIndex=process.env.NEXT_PUBLIC_SDD_EDITORIAL_INDEX;
+ const originalPublic=process.env.NEXT_PUBLIC_SDD_EDITORIAL_PUBLIC;
+ const locales=['pt-PT','en','es','it'];
+ const ui={'pt-PT':'pt',en:'en',es:'es',it:'it'};
+ const prefix={'pt-PT':'/pt/santo/',en:'/en/saint/',es:'/es/santo/',it:'/it/santo/'};
+ try{
+  for(const size of [1,100,101,1000]){
+   const rows=Array.from({length:size},(_,i)=>({locale:locales[i%4],observanceId:'rc:'+Math.floor(i/4),profileId:'profile:'+i,slug:'saint-'+i}));
+   // Duplicate choices retain edition order; language/ID keys cannot collide.
+   rows.push({...rows[0],slug:'later-duplicate'},{...rows[0],profileId:'alternate',slug:'alternate'}, {locale:'en',observanceId:'x|y',profileId:'z',slug:'collision-one'},{locale:'en',observanceId:'x',profileId:'y|z',slug:'collision-two'});
+   const wiki={kind:'wiki',locale:'pt-PT',conceptId:'chalice',slug:'calice'};
+   process.env.NEXT_PUBLIC_SDD_EDITORIAL_INDEX=JSON.stringify([...rows,wiki,{...wiki,slug:'indice'},{...rows[0],slug:'../inadmissible'}]);
+   process.env.NEXT_PUBLIC_SDD_EDITORIAL_PUBLIC='1';
+   const module=await import('data:text/javascript,'+encodeURIComponent(plain)+'#'+size);
+   for(const row of rows){
+    for(const profile of [null,row.observanceId,row.profileId,'absent']){
+     const expected=rows.find(x=>ui[x.locale]===ui[row.locale]&&x.observanceId===row.observanceId&&(profile===null||x.profileId===profile||profile===row.observanceId));
+     assert.equal(module.approvedStaticProfileHref(row.observanceId,profile,ui[row.locale]),expected?prefix[expected.locale]+expected.slug:null);
+    }
+   }
+   assert.deepEqual(module.approvedStaticWikiPaths(),['/pt/wiki/indice','/pt/wiki/calice']);
+   assert.deepEqual(module.approvedStaticSitemapPaths(),[...rows.map(x=>prefix[x.locale]+x.slug),'/pt/wiki/indice','/pt/wiki/calice']);
+   assert.equal(module.approvedStaticProfileHref('missing',null,'en'),null);
+   assert.equal(module.approvedStaticProfileHref(rows[0].observanceId,null,'xx'),null);
+   process.env.NEXT_PUBLIC_SDD_EDITORIAL_PUBLIC='0';
+   assert.deepEqual(module.approvedStaticSitemapPaths(),[]);
+   assert.deepEqual(module.approvedStaticWikiPaths(),[]);
+  }
+  process.env.NEXT_PUBLIC_SDD_EDITORIAL_INDEX='corrupt';
+  const empty=await import('data:text/javascript,'+encodeURIComponent(plain)+'#corrupt');
+  assert.equal(empty.approvedStaticProfileHref('rc:0',null,'pt'),null);
+  assert.deepEqual(empty.approvedStaticSitemapPaths(),[]);
+ }finally{
+  if(originalIndex===undefined)delete process.env.NEXT_PUBLIC_SDD_EDITORIAL_INDEX;else process.env.NEXT_PUBLIC_SDD_EDITORIAL_INDEX=originalIndex;
+  if(originalPublic===undefined)delete process.env.NEXT_PUBLIC_SDD_EDITORIAL_PUBLIC;else process.env.NEXT_PUBLIC_SDD_EDITORIAL_PUBLIC=originalPublic;
+ }
+});
