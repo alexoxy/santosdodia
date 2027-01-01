@@ -114,20 +114,20 @@ test('approved static profile index preserves exact lookups as editions grow',as
    const wiki={kind:'wiki',locale:'pt-PT',conceptId:'chalice',slug:'calice'};
    process.env.NEXT_PUBLIC_SDD_EDITORIAL_INDEX=JSON.stringify([...rows,wiki,{...wiki,slug:'indice'},{...rows[0],slug:'../inadmissible'}]);
    process.env.NEXT_PUBLIC_SDD_EDITORIAL_PUBLIC='1';
-   const module=await import('data:text/javascript,'+encodeURIComponent(plain)+'#'+size);
+   const indexed=await import('data:text/javascript,'+encodeURIComponent(plain)+'#'+size);
    for(const row of rows){
     for(const profile of [null,row.observanceId,row.profileId,'absent']){
      const expected=rows.find(x=>ui[x.locale]===ui[row.locale]&&x.observanceId===row.observanceId&&(profile===null||x.profileId===profile||profile===row.observanceId));
-     assert.equal(module.approvedStaticProfileHref(row.observanceId,profile,ui[row.locale]),expected?prefix[expected.locale]+expected.slug:null);
+     assert.equal(indexed.approvedStaticProfileHref(row.observanceId,profile,ui[row.locale]),expected?prefix[expected.locale]+expected.slug:null);
     }
    }
-   assert.deepEqual(module.approvedStaticWikiPaths(),['/pt/wiki/indice','/pt/wiki/calice']);
-   assert.deepEqual(module.approvedStaticSitemapPaths(),[...rows.map(x=>prefix[x.locale]+x.slug),'/pt/wiki/indice','/pt/wiki/calice']);
-   assert.equal(module.approvedStaticProfileHref('missing',null,'en'),null);
-   assert.equal(module.approvedStaticProfileHref(rows[0].observanceId,null,'xx'),null);
+   assert.deepEqual(indexed.approvedStaticWikiPaths(),['/pt/wiki/indice','/pt/wiki/calice']);
+   assert.deepEqual(indexed.approvedStaticSitemapPaths(),[...rows.map(x=>prefix[x.locale]+x.slug),'/pt/wiki/indice','/pt/wiki/calice']);
+   assert.equal(indexed.approvedStaticProfileHref('missing',null,'en'),null);
+   assert.equal(indexed.approvedStaticProfileHref(rows[0].observanceId,null,'xx'),null);
    process.env.NEXT_PUBLIC_SDD_EDITORIAL_PUBLIC='0';
-   assert.deepEqual(module.approvedStaticSitemapPaths(),[]);
-   assert.deepEqual(module.approvedStaticWikiPaths(),[]);
+   assert.deepEqual(indexed.approvedStaticSitemapPaths(),[]);
+   assert.deepEqual(indexed.approvedStaticWikiPaths(),[]);
   }
   process.env.NEXT_PUBLIC_SDD_EDITORIAL_INDEX='corrupt';
   const empty=await import('data:text/javascript,'+encodeURIComponent(plain)+'#corrupt');
