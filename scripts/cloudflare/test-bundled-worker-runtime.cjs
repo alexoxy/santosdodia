@@ -79,6 +79,27 @@ async function main() {
         assert.equal(head.headers.get('content-type'), contentType);
       }
     }
+    // Machine-readable public API documentation has no request-specific
+    // values. Compare built bytes to the deployed entry point, including CORS.
+    const openApi = fs.readFileSync(path.join(root, '.next/server/app/openapi.json.body'));
+    assert.deepEqual(fs.readFileSync(path.join(openNextDirectory, 'assets/openapi.json')), openApi);
+    const openApiDocument = JSON.parse(openApi.toString('utf8'));
+    assert.equal(openApiDocument.openapi, '3.1.0');
+    assert.ok(openApiDocument.paths['/api/ical/{feed}'].get);
+    for (const headers of [{ 'user-agent': 'OAI-SearchBot' }, { origin: 'https://example.test', 'accept-language': 'pt-PT', cookie: 'sdd-locale=pt' }]) {
+      const response = await miniflare.dispatchFetch('http://localhost/openapi.json', { headers });
+      assert.equal(response.status, 200);
+      assert.deepEqual(Buffer.from(await response.arrayBuffer()), openApi);
+      assert.equal(response.headers.get('content-type'), 'application/json');
+      assert.equal(response.headers.get('access-control-allow-origin'), '*');
+      assert.equal(response.headers.get('cache-control'), 'public, s-maxage=86400, stale-while-revalidate=604800');
+      for (const [key, value] of Object.entries(metadataHeaders).filter(([key]) => key !== 'cache-control')) assert.equal(response.headers.get(key), value, '/openapi.json ' + key);
+      const head = await miniflare.dispatchFetch('http://localhost/openapi.json', { method: 'HEAD', headers });
+      assert.equal(head.status, 200);
+      assert.equal((await head.arrayBuffer()).byteLength, 0);
+      assert.equal(head.headers.get('access-control-allow-origin'), '*');
+      assert.equal(head.headers.get('content-type'), 'application/json');
+    }
     const manifest=JSON.parse(fs.readFileSync(path.join(root,'.next','prerender-manifest.json'),'utf8'));
     const localized=Object.keys(manifest.routes).filter(p=>/^\/(en|es|pt|it)\/(faq|calendar\/subscribe|guides(?:\/[a-z0-9-]+)?)$/.test(p));
     assert.ok(localized.length>=36,'Missing localized SEO assets');
