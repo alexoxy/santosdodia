@@ -2,6 +2,10 @@ import { SUPPORTED_LOCALES } from "../../lib/i18n";
 import { CATEGORIES, TRADITIONS } from "../../data/observances";
 import { SITE_ORIGIN } from "../../lib/site";
 
+// This contract depends only on source-controlled constants, not request context.
+// Keep the generated JSON as a build asset for crawlers and API clients.
+export const dynamic = "force-static";
+
 export async function GET() {
   const filterParameters = [
     {
