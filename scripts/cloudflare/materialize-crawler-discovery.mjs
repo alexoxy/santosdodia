@@ -25,7 +25,7 @@ export async function materializeCrawlerDiscovery(root = process.cwd()) {
 }
 
 
-/** Install only canonical Next build bytes for the two invariant metadata
+/** Install only canonical Next build bytes for invariant metadata
  * routes. Never render a second robots policy, nor bake Cloudflare's managed
  * robots additions into the repository (they belong to the zone). */
 export async function materializeMetadataAssets(root = process.cwd()) {
@@ -41,6 +41,13 @@ export async function materializeMetadataAssets(root = process.cwd()) {
     ['manifest.webmanifest', 16 * 1024, body => {
       const value = JSON.parse(body.toString('utf8'));
       return value.name === 'Santos do Dia' && value.start_url === '/';
+    }],
+    ['openapi.json', 128 * 1024, body => {
+      const value = JSON.parse(body.toString('utf8'));
+      return value.openapi === '3.1.0' &&
+        value.info?.title === 'Santos do Dia machine interface' &&
+        value.servers?.some(server => server.url === 'https://www.santosdodia.com') &&
+        Boolean(value.paths?.['/api/v1/today']?.get && value.paths?.['/api/ical/{feed}']?.get);
     }]
   ];
   for (const [filename, maxBytes, validate] of specs) {
